@@ -15,8 +15,9 @@ parent: overview
 | Windows x64 | Couverture en exécution MSVC/clang-cl ; chemins SSE2/AVX2/AVX-512 compilés selon CPU/OS. |
 | Android ARM64 | Couverture en exécution sur Quest 3 avec NEON ; il ne possède pas SVE. |
 | Windows ARM64 | Couverture de compilation statique ; exécution sur appareil à valider. |
-| ARM64 SVE | Compilation/liaison Android ; exécution matérielle selon les longueurs vectorielles à valider. |
-| macOS / Linux desktop | Cibles de sources ; exécution à valider pour cette version. |
+| Linux x64 | Exécution Ubuntu 24.04 sous VirtualBox avec GCC 13 et Clang 18/libc++ ; SSE2/AVX2 et scalaire, y compris les détecteurs mémoire et de comportements indéfinis. |
+| Linux ARM64 / SVE | Exécution QEMU en mode utilisateur dans la VM x64, NEON et SVE à 128, 384 et 2048 bits. Matériel Linux ARM64/SVE natif à valider. |
+| macOS | Cible de sources ; exécution à valider pour cette version. |
 | x86 / ARM32 | Chemins de compatibilité existants ; non réexécutés pour cet état. Les noyaux double ARM32 peuvent revenir au scalaire. |
 
 Les ABI ne sont pas interchangeables. La version 0.4.6 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.

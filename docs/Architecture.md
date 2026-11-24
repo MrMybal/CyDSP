@@ -53,7 +53,10 @@ Detection follows the [Intel ISA reference](https://www.intel.com/content/dam/de
 [Linux SVE ABI](https://docs.kernel.org/arch/arm64/sve.html) and
 [Arm ACLE](https://arm-software.github.io/acle/main/acle.html).
 The connected Ryzen executes AVX-512; the Quest executes NEON and reports no SVE.
-SVE runtime and its different vector lengths still need compatible hardware.
+Linux x64 has GCC 13 and Clang 18/libc++ runtime coverage in an Ubuntu 24.04
+VirtualBox VM. Linux ARM64 executes under QEMU user-mode emulation with NEON
+and SVE at 128, 384 and 2048 bits. Native Linux ARM64/SVE hardware execution
+and its different vector lengths still need compatible hardware validation.
 
 Saturation and dynamics tile laws share the same double-precision formulas on
 AVX2, AVX-512, ARM64 NEON and SVE. SVE obtains its lane count per call; fixed

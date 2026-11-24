@@ -1,3 +1,35 @@
+# Validation Linux de CyDSP 0.4.6 — 2026-11-25
+
+Nouvelle VM dédiée sous VirtualBox 7.2.22, Ubuntu 24.04.5 LTS et noyau
+6.8.0-147, 6 vCPU et 8 Go de mémoire. Les tests ont utilisé les sources de
+`4963fec` avec deux corrections de compilation dans le lecteur SOFA compact
+et le banc de régression. L’image Ubuntu officielle a été vérifiée par SHA-256.
+
+| Configuration | Résultat |
+| --- | --- |
+| GCC 13.3, production statique | Cœur, Stretch, HrtfAssets, SOFA compact et 90 en-têtes publics compilés. Paquet installé et consommateur 0.4.6 compilé/lié. |
+| GCC 13.3, Release SIMD | 3/3 suites réussies, DSP, SOFA compact et données HRTF. SSE2/AVX2 exécutés, AVX-512 compilé. |
+| GCC 13.3, scalaire | Suite DSP réussie. |
+| Clang 18.1.3 et libc++ 18 | 3/3 suites réussies avec AddressSanitizer, UndefinedBehaviorSanitizer et détection des fuites. |
+| Linux ARM64, QEMU 8.2.2 en mode utilisateur | 3/3 suites réussies. Suite DSP aussi exécutée avec NEON seul et SVE à 128, 384 et 2048 bits. |
+
+Les exécutables ARM64 ont été croisés puis émulés dans la VM x64. Le noyau
+Linux invité est x64. La validation sur du matériel Linux ARM64/SVE natif reste
+à réaliser. Le lecteur SOFA complet avec SDK HDF5 reste à tester sous Linux.
+
+Une déclaration anticipée manquait avant l’appel à `indirectblockReadImpl` dans
+le lecteur SOFA compact. Le banc de tests utilisait aussi des noms de membres
+identiques aux variables référencées dans leur `decltype`. Ces deux points ont
+été corrigés. Le lecteur SOFA corrigé a été recompilé et son test a réussi
+sous Windows x64. Le banc modifié compile également sous MSVC.
+
+Clang 18 avec la libstdc++ 13 d’Ubuntu refuse trois assertions de test évaluant
+`std::complex` à la compilation. La configuration Clang validée utilise libc++
+18. Les commandes, les tentatives initiales et les résultats sont conservés
+localement dans `build/linux-vm-2026-11-25`.
+
+---
+
 # CyDSP 0.4.6 — 2026-11-18
 
 Un projet consommateur Windows x64 a résolu le paquet installé avec

@@ -1431,8 +1431,9 @@ add('limits','Platforms, capacities and model limits','Plateformes, capacités e
 | Windows x64 | MSVC/clang-cl runtime coverage; supported compiled SSE2/AVX2/AVX-512 paths depend on CPU/OS. |
 | Android ARM64 | Runtime coverage on Quest 3 with NEON; it has no SVE. |
 | Windows ARM64 | Static compilation coverage; device execution remains to validate. |
-| ARM64 SVE | Android compile/link coverage; hardware vector-length execution remains to validate. |
-| macOS / desktop Linux | Source targets; execution remains to validate for this version. |
+| Linux x64 | Ubuntu 24.04 VirtualBox runtime coverage with GCC 13 and Clang 18/libc++; SSE2/AVX2 and scalar, including address/undefined-behavior sanitizers. |
+| Linux ARM64 / SVE | QEMU user-mode execution inside the x64 VM, NEON and SVE at 128, 384 and 2048 bits. Native Linux ARM64/SVE hardware remains to validate. |
+| macOS | Source target; execution remains to validate for this version. |
 | x86 / ARM32 | Compatibility paths exist; they were not rerun for this snapshot. ARM32 double kernels can fall back to scalar. |
 
 No ABI is interchangeable with another. Version 0.4.6 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
@@ -1460,8 +1461,9 @@ The optional [SADIE II selection](doc:sofa#bundled) carries its own Apache-2.0 d
 | Windows x64 | Couverture en exécution MSVC/clang-cl ; chemins SSE2/AVX2/AVX-512 compilés selon CPU/OS. |
 | Android ARM64 | Couverture en exécution sur Quest 3 avec NEON ; il ne possède pas SVE. |
 | Windows ARM64 | Couverture de compilation statique ; exécution sur appareil à valider. |
-| ARM64 SVE | Compilation/liaison Android ; exécution matérielle selon les longueurs vectorielles à valider. |
-| macOS / Linux desktop | Cibles de sources ; exécution à valider pour cette version. |
+| Linux x64 | Exécution Ubuntu 24.04 sous VirtualBox avec GCC 13 et Clang 18/libc++ ; SSE2/AVX2 et scalaire, y compris les détecteurs mémoire et de comportements indéfinis. |
+| Linux ARM64 / SVE | Exécution QEMU en mode utilisateur dans la VM x64, NEON et SVE à 128, 384 et 2048 bits. Matériel Linux ARM64/SVE natif à valider. |
+| macOS | Cible de sources ; exécution à valider pour cette version. |
 | x86 / ARM32 | Chemins de compatibilité existants ; non réexécutés pour cet état. Les noyaux double ARM32 peuvent revenir au scalaire. |
 
 Les ABI ne sont pas interchangeables. La version 0.4.6 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.

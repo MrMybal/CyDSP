@@ -58,7 +58,7 @@ CyDSP builds as a static library for the target architecture. Scalar, SSE2, AVX2
 
 SIMD is applied to suitable operations while recursive filters and envelopes preserve their ordered signal state. Quality and accuracy settings belong to individual processors; the portable library keeps precise floating-point compilation without global fast-math or native-CPU flags.
 
-Windows x64 and Android ARM64 have runtime coverage. Windows ARM64 has static compilation coverage; SVE execution, macOS and desktop Linux still require target validation. See the [version notes](VERSION.md) for the current platform limits.
+Windows x64, Android ARM64 and Linux x64 under VirtualBox have runtime coverage. Linux ARM64 also has QEMU user-mode execution coverage, including NEON and SVE at 128, 384 and 2048 bits. Windows ARM64 has static compilation coverage. macOS and native Linux ARM64/SVE hardware still require target validation. See the [version notes](VERSION.md) for the current platform limits.
 
 ## Projects using CyDSP
 
@@ -70,7 +70,7 @@ The [CyDoc manual](https://mrmybal.github.io/CyDSP/Documentation.html#/en/overvi
 
 ## Installation
 
-Use CMake 3.24+ and a C++20 compiler to build static libraries for the target ABI. The main target is `CyDSP::CyDSP`; `CyDSP::Stretch` adds the optional stretching module. Windows x64 and Android ARM64 have runtime coverage. Other target and SVE execution limits are listed in the [version notes](VERSION.md).
+Use CMake 3.24+ and a C++20 compiler to build static libraries for the target ABI. The main target is `CyDSP::CyDSP`; `CyDSP::Stretch` adds the optional stretching module. Windows x64, Android ARM64 and Linux x64 under VirtualBox have runtime coverage. Other target and SVE execution limits are listed in the [version notes](VERSION.md).
 
 After installing the CMake package, link it from your application:
 

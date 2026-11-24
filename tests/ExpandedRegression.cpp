@@ -267,15 +267,15 @@ template <Sample T> void processors() {
         decltype(out)& output;
         decltype(other)& second;
         decltype(tpt)& filter;
-        decltype(ladder)& ladder;
-        decltype(dynamics)& dynamics;
-        decltype(envelope)& envelope;
+        LadderFilter<T>& ladder;
+        Dynamics<T>& dynamics;
+        BallisticsFilter<T>& envelope;
         decltype(mix)& mixer;
-        decltype(over)& over;
+        Oversampler<T>& over;
         decltype(shaper)& shape;
-        decltype(osc)& osc;
-        decltype(crossover)& crossover;
-        decltype(bias)& bias;
+        Oscillator<T>& osc;
+        LinkwitzRiley<T>& crossover;
+        Bias<T>& bias;
         bool success = true;
     };
     Audit audit{in,  out,  other,  tpt, ladder,    dynamics, envelope,

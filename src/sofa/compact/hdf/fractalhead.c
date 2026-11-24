@@ -430,6 +430,11 @@ static int directblockRead(struct READER *reader, struct DATAOBJECT *dataobject,
   return MYSOFA_OK;
 }
 
+static int indirectblockReadImpl(struct READER *reader,
+                                 struct DATAOBJECT *dataobject,
+                                 struct FRACTALHEAP *fractalheap,
+                                 uint64_t iblock_size);
+
 static int indirectblockRead(struct READER *reader,struct DATAOBJECT *dataobject,
     struct FRACTALHEAP *fractalheap,uint64_t iblock_size) {
   int err;cydsp_sofa_enter();err=indirectblockReadImpl(reader,dataobject,fractalheap,iblock_size);
@@ -440,8 +445,6 @@ static int indirectblockRead(struct READER *reader,struct DATAOBJECT *dataobject
  * indirect block
  */
 
-static int indirectblockRead(struct READER *reader, struct DATAOBJECT *dataobject,
-    struct FRACTALHEAP *fractalheap,uint64_t iblock_size);
 static int indirectblockReadImpl(struct READER *reader,
                              struct DATAOBJECT *dataobject,
                              struct FRACTALHEAP *fractalheap,

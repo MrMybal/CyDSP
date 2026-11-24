@@ -49,7 +49,7 @@
 
 ## Plateformes et limites connues
 
-Les régressions ont été exécutées sous Windows x64 MSVC/clang-cl et Android ARM64 sur Quest 3. Windows ARM64 dispose d’une couverture de compilation statique. SVE compile et se lie pour Android ARM64, mais son exécution et les différentes longueurs vectorielles exigent un matériel compatible. L’exécution sur macOS, Linux desktop et Windows ARM64 reste à vérifier ; x86 et ARM32 n’ont pas été retestés pour cet état. Voir [Validation.md](docs/Validation.md).
+Les régressions ont été exécutées sous Windows x64 MSVC/clang-cl et Android ARM64 sur Quest 3. Linux x64 dispose d’une couverture GCC 13 et Clang 18/libc++ dans une VM Ubuntu 24.04 sous VirtualBox, y compris avec les détecteurs d’erreurs mémoire et de comportements indéfinis. Les exécutables Linux ARM64 passent sous émulation QEMU en mode utilisateur, avec NEON et SVE à 128, 384 et 2048 bits. Windows ARM64 dispose d’une couverture de compilation statique. Le matériel Linux ARM64/SVE natif, macOS et l’exécution Windows ARM64 restent à vérifier. x86 et ARM32 n’ont pas été retestés pour cet état. Voir [Validation.md](docs/Validation.md).
 
 CyDSP fournit le traitement audio numérique au moyen de son API C++ publique. Les performances dépendent du CPU, du backend, des dimensions des blocs et des réglages ; les gains mesurés ne s’appliquent pas à l’ensemble de la bibliothèque.
 

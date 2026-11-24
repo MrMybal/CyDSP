@@ -58,7 +58,7 @@ CyDSP se compile en bibliothèque statique pour l’architecture cible. Les noya
 
 Le SIMD s’applique aux opérations adaptées, tandis que les filtres récursifs et les enveloppes conservent l’ordre de leurs états de traitement. Les réglages de qualité et de précision appartiennent aux processeurs concernés ; la bibliothèque portable conserve une compilation flottante précise, sans fast-math ni option globale propre au CPU local.
 
-Windows x64 et Android ARM64 disposent d’une couverture en exécution. Windows ARM64 dispose d’une couverture de compilation statique ; l’exécution SVE, macOS et Linux desktop demandent encore une validation sur cible. Les [notes de version](VERSION.fr.md) précisent les limites actuelles des plateformes.
+Windows x64, Android ARM64 et Linux x64 sous VirtualBox disposent d’une couverture en exécution. Les exécutables Linux ARM64 ont aussi été testés sous QEMU en mode utilisateur, avec NEON et SVE à 128, 384 et 2048 bits. Windows ARM64 dispose d’une couverture de compilation statique. macOS et le matériel Linux ARM64/SVE natif restent à valider. Les [notes de version](VERSION.fr.md) précisent les limites actuelles des plateformes.
 
 ## Projets utilisant CyDSP
 
@@ -70,7 +70,7 @@ Le [manuel CyDoc](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/overvie
 
 ## Installation
 
-Utiliser CMake 3.24+ et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. La cible principale est `CyDSP::CyDSP` ; `CyDSP::Stretch` ajoute le module d’étirement optionnel. Windows x64 et Android ARM64 disposent d’une couverture en exécution. Les autres limites de cibles et d’exécution SVE figurent dans les [notes de version](VERSION.fr.md).
+Utiliser CMake 3.24+ et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. La cible principale est `CyDSP::CyDSP` ; `CyDSP::Stretch` ajoute le module d’étirement optionnel. Windows x64, Android ARM64 et Linux x64 sous VirtualBox disposent d’une couverture en exécution. Les autres limites de cibles et d’exécution SVE figurent dans les [notes de version](VERSION.fr.md).
 
 Après installation du package CMake, le lier à l’application :
 
