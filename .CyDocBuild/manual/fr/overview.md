@@ -2,9 +2,12 @@
 id: overview
 title: CyDSP 0.4.6
 description: Choisir et assembler les traitements audio numériques.
-section: Guides
+section: Bien démarrer
+kind: guide
 order: 0
-sourceRevision: 1
+sourceRevision: 2
+previous:
+next: installation
 ---
 
 ## Ce que vous pouvez construire {#purpose}
@@ -12,6 +15,12 @@ sourceRevision: 1
 CyDSP est une bibliothèque C++20 de traitement numérique du signal audio. Ses processeurs float/double s’utilisent dans un effet, un synthétiseur, un DAW, un jeu vidéo ou un moteur audio. Elle fournit filtres, dynamique, convolution, traitements spectraux, synthèse, sampling, analyse, restauration et son 3D avec un stockage préparé et une API planaire commune.
 
 Commencez par l’[installation](doc:installation), puis une [première chaîne de traitement](doc:quickstart). Lisez les [contrats de traitement](doc:contracts) avant de raccorder un callback temps réel. La [référence de l’API](doc:api) couvre tous les en-têtes publics, avec champs de configuration, signatures exactes et arguments par défaut.
+
+## Choisir votre point de départ {#getting-started}
+
+Vous découvrez la bibliothèque ? Suivez **[compiler et lier](doc:installation) → [premier gain stéréo](doc:quickstart) → [contrats de traitement](doc:contracts) → [intégration dans l’hôte](doc:integration)**. Les liens précédent/suivant suivent ce parcours ; l’arbre regroupe les sujets par domaine.
+
+Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc:buffers), l’[automatisation](doc:parameters) ou les [graphes et sidechains](doc:graphs). En cas d’erreur retournée ou de son inattendu, ouvrez la [résolution de problèmes](doc:troubleshooting). Pour un type ou une signature exacte, utilisez la [référence C++ publique](doc:api).
 
 ## Trouver le bon domaine {#domains}
 

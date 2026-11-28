@@ -3,6 +3,7 @@ id: api-processors-advancedfilterdesign
 title: AdvancedFilterDesign
 description: Conceptions de bandes d’ordre élevé, égalisation FIR et conversion FIR en phase minimale.
 section: Référence API
+kind: api
 order: 1126
 sourceRevision: 1
 parent: api-processors

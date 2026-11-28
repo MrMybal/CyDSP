@@ -3,6 +3,7 @@ id: api-math
 title: Noyaux numériques
 description: Noyaux numériques
 section: Référence API
+kind: api
 order: 1002
 sourceRevision: 1
 parent: api

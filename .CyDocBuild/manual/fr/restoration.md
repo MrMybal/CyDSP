@@ -2,10 +2,12 @@
 id: restoration
 title: Restauration du bruit, ronflement et clics
 description: Utiliser atténuation spectrale, encoches, réparation et filtres adaptatifs.
-section: Guides
+section: Analyse et restauration
+kind: guide
 order: 31
 sourceRevision: 1
-parent: overview
+previous: diagnostics
+next: echo
 ---
 
 ## Choisir le modèle de perturbation {#model}

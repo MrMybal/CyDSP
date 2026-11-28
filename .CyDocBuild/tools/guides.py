@@ -1,7 +1,7 @@
 """Authored bilingual CyDSP guides; identifiers and explicit anchors are stable."""
 PAGES=[]
-def add(id,en_title,fr_title,en_desc,fr_desc,parent,en,fr):
-    PAGES.append(dict(id=id,title=(en_title,fr_title),description=(en_desc,fr_desc),parent=parent,body=(en.strip(),fr.strip())))
+def add(id,en_title,fr_title,en_desc,fr_desc,parent,en,fr,revision=1):
+    PAGES.append(dict(id=id,title=(en_title,fr_title),description=(en_desc,fr_desc),parent=parent,body=(en.strip(),fr.strip()),revision=revision))
 
 add('overview','CyDSP 0.4.6','CyDSP 0.4.6','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
 ## What you can build {#purpose}
@@ -9,6 +9,12 @@ add('overview','CyDSP 0.4.6','CyDSP 0.4.6','Choose and combine numerical audio p
 CyDSP is a C++20 audio digital signal processing library. Use its float/double processors in an effect, synthesizer, DAW, game or audio engine. It supplies filters, dynamics, convolution, spectral processing, synthesis, sampling, analysis, restoration and 3D sound through prepared storage and a common planar API.
 
 Start with [installation](doc:installation), then build a [first processing chain](doc:quickstart). Read the [processing contracts](doc:contracts) before connecting a realtime callback. The [API reference](doc:api) covers every public header, including configuration fields, exact signatures and default arguments.
+
+## Choose your starting point {#getting-started}
+
+New to the library? Follow **[build and link](doc:installation) → [first stereo gain](doc:quickstart) → [processing contracts](doc:contracts) → [host integration](doc:integration)**. The previous/next links follow this learning path; the tree groups topics by domain.
+
+Already integrating audio? Start from [buffers and layouts](doc:buffers), [automation](doc:parameters) or [graphs and sidechains](doc:graphs). For a returned error or unexpected sound, use [troubleshooting](doc:troubleshooting). For an exact type or signature, open the [public C++ API](doc:api).
 
 ## Find the right domain {#domains}
 
@@ -32,6 +38,12 @@ CyDSP est une bibliothèque C++20 de traitement numérique du signal audio. Ses 
 
 Commencez par l’[installation](doc:installation), puis une [première chaîne de traitement](doc:quickstart). Lisez les [contrats de traitement](doc:contracts) avant de raccorder un callback temps réel. La [référence de l’API](doc:api) couvre tous les en-têtes publics, avec champs de configuration, signatures exactes et arguments par défaut.
 
+## Choisir votre point de départ {#getting-started}
+
+Vous découvrez la bibliothèque ? Suivez **[compiler et lier](doc:installation) → [premier gain stéréo](doc:quickstart) → [contrats de traitement](doc:contracts) → [intégration dans l’hôte](doc:integration)**. Les liens précédent/suivant suivent ce parcours ; l’arbre regroupe les sujets par domaine.
+
+Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc:buffers), l’[automatisation](doc:parameters) ou les [graphes et sidechains](doc:graphs). En cas d’erreur retournée ou de son inattendu, ouvrez la [résolution de problèmes](doc:troubleshooting). Pour un type ou une signature exacte, utilisez la [référence C++ publique](doc:api).
+
 ## Trouver le bon domaine {#domains}
 
 | Objectif | Guide |
@@ -47,12 +59,12 @@ Commencez par l’[installation](doc:installation), puis une [première chaîne 
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
 La version 0.4.6 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
-''')
+''',revision=2)
 
 add('installation','Build and link CyDSP','Compiler et lier CyDSP','Build the static libraries and use their CMake targets.','Compiler les bibliothèques statiques et utiliser leurs cibles CMake.','overview',r'''
 ## Requirements {#requirements}
 
-Use CMake 3.24 or later and a C++20 compiler. Obtain an authorized checkout of the private repository. Python is needed only for repository helper scripts. Five pinned numerical adaptations and their notices are included; configuration does not download them.
+Use CMake 3.24 or later and a C++20 compiler. Clone the [source repository](https://github.com/MrMybal/CyDSP). Python is needed only for repository helper scripts. Five pinned numerical adaptations and their notices are included; configuration does not download them.
 
 The main target is `CyDSP::CyDSP`. `CyDSP::Stretch` adds optional time/pitch/formant processing and is built by default. Set `CYDSP_BUILD_STRETCH=OFF` when unnecessary.
 
@@ -61,9 +73,15 @@ The main target is `CyDSP::CyDSP`. `CyDSP::Stretch` adds optional time/pitch/for
 From the checkout with Visual Studio 2022 C++ tools:
 
 ```sh
+git clone https://github.com/MrMybal/CyDSP.git
+cd CyDSP
 cmake -S . -B build/release -G "Visual Studio 17 2022" -A x64
 cmake --build build/release --config Release
 cmake --install build/release --config Release --prefix build/install
+```
+
+```steps
+{"items":[{"title":"Configure and build","body":"Run the first two CMake commands from the checkout. Keep this production build separate from opt-in tests.","result":"The Release build creates static CyDSP libraries. It does not launch tests or examples.","troubleshooting":"If the generator is missing, install the Visual Studio C++ tools or select a generator available on your platform."},{"title":"Install the package","body":"Run the install command and note the absolute path to `build/install`.","result":"The prefix contains public headers, static archives and the CMake package used by `find_package`.","troubleshooting":"For a multi-configuration generator, use the same `--config Release` for build and install."}]}
 ```
 
 Production builds create static libraries; native tests and measurements are opt-in. Select a separate compiler/toolchain and archive for each target ABI.
@@ -79,10 +97,13 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 ```
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Match headers and archive; rebuild consumers after object-layout changes. Package compatibility is limited to one minor version. Compile-time constants/macros are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
+
+Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
+
 ''',r'''
 ## Prérequis {#requirements}
 
-Utilisez CMake 3.24 ou ultérieur et un compilateur C++20. Obtenez une copie autorisée du dépôt privé. Python sert uniquement aux scripts utilitaires du dépôt. Cinq adaptations numériques figées et leurs notices sont incluses ; la configuration ne les télécharge pas.
+Utilisez CMake 3.24 ou ultérieur et un compilateur C++20. Clonez le [dépôt source](https://github.com/MrMybal/CyDSP). Python sert uniquement aux scripts utilitaires du dépôt. Cinq adaptations numériques figées et leurs notices sont incluses ; la configuration ne les télécharge pas.
 
 La cible principale est `CyDSP::CyDSP`. `CyDSP::Stretch` ajoute le traitement optionnel de durée/hauteur/formants et se compile par défaut. Définissez `CYDSP_BUILD_STRETCH=OFF` s’il est inutile.
 
@@ -91,9 +112,15 @@ La cible principale est `CyDSP::CyDSP`. `CyDSP::Stretch` ajoute le traitement op
 Depuis le dépôt avec les outils C++ Visual Studio 2022 :
 
 ```sh
+git clone https://github.com/MrMybal/CyDSP.git
+cd CyDSP
 cmake -S . -B build/release -G "Visual Studio 17 2022" -A x64
 cmake --build build/release --config Release
 cmake --install build/release --config Release --prefix build/install
+```
+
+```steps
+{"items":[{"title":"Configurer et compiler","body":"Exécutez les deux premières commandes CMake depuis le dépôt. Gardez ce build de production séparé des tests optionnels.","result":"Le build Release crée les bibliothèques statiques CyDSP. Il ne lance ni tests ni exemples.","troubleshooting":"Si le générateur manque, installez les outils C++ Visual Studio ou choisissez un générateur disponible sur votre plateforme."},{"title":"Installer le package","body":"Exécutez la commande d’installation et relevez le chemin absolu de `build/install`.","result":"Le préfixe contient les en-têtes publics, les archives statiques et le package CMake utilisé par `find_package`.","troubleshooting":"Avec un générateur multiconfiguration, utilisez le même `--config Release` pour compiler et installer."}]}
 ```
 
 Les builds de production créent des bibliothèques statiques ; tests natifs et mesures sont activés explicitement. Choisissez un compilateur/toolchain et une archive distincts pour chaque ABI cible.
@@ -109,9 +136,14 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 ```
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. Faites correspondre en-têtes et archive ; recompilez les consommateurs après changement de disposition des objets. La compatibilité du package est limitée à une version mineure. Les constantes/macros de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
-''')
+
+Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
+
+''',revision=2)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
+**Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
+
 ## Prepare once, process blocks {#chain}
 
 This complete example owns a stereo gain. Call `prepare` outside the callback. Both supplied channels must contain at least `frames` samples; `frames` must not exceed 512.
@@ -135,12 +167,25 @@ struct StereoGain {
 
 A gain of 0.5 halves amplitude, about −6.02 dB. There is no automatic output limiter. `setGain(target, rampFrames)` changes gain smoothly; 480 frames last 10 ms at 48 kHz.
 
+## Run the example {#run}
+
+```steps
+{"items":[{"title":"Prepare the gain","body":"Create `StereoGain` and call its `prepare()` once outside the audio callback. Continue only if it returns `Status::ok`. The example fixes the rate at 48 kHz, the maximum block at 512 frames and the layout at two channels.","result":"The processor is ready with a constant gain of 0.5.","troubleshooting":"For a different stream, change the `ProcessSpec` values before preparation; do not pass larger blocks or another channel count."},{"title":"Process a known block","body":"Outside the audio callback, fill two writable 64-frame arrays with 0.25f. Pass them to `process(left, right, 64)` and inspect its returned status. Keep the processor and arrays alive.","result":"With `Status::ok`, every output sample is 0.125f in the same arrays. This confirms both the gain and in-place routing.","troubleshooting":"If the status is not `ok`, use the [error table](doc:contracts#status) before inspecting samples. If the output is silent, confirm the input and host routing."},{"title":"Connect your callback","body":"Keep the prepared instance on one audio owner. Supply two valid planar channels for each block of at most 512 frames. Reuse the prepared state on successive calls.","result":"Each callback block receives the same gain without allocating processor storage.","troubleshooting":"Convert interleaved buffers before calling this planar API; [buffer rules](doc:buffers) explain views and pointer-table lifetimes."}]}
+```
+
 ## Compose processors {#compose}
 
 Prepare the next filter/effect with the same `ProcessSpec`, then process the preceding stage's output. Check every `Status`. Preparing several objects is not a transaction for the whole chain: publish a new chain only after all its members form a coherent prepared state.
 
 For separate output, allocate an `AudioBuffer` before the callback. For parallel branches, use [graphs](doc:graphs) or explicitly align [latency](doc:contracts#timing).
+
+```diagram
+{"type":"sequence","title":"Preparation and repeated processing","description":"Prepare before processing. The audio owner then reuses the same instance and checks each returned status.","actors":[{"id":"host","label":"Host setup"},{"id":"gain","label":"StereoGain"},{"id":"audio","label":"Audio owner"}],"messages":[{"from":"host","to":"gain","label":"prepare()"},{"from":"gain","to":"host","label":"Status::ok","reply":true},{"from":"audio","to":"gain","label":"process(left, right, frames)"},{"from":"gain","to":"audio","label":"Status + processed block","reply":true}]}
+```
+
 ''',r'''
+**Objectif :** appliquer un gain constant de 0,5 à deux canaux planaires, en place. **Prérequis :** [lier CyDSP](doc:installation#link), utiliser une cible C++20 et fournir le stockage audio possédé par l’application. Ce processeur n’ouvre pas de périphérique audio.
+
 ## Préparer une fois, traiter les blocs {#chain}
 
 Cet exemple complet possède un gain stéréo. Appelez `prepare` hors callback. Les deux canaux fournis doivent contenir au moins `frames` échantillons ; `frames` ne doit pas dépasser 512.
@@ -164,12 +209,23 @@ struct StereoGain {
 
 Un gain de 0,5 divise l’amplitude par deux, soit environ −6,02 dB. Aucun limiteur de sortie n’est implicite. `setGain(target, rampFrames)` change progressivement le gain ; 480 frames durent 10 ms à 48 kHz.
 
+## Utiliser l’exemple {#run}
+
+```steps
+{"items":[{"title":"Préparer le gain","body":"Créez `StereoGain` et appelez son `prepare()` une fois hors callback audio. Continuez seulement après `Status::ok`. L’exemple fixe le taux à 48 kHz, le bloc maximal à 512 frames et la disposition à deux canaux.","result":"Le processeur est prêt avec un gain constant de 0,5.","troubleshooting":"Pour un autre flux, modifiez les valeurs de `ProcessSpec` avant préparation ; ne fournissez pas de bloc plus grand ni un autre nombre de canaux."},{"title":"Traiter un bloc connu","body":"Hors callback audio, remplissez deux tableaux modifiables de 64 frames avec 0.25f. Passez-les à `process(left, right, 64)` et vérifiez son état de retour. Gardez le processeur et les tableaux vivants.","result":"Avec `Status::ok`, chaque échantillon de sortie vaut 0.125f dans les mêmes tableaux. Cela confirme le gain et le routage en place.","troubleshooting":"Si l’état diffère de `ok`, consultez la [table des erreurs](doc:contracts#status) avant les échantillons. Si la sortie est silencieuse, vérifiez l’entrée et le routage de l’hôte."},{"title":"Raccorder le callback","body":"Conservez l’instance préparée sous un seul propriétaire audio. Fournissez deux canaux planaires valides à chaque bloc de 512 frames au maximum. Réutilisez l’état préparé entre les appels.","result":"Chaque bloc du callback reçoit le même gain sans allocation de stockage par le processeur.","troubleshooting":"Convertissez les buffers entrelacés avant cet appel planaire ; les [règles des buffers](doc:buffers) expliquent les vues et la durée de vie des tableaux de pointeurs."}]}
+```
+
 ## Assembler les processeurs {#compose}
 
 Préparez le filtre/effet suivant avec le même `ProcessSpec`, puis traitez la sortie précédente. Vérifiez chaque `Status`. Préparer plusieurs objets ne constitue pas une transaction pour toute la chaîne : ne publiez une nouvelle chaîne qu’après avoir préparé tous ses membres de façon cohérente.
 
 Pour une sortie distincte, allouez un `AudioBuffer` avant le callback. Pour des branches parallèles, utilisez les [graphes](doc:graphs) ou alignez explicitement les [latences](doc:contracts#timing).
-''')
+
+```diagram
+{"type":"sequence","title":"Préparation et traitement répété","description":"Préparez avant le traitement. Le propriétaire audio réutilise ensuite la même instance et vérifie chaque état retourné.","actors":[{"id":"host","label":"Initialisation hôte"},{"id":"gain","label":"StereoGain"},{"id":"audio","label":"Propriétaire audio"}],"messages":[{"from":"host","to":"gain","label":"prepare()"},{"from":"gain","to":"host","label":"Status::ok","reply":true},{"from":"audio","to":"gain","label":"process(left, right, frames)"},{"from":"gain","to":"audio","label":"Status + bloc traité","reply":true}]}
+```
+
+''',revision=2)
 
 add('contracts','Processing contracts','Contrats de traitement','Lifetimes, status values, units, latency and tails.','Durées de vie, états, unités, latence et queues.','overview',r'''
 ## Lifecycle and ownership {#lifecycle}
@@ -1117,6 +1173,17 @@ MultiBusGraph supports at most 256 nodes, 4096 connections and 32 buses per layo
 Branches entering a node and external outputs align to the greatest declared latency. Bypass keeps the processor warm and uses main bus 0 delayed to its declared latency. Unbounded tail uses SIZE_MAX; finite path tails are bounded by the graph's accepted limits. A callback error silences external output but cannot undo states of earlier nodes.
 
 GraphTransition retains two prepared graphs under a fixed latency budget: stage outside processing, prewarm with live input, then crossfade. Use independent mutable contexts for the two graphs. No graph is destroyed at fade completion; later replacement/destruction occurs outside the callback. Latency stays fixed until new preparation/staging. Frequency-dependent IIR delay and creative pitch effects need an application timing policy beyond integer PDC.
+
+## Explore a dry/wet route {#routing}
+
+This illustrative graph splits one stereo input into dry and wet paths. The effect declares **128 frames** of latency; the graph compensates the dry route before mixing. These values describe this example, not every CyDSP effect. Define real nodes, buses and callbacks in C++; this illustration does not execute audio.
+
+Select a node for its role and guide. **Explore graph** enables pan/zoom; Escape returns to reading. The **Text view** lists every node and connection without requiring canvas navigation.
+
+```graph
+{"id":"dry-wet-routing","title":"Explore a dry/wet route","controls":"minimal","nodes":[{"id":"input","title":"Graph input","x":0,"y":80,"description":"The same stereo program feeds the dry and wet paths.","outputs":[{"id":"audio","label":"Stereo","type":"float"}],"href":"doc:buffers#views"},{"id":"wet","title":"Wet effect: 128 frames","x":300,"y":0,"description":"Illustrative effect declaring 128 frames of latency. Its callback and context are supplied by the host.","inputs":[{"id":"main","label":"Main","type":"float"}],"outputs":[{"id":"audio","label":"Wet","type":"float"}],"href":"doc:contracts#timing"},{"id":"mix","title":"Mix aligned branches","x":600,"y":80,"description":"MultiBusGraph delays the dry route by 128 frames before this node. The host’s mix callback combines the aligned inputs with chosen gains.","inputs":[{"id":"dry","label":"Dry bus","type":"float"},{"id":"wet","label":"Wet bus","type":"float"}],"outputs":[{"id":"audio","label":"Mix","type":"float"}],"href":"doc:mixing"},{"id":"output","title":"Graph output","x":900,"y":80,"description":"This example has 128 frames of total declared latency when the mixer adds none. Report it to the host.","inputs":[{"id":"main","label":"Stereo","type":"float"}],"href":"doc:integration#callback"}],"links":[{"from":["input","audio"],"to":["wet","main"]},{"from":["input","audio"],"to":["mix","dry"]},{"from":["wet","audio"],"to":["mix","wet"]},{"from":["mix","audio"],"to":["output","main"]}]}
+```
+
 ''',r'''
 ## Préparer la topologie {#topology}
 
@@ -1129,7 +1196,18 @@ MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposit
 Les branches entrant dans un nœud et les sorties externes s’alignent sur la plus grande latence déclarée. Bypass garde le processeur chaud et utilise le bus principal 0 retardé à sa latence. Une queue infinie utilise SIZE_MAX ; les queues finies respectent les limites de chemin acceptées. Une erreur de callback réduit la sortie externe au silence sans annuler les états des nœuds antérieurs.
 
 GraphTransition conserve deux graphes préparés sous un budget de latence fixe : stage hors traitement, préchauffage par entrée vivante, puis fondu. Utilisez des contextes mutables indépendants entre graphes. Aucun graphe n’est détruit en fin de fondu ; remplacement/destruction ultérieurs se font hors callback. La latence reste fixe jusqu’à nouvelle préparation/staging. Le retard IIR dépendant de la fréquence et les effets créatifs de hauteur exigent une politique de temps au-delà d’une PDC entière.
-''')
+
+## Explorer un routage dry/wet {#routing}
+
+Ce graphe illustratif sépare une entrée stéréo en branches sèche et traitée. L’effet déclare **128 frames** de latence ; le graphe compense la branche sèche avant mixage. Ces valeurs concernent l’exemple, pas tous les effets CyDSP. Définissez les vrais nœuds, bus et callbacks en C++ ; l’illustration ne traite pas d’audio.
+
+Sélectionnez un nœud pour lire son rôle et son guide. **Explorer le graphe** active déplacement/zoom ; Échap revient à la lecture. La **Vue texte** liste chaque nœud et connexion sans navigation sur le canevas.
+
+```graph
+{"id":"dry-wet-routing","title":"Explorer un routage dry/wet","controls":"minimal","nodes":[{"id":"input","title":"Entrée du graphe","x":0,"y":80,"description":"Le même programme stéréo alimente les branches sèche et traitée.","outputs":[{"id":"audio","label":"Stéréo","type":"float"}],"href":"doc:buffers#views"},{"id":"wet","title":"Effet : 128 frames","x":300,"y":0,"description":"Effet illustratif déclarant 128 frames de latence. L’hôte fournit son callback et son contexte.","inputs":[{"id":"main","label":"Principal","type":"float"}],"outputs":[{"id":"audio","label":"Traité","type":"float"}],"href":"doc:contracts#timing"},{"id":"mix","title":"Mixer les branches alignées","x":600,"y":80,"description":"MultiBusGraph retarde la branche sèche de 128 frames avant ce nœud. Le callback de mixage de l’hôte combine les entrées alignées avec les gains choisis.","inputs":[{"id":"dry","label":"Bus sec","type":"float"},{"id":"wet","label":"Bus traité","type":"float"}],"outputs":[{"id":"audio","label":"Mixage","type":"float"}],"href":"doc:mixing"},{"id":"output","title":"Sortie du graphe","x":900,"y":80,"description":"Cet exemple a 128 frames de latence déclarée totale si le mixeur n’en ajoute pas. Signalez-la à l’hôte.","inputs":[{"id":"main","label":"Stéréo","type":"float"}],"href":"doc:integration#callback"}],"links":[{"from":["input","audio"],"to":["wet","main"]},{"from":["input","audio"],"to":["mix","dry"]},{"from":["wet","audio"],"to":["mix","wet"]},{"from":["mix","audio"],"to":["output","main"]}]}
+```
+
+''',revision=2)
 
 add('spatial','3D coordinates and propagation','Coordonnées 3D et propagation','Use metres, radians, source/listener poses and acoustic media.','Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.','overview',r'''
 ## One coordinate convention {#coordinates}
@@ -1313,7 +1391,7 @@ Speaker decoding uses regularized least squares for the supplied layout. Choose 
 HoaBinaural projects measured HRIRs into the harmonic field, embeds fractional acoustic delays into FIRs and prepares a two-ear MatrixConvolver with HOA inputs. Field rotation can precede convolution. Prepare all filters outside processing, retain shared HRTFs and include conversion/convolution latency and tail in graph timing.
 
 ```diagram
-{"type":"flow","title":"HOA signal path","nodes":[{"id":"sources","label":"Sources","x":0,"y":0},{"id":"encode","label":"ACN/SN3D","x":190,"y":0},{"id":"rotate","label":"Rotation","x":390,"y":0},{"id":"ears","label":"HOA binaural","x":590,"y":0}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}]}
+{"type":"flow","title":"HOA signal path","nodes":[{"id":"sources","label":"Sources","x":0,"y":0,"width":210},{"id":"encode","label":"ACN/SN3D","x":280,"y":0,"width":210},{"id":"rotate","label":"Rotation","x":560,"y":0,"width":210},{"id":"ears","label":"HOA binaural","x":840,"y":0,"width":210}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}],"description":"Sources are encoded as ACN/SN3D channels, optionally rotated, then decoded to two ears. Apply the listener inverse rotation only once and include decoder latency in host timing."}
 ```
 ''',r'''
 ## Format et rotations {#format}
@@ -1329,9 +1407,9 @@ Le décodage d’enceintes utilise des moindres carrés régularisés pour la di
 HoaBinaural projette les HRIR mesurées dans le champ harmonique, incorpore les retards acoustiques fractionnaires aux FIR et prépare un MatrixConvolver à deux oreilles et entrées HOA. La rotation du champ peut précéder la convolution. Préparez les filtres hors traitement, conservez les HRTF partagées et déclarez latences/queues de conversion/convolution dans le graphe.
 
 ```diagram
-{"type":"flow","title":"Chaîne de signal HOA","nodes":[{"id":"sources","label":"Sources","x":0,"y":0},{"id":"encode","label":"ACN/SN3D","x":190,"y":0},{"id":"rotate","label":"Rotation","x":390,"y":0},{"id":"ears","label":"Binaural HOA","x":590,"y":0}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}]}
+{"type":"flow","title":"Chaîne de signal HOA","nodes":[{"id":"sources","label":"Sources","x":0,"y":0,"width":210},{"id":"encode","label":"ACN/SN3D","x":280,"y":0,"width":210},{"id":"rotate","label":"Rotation","x":560,"y":0,"width":210},{"id":"ears","label":"Binaural HOA","x":840,"y":0,"width":210}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}],"description":"Les sources sont encodées en canaux ACN/SN3D, éventuellement tournées, puis décodées vers deux oreilles. Appliquez une seule fois la rotation inverse de l’auditeur et comptez la latence du décodeur dans celle de l’hôte."}
 ```
-''')
+''',revision=2)
 
 add('integration','Integrate a DAW, plugin or game','Intégrer un DAW, plugin ou jeu','Connect application-owned callbacks, controls and spatial scenes.','Raccorder callbacks, contrôles et scènes possédés par l’application.','overview',r'''
 ## Audio callback boundary {#callback}
@@ -1376,52 +1454,78 @@ Préparez processeurs de remplacement et données immuables hors audio. Publiez 
 ''')
 
 add('troubleshooting','Troubleshooting','Résoudre les problèmes','Diagnose shape, silence, latency, streaming and spatial issues.','Diagnostiquer formes, silence, latence, flux et spatialisation.','overview',r'''
+Start with the returned `Status`, then compare a small known input and output. Read errors through a host-owned snapshot; keep logging and file I/O outside the audio callback.
+
 ## Common symptoms {#symptoms}
 
-| Symptom | Check |
-| --- | --- |
-| not_prepared | All members successfully prepared; moved-from objects need preparation. |
-| channel_mismatch/block_too_large | Actual views match prepared channels and maximum frames, including sidechains. |
-| partial_overlap | Use exact supported in-place views or disjoint buffers; account for sub-block offsets. |
-| Silence after a graph error | Check the first failing node Status and callback context lifetimes. |
-| Click on parameter changes | Use gain ramps, stable-filter fades or prepared IR/graph transitions. |
-| Flanging in dry/wet | Align fixed latency and distinguish frequency-dependent IIR phase. |
-| Dropped resampled input | Keep the suffix after inputConsumed; only publish outputProduced. |
-| Missing convolution tail | Continue zeros or use the supported drain operation. |
-| Grain trigger rejected | Check pool capacity, offset and source/position lifetime. |
-| No early analysis result | Accumulate a full window; respect hop and readiness flags. |
-| LUFS processing returns would_block | Exact history is full; size the session or stop/reset deliberately. |
-| Moving HRTF request rejected | Previous direction fade is active; coalesce/retry without blocking. |
-| Wrong 3D direction or speed | Convert axes, metres, radians, quaternion order and radial velocities. |
-| Different precision/backend samples | Reduction order, selected approximation, antialias policy and FFT block pattern can differ. |
+| Symptom | Check and remedy | Expected result |
+| --- | --- | --- |
+| `not_prepared` | Prepare every member successfully; reprepare moved-from objects. | A valid block returns `ok`. |
+| `channel_mismatch` / `block_too_large` | Match prepared channels and maximum frames, including sidechains; split oversized host blocks. | Every submitted view fits its prepared shape. |
+| `partial_overlap` | Use exact supported in-place views or disjoint buffers; include sub-block offsets. | The same input shape is accepted without overlap errors. |
+| Silence after a graph error | Capture the first failing node status in an owner snapshot; check callback-context lifetimes. Correct the failure before retrying. | Nodes return `ok` and external output resumes. |
+| Clicks on changes | Use [gain ramps or supported transitions](doc:parameters#smoothing); keep both contexts alive through a fade. | The update completes without an abrupt discontinuity. |
+| Dry/wet flanging | Align [fixed latency](doc:graphs#timing); examine frequency-dependent IIR phase separately. | Fixed sample offsets are compensated; any remaining phase coloration is understood. |
+| Dropped resampled input | Retain the suffix after `inputConsumed`; publish only `outputProduced`. | Input accounting survives changes in output capacity. |
+| Missing convolution tail | Continue zero input or use the processor’s supported drain operation; do not reset first. | The expected tail finishes before reset. |
+| Grain trigger rejected | Check pool capacity, event offset and source/position lifetime. Retry under the documented policy. | A valid trigger is accepted when capacity is available. |
+| No early analysis result | Accumulate a complete window; check hop and readiness flags. | A result becomes ready after sufficient input. |
+| LUFS returns `would_block` | Exact history is full. Size the session beforehand or deliberately end/reset the measurement. | Processing resumes with sufficient history capacity. |
+| Moving HRTF request rejected | The previous direction fade may be active; coalesce/retry updates without waiting in the callback. | The latest direction is accepted after the transition. |
+| Wrong 3D direction or speed | Convert [axes and units](doc:spatial#coordinates), quaternion order and radial velocities. | A known front/left/up position renders in its expected direction. |
+| Different backend samples | Match reduction order, approximation, antialias policy and FFT block pattern. Compare with an appropriate tolerance. | Differences fit the selected numerical contract. |
 
 ## Investigate a minimal chain {#minimal}
 
 Record version, target ABI, sample rate, channel layout, block pattern and exact settings. Reduce to one processor and a finite test signal; inspect returned Status before interpreting output. Match numerical contracts when comparing another implementation, including latency, detector topology and antialiasing. A faster algorithm with different behavior is a separate quality choice.
+
+```steps
+{"items":[{"title":"Isolate the failing stage","body":"Use the [stereo gain example](doc:quickstart#run) with a known finite input, then add one stage at a time.","result":"You know the first stage that changes the expected status or output."},{"title":"Check the contract","body":"Compare rate, channels, frame count, aliasing, latency and settings with the stage’s guide and [API reference](doc:api).","result":"The failure can be tied to an input/configuration error or reproduced with valid arguments."},{"title":"Keep a reproducible case","body":"Record the exact version, target ABI, backend, block pattern and parameters outside realtime processing. Include expected and actual results when reporting an issue.","result":"Another developer can repeat the same processing sequence."}]}
+```
+
+## Find help in this manual {#manual}
+
+Press **Ctrl+K** to search prose, code or API names. Filter by guides or API if needed, and clear filters to widen results. Section matches open the relevant heading. Switch English/French on the same page; use the tree for topics and previous/next links for the selected reading path.
+
+For offline reading, open `Documentation.html` and keep the entire `Documentation/` folder together. If navigation is blank or resources are missing, extract/copy the complete folder again with its `DocData/` directory.
+
 ''',r'''
+Commencez par le `Status` retourné, puis comparez une petite entrée connue et sa sortie. Lisez les erreurs dans un instantané possédé par l’hôte ; gardez journalisation et accès fichiers hors callback audio.
+
 ## Symptômes courants {#symptoms}
 
-| Symptôme | Vérification |
-| --- | --- |
-| not_prepared | Tous les membres ont réussi prepare ; un objet source déplacé exige une préparation. |
-| channel_mismatch/block_too_large | Les vues respectent canaux et frames maximales, sidechains compris. |
-| partial_overlap | Vues exactement en place autorisées ou buffers disjoints ; compter les offsets de sous-blocs. |
-| Silence après erreur de graphe | Chercher le premier Status en échec et vérifier la vie des contextes. |
-| Clic lors d’une modification | Utiliser rampes, fondus de filtres stables ou transitions d’IR/graphes préparées. |
-| Flanging dry/wet | Aligner la latence fixe et distinguer la phase IIR dépendante de la fréquence. |
-| Entrée rééchantillonnée perdue | Garder le suffixe après inputConsumed ; publier seulement outputProduced. |
-| Queue de convolution absente | Continuer les zéros ou utiliser l’opération de vidange autorisée. |
-| Déclenchement de grain refusé | Vérifier réserve, offset et durée de vie de source/position. |
-| Analyse initiale absente | Accumuler une fenêtre entière ; respecter hop et indicateurs de disponibilité. |
-| LUFS retourne would_block | Historique exact plein ; dimensionner la session ou arrêter/réinitialiser volontairement. |
-| Direction HRTF mobile refusée | Fondu précédent actif ; regrouper/réessayer sans bloquer. |
-| Direction ou vitesse 3D incorrecte | Convertir axes, mètres, radians, ordre du quaternion et vitesses radiales. |
-| Échantillons différents selon précision/backend | Ordre des réductions, approximation, antialiasing et découpage FFT peuvent différer. |
+| Symptôme | Vérification et correction | Résultat attendu |
+| --- | --- | --- |
+| `not_prepared` | Préparez tous les membres avec succès ; repréparez les objets sources déplacés. | Un bloc valide retourne `ok`. |
+| `channel_mismatch` / `block_too_large` | Respectez canaux et frames maximales préparés, sidechains compris ; découpez les blocs trop grands. | Chaque vue respecte sa forme préparée. |
+| `partial_overlap` | Utilisez des vues exactement en place autorisées ou des buffers disjoints ; comptez les offsets de sous-blocs. | La même forme d’entrée est acceptée sans erreur de recouvrement. |
+| Silence après erreur de graphe | Copiez le premier état de nœud en échec dans un instantané du propriétaire ; vérifiez la durée de vie des contextes. Corrigez avant de réessayer. | Les nœuds retournent `ok` et la sortie externe reprend. |
+| Clics lors des changements | Utilisez les [rampes ou transitions autorisées](doc:parameters#smoothing) ; gardez les deux contextes vivants pendant le fondu. | La modification se termine sans discontinuité brutale. |
+| Flanging dry/wet | Alignez la [latence fixe](doc:graphs#timing) ; examinez séparément la phase IIR dépendante de la fréquence. | Les décalages fixes sont compensés ; la coloration de phase restante est comprise. |
+| Entrée rééchantillonnée perdue | Conservez le suffixe après `inputConsumed` ; publiez seulement `outputProduced`. | Le compte d’entrée reste correct quand la capacité de sortie change. |
+| Queue de convolution absente | Continuez les zéros ou utilisez la vidange autorisée par le processeur ; ne faites pas reset avant. | La queue attendue se termine avant reset. |
+| Déclenchement de grain refusé | Vérifiez réserve, offset d’événement et durée de vie de source/position. Réessayez selon la politique documentée. | Un déclenchement valide est accepté dès qu’une place est disponible. |
+| Analyse initiale absente | Accumulez une fenêtre complète ; vérifiez hop et indicateurs de disponibilité. | Un résultat devient disponible après assez d’entrée. |
+| LUFS retourne `would_block` | L’historique exact est plein. Dimensionnez la session à l’avance ou terminez/réinitialisez volontairement la mesure. | Le traitement reprend avec une capacité d’historique suffisante. |
+| Direction HRTF mobile refusée | Le fondu précédent peut être actif ; regroupez/réessayez les mises à jour sans attente dans le callback. | La dernière direction est acceptée après la transition. |
+| Direction ou vitesse 3D incorrecte | Convertissez [axes et unités](doc:spatial#coordinates), ordre du quaternion et vitesses radiales. | Une position connue devant/à gauche/en haut est rendue dans la bonne direction. |
+| Échantillons différents selon le backend | Faites correspondre réductions, approximation, antialiasing et découpage FFT. Comparez avec une tolérance adaptée. | Les différences respectent le contrat numérique choisi. |
 
 ## Examiner une chaîne minimale {#minimal}
 
 Relevez version, ABI, taux, canaux, découpage de blocs et réglages exacts. Réduisez à un processeur et un signal fini ; vérifiez Status avant d’interpréter la sortie. Faites correspondre les contrats numériques lors d’une comparaison : latence, topologie du détecteur et antialiasing. Un algorithme plus rapide au comportement différent constitue un autre choix de qualité.
-''')
+
+```steps
+{"items":[{"title":"Isoler l’étape en échec","body":"Utilisez l’[exemple de gain stéréo](doc:quickstart#run) avec une entrée finie connue, puis ajoutez les étapes une à une.","result":"Vous identifiez la première étape qui change l’état ou la sortie attendus."},{"title":"Vérifier le contrat","body":"Comparez taux, canaux, frames, alias, latence et réglages au guide de l’étape et à la [référence API](doc:api).","result":"L’échec est rattaché à une erreur d’entrée/configuration ou reproduit avec des arguments valides."},{"title":"Conserver un cas reproductible","body":"Relevez version exacte, ABI cible, backend, découpage des blocs et paramètres hors temps réel. Indiquez résultats attendu et obtenu dans un signalement.","result":"Un autre développeur peut répéter la même séquence de traitement."}]}
+```
+
+## Trouver de l’aide dans ce manuel {#manual}
+
+Appuyez sur **Ctrl+K** pour chercher du texte, du code ou un nom d’API. Filtrez par guides ou API au besoin, puis effacez les filtres pour élargir les résultats. Les correspondances de section ouvrent le titre concerné. Changez de langue sur la même page ; utilisez l’arbre pour les sujets et les liens précédent/suivant pour le parcours choisi.
+
+Hors ligne, ouvrez `Documentation.html` en conservant tout le dossier `Documentation/`. Si la navigation reste vide ou des ressources manquent, extrayez/copiez à nouveau le dossier complet avec son sous-dossier `DocData/`.
+
+''',revision=2)
 
 add('limits','Platforms, capacities and model limits','Plateformes, capacités et limites des modèles','Separate algorithm availability from target and model assumptions.','Distinguer algorithmes disponibles, cibles et hypothèses des modèles.','overview',r'''
 ## Targets {#platforms}
@@ -1507,7 +1611,7 @@ Pinned provenance and complete notices accompany the sources and installed libra
 
 ## Documentation reader {#reader}
 
-The generated reader uses CyDoc 0.1.0 under MIT. The export includes its complete notice together with the CyDSP and numerical component notices. Documentation-generation tools are separate from the C++ library and are not a runtime dependency of applications linking CyDSP.
+The generated reader uses CyDoc 0.2.0 under MIT. The export includes its complete notice together with the CyDSP and numerical component notices. Documentation-generation tools are separate from the C++ library and are not a runtime dependency of applications linking CyDSP.
 ''',r'''
 ## CyDSP {#license}
 
@@ -1530,8 +1634,8 @@ Provenances figées et notices complètes accompagnent sources et bibliothèque 
 
 ## Lecteur de documentation {#reader}
 
-Le lecteur généré utilise CyDoc 0.1.0 sous MIT. L’export contient sa notice complète ainsi que celles de CyDSP et des composants numériques. Les outils de génération documentaire sont distincts de la bibliothèque C++ et ne sont pas une dépendance d’exécution des applications liées à CyDSP.
-''')
+Le lecteur généré utilise CyDoc 0.2.0 sous MIT. L’export contient sa notice complète ainsi que celles de CyDSP et des composants numériques. Les outils de génération documentaire sont distincts de la bibliothèque C++ et ne sont pas une dépendance d’exécution des applications liées à CyDSP.
+''',revision=2)
 
 add('sofa','SOFA import and HRTF assets','Import SOFA et banques HRTF','Import measurements optionally; prepare quality and portable caches.','Importer les mesures en option ; préparer la qualité et les caches portables.','hrtf',r'''
 ## Optional targets {#targets}

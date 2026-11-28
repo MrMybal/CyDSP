@@ -3,6 +3,7 @@ id: api-processors-multibusgraph
 title: MultiBusGraph
 description: Bus explicites, sidechains, alignement de latence et transitions entre DAG préparés.
 section: Référence API
+kind: api
 order: 1150
 sourceRevision: 1
 parent: api-processors

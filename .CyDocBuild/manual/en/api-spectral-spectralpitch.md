@@ -3,6 +3,7 @@ id: api-spectral-spectralpitch
 title: SpectralPitch
 description: Phase-vocoder pitch shifting with linked channel phases, formant compensation and transient protection.
 section: API reference
+kind: api
 order: 1180
 revision: 1
 parent: api-spectral

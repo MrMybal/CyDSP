@@ -2,9 +2,12 @@
 id: advanced-dynamics
 title: Dynamic EQ, transient and nonlinear effects
 description: Choose the transfer, antialiasing and detector contract.
-section: Guides
+section: Audio processing / Filters and levels
+kind: guide
 order: 13
 revision: 1
+previous: dynamics
+next:
 parent: dynamics
 ---
 

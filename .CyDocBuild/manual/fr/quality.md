@@ -2,9 +2,12 @@
 id: quality
 title: Qualité et précision
 description: Choisir les politiques locales et transitions préparées.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 8
 sourceRevision: 1
+previous: simd
+next:
 parent: contracts
 ---
 

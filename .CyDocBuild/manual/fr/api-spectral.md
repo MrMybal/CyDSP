@@ -3,6 +3,7 @@ id: api-spectral
 title: Traitement spectral
 description: Traitement spectral
 section: Référence API
+kind: api
 order: 1005
 sourceRevision: 1
 parent: api

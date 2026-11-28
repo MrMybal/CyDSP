@@ -3,6 +3,7 @@ id: api-processors-oversampler
 title: Oversampler
 description: Voies montantes/descendantes FIR, FIR demi-bande ou IIR préparées, avec leur latence.
 section: Référence API
+kind: api
 order: 1154
 sourceRevision: 1
 parent: api-processors

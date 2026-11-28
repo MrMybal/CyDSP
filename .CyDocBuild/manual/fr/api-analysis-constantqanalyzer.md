@@ -3,6 +3,7 @@ id: api-analysis-constantqanalyzer
 title: ConstantQAnalyzer
 description: Projections complexes directes de longueurs variables, avec budgets de taille des noyaux explicites.
 section: Référence API
+kind: api
 order: 1100
 sourceRevision: 1
 parent: api-analysis

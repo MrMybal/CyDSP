@@ -2,9 +2,12 @@
 id: effects
 title: Effets de délai et modulation
 description: Configurer chorus, phaser, échos, flanger et modulation d’amplitude.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 15
 sourceRevision: 1
+previous: delay
+next: reverb
 parent: delay
 ---
 

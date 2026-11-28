@@ -3,6 +3,7 @@ id: api-spatial-spatialmath
 title: SpatialMath
 description: Géométrie source/auditeur en mètres/radians, milieux, distance, Doppler, directivité et matériaux.
 section: Référence API
+kind: api
 order: 1176
 sourceRevision: 1
 parent: api-spatial

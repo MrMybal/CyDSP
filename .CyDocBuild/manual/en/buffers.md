@@ -2,9 +2,12 @@
 id: buffers
 title: Buffers and channel layouts
 description: Own storage, borrow views and interleave channels.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 4
 revision: 1
+previous:
+next: threading
 parent: contracts
 ---
 

@@ -2,11 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 const work=resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const python=process.env.CYDSP_PYTHON || 'python';
 const args=process.argv.slice(2);
 if(args.some(x=>x!=='--check'))throw new Error('Usage: npm run build | npm run check');
 function run(exe,args){const r=spawnSync(exe,args,{cwd:work,stdio:'inherit'});if(r.error)throw r.error;if(r.status!==0)process.exit(r.status||1);}
+const toolchain=JSON.parse(await readFile(resolve(work,'toolchain.json'),'utf8'));
+const installed=JSON.parse(await readFile(resolve(work,'node_modules/cydoc/package.json'),'utf8'));
+if(installed.version!==toolchain.version)throw new Error('Installed CyDoc does not match toolchain.json');
+const archiveHash=createHash('sha256').update(await readFile(resolve(work,toolchain.packageArchive))).digest('hex');
+if(archiveHash!==toolchain.archiveSha256)throw new Error('CyDoc archive does not match the pinned SHA-256');
 run(python,['tools/author.py']);
 run(process.execPath,['node_modules/cydoc/tools/cli.mjs',args.includes('--check')?'check':'build','cydoc.config.json']);
 await copyFile(resolve(work,'reader.html'),resolve(work,'../Documentation/Documentation.html'));

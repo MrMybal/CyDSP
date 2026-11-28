@@ -2,10 +2,12 @@
 id: dynamics
 title: Compresseurs, gates et sidechains
 description: Contrôler les enveloppes du détecteur et l’anticipation préparée.
-section: Guides
+section: Traitement audio / Filtres et niveaux
+kind: guide
 order: 12
 sourceRevision: 1
-parent: overview
+previous: filter-design
+next: advanced-dynamics
 ---
 
 ## Modes et détecteur {#detector}

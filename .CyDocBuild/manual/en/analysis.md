@@ -2,9 +2,12 @@
 id: analysis
 title: Spectral and musical analysis
 description: Interpret FFT/PSD bands, constant-Q, pitch and musical estimates.
-section: Guides
+section: Analysis and restoration
+kind: guide
 order: 29
 revision: 1
+previous: metering
+next: diagnostics
 parent: metering
 ---
 

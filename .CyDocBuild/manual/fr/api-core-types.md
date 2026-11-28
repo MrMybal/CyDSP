@@ -3,6 +3,7 @@ id: api-core-types
 title: Types
 description: Types d’échantillons, dimensions de traitement, états et politiques de calcul.
 section: Référence API
+kind: api
 order: 1117
 sourceRevision: 1
 parent: api-core

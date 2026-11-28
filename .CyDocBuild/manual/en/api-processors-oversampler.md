@@ -3,6 +3,7 @@ id: api-processors-oversampler
 title: Oversampler
 description: Prepared FIR, half-band FIR or IIR up/down paths and their latency.
 section: API reference
+kind: api
 order: 1154
 revision: 1
 parent: api-processors

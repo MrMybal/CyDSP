@@ -3,6 +3,7 @@ id: api-processors-delayline
 title: DelayLine
 description: Délai fractionnaire préparé avec changements de retard contrôlés.
 section: Référence API
+kind: api
 order: 1136
 sourceRevision: 1
 parent: api-processors

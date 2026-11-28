@@ -2,9 +2,12 @@
 id: spectral
 title: STFT and spectral effects
 description: Process spectral callbacks, freeze, vocoding and separation.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 20
 revision: 1
+previous: fft
+next: resampling
 parent: fft
 ---
 

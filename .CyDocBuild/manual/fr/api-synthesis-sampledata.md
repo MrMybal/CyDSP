@@ -3,6 +3,7 @@ id: api-synthesis-sampledata
 title: SampleData
 description: Samples copiés en mémoire, mips antirepliement préparés, interpolation et fondus de boucles.
 section: Référence API
+kind: api
 order: 1187
 sourceRevision: 1
 parent: api-synthesis

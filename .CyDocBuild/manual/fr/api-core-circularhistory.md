@@ -3,6 +3,7 @@ id: api-core-circularhistory
 title: CircularHistory
 description: Un historique préparé partagé par des lecteurs entiers et fractionnaires indépendants.
 section: Référence API
+kind: api
 order: 1113
 sourceRevision: 1
 parent: api-core

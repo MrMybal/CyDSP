@@ -3,6 +3,7 @@ id: api-processors-hybridconvolver
 title: HybridConvolver
 description: Tête directe immédiate et queue FFT sans latence de bloc ajoutée.
 section: Référence API
+kind: api
 order: 1147
 sourceRevision: 1
 parent: api-processors

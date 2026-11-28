@@ -3,6 +3,7 @@ id: api-processors-bandgain
 title: BandGain
 description: Gains de propagation trois bandes préparés sur les fondations de filtrage existantes.
 section: Référence API
+kind: api
 order: 1129
 sourceRevision: 1
 parent: api-processors

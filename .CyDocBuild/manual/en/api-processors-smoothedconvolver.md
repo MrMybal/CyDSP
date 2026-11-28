@@ -3,6 +3,7 @@ id: api-processors-smoothedconvolver
 title: SmoothedConvolver
 description: Stage a new impulse off the audio thread, prewarm it and crossfade retained plans.
 section: API reference
+kind: api
 order: 1165
 revision: 1
 parent: api-processors

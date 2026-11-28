@@ -2,10 +2,12 @@
 id: spatial
 title: Coordonnées 3D et propagation
 description: Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.
-section: Guides
+section: Audio spatial
+kind: guide
 order: 34
 sourceRevision: 1
-parent: overview
+previous:
+next: acoustics
 ---
 
 ## Une convention de coordonnées {#coordinates}

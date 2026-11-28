@@ -2,9 +2,12 @@
 id: ambisonics
 title: Ambisonics and HOA binaural
 description: Encode, rotate and decode ACN/SN3D orders zero through seven.
-section: Guides
+section: Spatial audio
+kind: guide
 order: 38
-revision: 1
+revision: 2
+previous: sofa
+next:
 parent: spatial
 ---
 
@@ -21,7 +24,7 @@ Speaker decoding uses regularized least squares for the supplied layout. Choose 
 HoaBinaural projects measured HRIRs into the harmonic field, embeds fractional acoustic delays into FIRs and prepares a two-ear MatrixConvolver with HOA inputs. Field rotation can precede convolution. Prepare all filters outside processing, retain shared HRTFs and include conversion/convolution latency and tail in graph timing.
 
 ```diagram
-{"type":"flow","title":"HOA signal path","nodes":[{"id":"sources","label":"Sources","x":0,"y":0},{"id":"encode","label":"ACN/SN3D","x":190,"y":0},{"id":"rotate","label":"Rotation","x":390,"y":0},{"id":"ears","label":"HOA binaural","x":590,"y":0}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}]}
+{"type":"flow","title":"HOA signal path","nodes":[{"id":"sources","label":"Sources","x":0,"y":0,"width":210},{"id":"encode","label":"ACN/SN3D","x":280,"y":0,"width":210},{"id":"rotate","label":"Rotation","x":560,"y":0,"width":210},{"id":"ears","label":"HOA binaural","x":840,"y":0,"width":210}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}],"description":"Sources are encoded as ACN/SN3D channels, optionally rotated, then decoded to two ears. Apply the listener inverse rotation only once and include decoder latency in host timing."}
 ```
 ## Choose the binaural filter design {#design}
 

@@ -2,9 +2,12 @@
 id: filter-design
 title: Conception des filtres et banques multibandes
 description: Préparer IIR d’ordre élevé, FIR linéaires/minimales et séparations.
-section: Guides
+section: Traitement audio / Filtres et niveaux
+kind: guide
 order: 11
 sourceRevision: 1
+previous: filters
+next: dynamics
 parent: filters
 ---
 

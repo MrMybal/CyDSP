@@ -3,6 +3,7 @@ id: api-processors-adaptivefilter
 title: AdaptiveFilter
 description: Prepared LMS/NLMS coefficient adaptation from program and desired signals.
 section: API reference
+kind: api
 order: 1123
 revision: 1
 parent: api-processors

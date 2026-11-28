@@ -3,6 +3,7 @@ id: api-spatial-neuralhrtf
 title: NeuralHrtf
 description: Champ directionnel HRTF neuronal natif expérimental et rendu binaural préparé.
 section: Référence API
+kind: api
 order: 1174
 sourceRevision: 1
 parent: api-spatial

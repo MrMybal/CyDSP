@@ -2,9 +2,12 @@
 id: simd
 title: Architectures CPU et SIMD
 description: Choisir les noyaux disponibles à la préparation.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 7
 sourceRevision: 1
+previous: parameters
+next: quality
 parent: contracts
 ---
 

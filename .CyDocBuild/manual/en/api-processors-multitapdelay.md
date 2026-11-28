@@ -3,6 +3,7 @@ id: api-processors-multitapdelay
 title: MultiTapDelay
 description: Bounded input/output taps, crossfaded configurations and sequential Thiran fractional delay.
 section: API reference
+kind: api
 order: 1152
 revision: 1
 parent: api-processors

@@ -3,6 +3,7 @@ id: api-core
 title: Core and storage
 description: Core and storage
 section: API reference
+kind: api
 order: 1001
 revision: 1
 parent: api

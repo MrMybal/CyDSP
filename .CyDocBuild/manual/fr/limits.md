@@ -2,10 +2,12 @@
 id: limits
 title: Plateformes, capacités et limites des modèles
 description: Distinguer algorithmes disponibles, cibles et hypothèses des modèles.
-section: Guides
+section: Référence / Aide et limites
+kind: guide
 order: 41
 sourceRevision: 1
-parent: overview
+previous:
+next: licensing
 ---
 
 ## Cibles {#platforms}

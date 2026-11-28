@@ -2,10 +2,12 @@
 id: convolution
 title: Convolution and impulse responses
 description: Choose latency, routing and impulse transition behavior.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 17
 revision: 1
-parent: overview
+previous: reverb
+next: convolution-options
 ---
 
 ## Causal impulses and engines {#engines}

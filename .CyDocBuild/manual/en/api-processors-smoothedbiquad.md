@@ -3,6 +3,7 @@ id: api-processors-smoothedbiquad
 title: SmoothedBiquad
 description: Crossfade between stable filter states rather than interpolating potentially unstable coefficients.
 section: API reference
+kind: api
 order: 1163
 revision: 1
 parent: api-processors

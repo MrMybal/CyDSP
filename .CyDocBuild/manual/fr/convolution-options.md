@@ -2,9 +2,12 @@
 id: convolution-options
 title: Régler les partitions de convolution
 description: Équilibrer CPU moyen, pics aux frontières et tête sans latence.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 18
 sourceRevision: 1
+previous: convolution
+next:
 parent: convolution
 ---
 

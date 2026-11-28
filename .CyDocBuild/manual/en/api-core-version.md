@@ -3,6 +3,7 @@ id: api-core-version
 title: Version
 description: Compile-time version constants and macros for matching headers to the library.
 section: API reference
+kind: api
 order: 1118
 revision: 1
 parent: api-core

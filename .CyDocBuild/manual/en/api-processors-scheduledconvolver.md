@@ -3,6 +3,7 @@ id: api-processors-scheduledconvolver
 title: ScheduledConvolver
 description: Spread late FFT/MAC work across input frames while retaining an immediate onset.
 section: API reference
+kind: api
 order: 1161
 revision: 1
 parent: api-processors

@@ -3,6 +3,7 @@ id: api-processors-filterdesign
 title: FilterDesign
 description: Butterworth, Chebyshev I/II, elliptic and Bessel low/high-pass designs.
 section: API reference
+kind: api
 order: 1142
 revision: 1
 parent: api-processors

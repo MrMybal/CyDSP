@@ -3,6 +3,7 @@ id: api-processors-partitionedconvolver
 title: PartitionedConvolver
 description: Uniform FFT partitions with explicit block latency and finite tail.
 section: API reference
+kind: api
 order: 1155
 revision: 1
 parent: api-processors

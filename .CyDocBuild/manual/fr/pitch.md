@@ -2,10 +2,12 @@
 id: pitch
 title: Hauteur, durée et formants
 description: Choisir le traitement à têtes de délai, spectral ou Stretch optionnel.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 27
 sourceRevision: 1
-parent: overview
+previous: resampling
+next:
 ---
 
 ## Choisir un moteur {#engines}

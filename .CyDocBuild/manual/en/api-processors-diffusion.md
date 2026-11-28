@@ -3,6 +3,7 @@ id: api-processors-diffusion
 title: Diffusion
 description: Schroeder allpass diffusion and orthogonal Hadamard/Householder mixing.
 section: API reference
+kind: api
 order: 1137
 revision: 1
 parent: api-processors

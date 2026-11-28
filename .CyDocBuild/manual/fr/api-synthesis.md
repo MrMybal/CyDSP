@@ -3,6 +3,7 @@ id: api-synthesis
 title: Génération sonore
 description: Génération sonore
 section: Référence API
+kind: api
 order: 1006
 sourceRevision: 1
 parent: api

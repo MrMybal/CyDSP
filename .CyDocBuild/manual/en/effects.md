@@ -2,9 +2,12 @@
 id: effects
 title: Delay and modulation effects
 description: Configure chorus, phaser, echoes, flanger and amplitude modulation.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 15
 revision: 1
+previous: delay
+next: reverb
 parent: delay
 ---
 

@@ -3,6 +3,7 @@ id: api-spatial-diffraction
 title: Diffraction
 description: Gains de diffraction de bord/ouverture sur écran mince et filtre de bandes préparé.
 section: Référence API
+kind: api
 order: 1170
 sourceRevision: 1
 parent: api-spatial

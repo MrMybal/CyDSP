@@ -3,6 +3,7 @@ id: api-control
 title: Contrôle et qualité
 description: Contrôle et qualité
 section: Référence API
+kind: api
 order: 1003
 sourceRevision: 1
 parent: api

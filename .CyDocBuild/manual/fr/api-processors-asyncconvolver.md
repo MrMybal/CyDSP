@@ -3,6 +3,7 @@ id: api-processors-asyncconvolver
 title: AsyncConvolver
 description: Un producteur prépare les IR pendant qu’un consommateur audio utilise les plans conservés sans attente.
 section: Référence API
+kind: api
 order: 1127
 sourceRevision: 1
 parent: api-processors

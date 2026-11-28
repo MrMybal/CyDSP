@@ -2,9 +2,12 @@
 id: advanced-dynamics
 title: EQ dynamique, transitoires et effets non linéaires
 description: Choisir le transfert, l’antialiasing et le contrat du détecteur.
-section: Guides
+section: Traitement audio / Filtres et niveaux
+kind: guide
 order: 13
 sourceRevision: 1
+previous: dynamics
+next:
 parent: dynamics
 ---
 

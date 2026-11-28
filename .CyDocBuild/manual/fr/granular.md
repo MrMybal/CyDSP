@@ -2,9 +2,12 @@
 id: granular
 title: Granulation de samples et du direct
 description: Planifier des grains bornés et des nuages reproductibles.
-section: Guides
+section: Génération sonore
+kind: guide
 order: 24
 sourceRevision: 1
+previous: sampling
+next: sources
 parent: synthesis
 ---
 

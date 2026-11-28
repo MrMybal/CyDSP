@@ -3,6 +3,7 @@ id: api-spatial-acousticrooms
 title: AcousticRooms
 description: Room/portal transfer, response-grid interpolation and retained room-reverb buses.
 section: API reference
+kind: api
 order: 1169
 revision: 1
 parent: api-spatial

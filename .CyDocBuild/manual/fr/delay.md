@@ -2,10 +2,12 @@
 id: delay
 title: Délai, historique et interpolation
 description: Lire l’historique fractionnaire et choisir les transitions de délai.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 14
 sourceRevision: 1
-parent: overview
+previous:
+next: effects
 ---
 
 ## Historique partagé {#history}

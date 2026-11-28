@@ -3,6 +3,7 @@ id: api-processors-diffusion
 title: Diffusion
 description: Diffusion par passe-tout de Schroeder et mixage orthogonal Hadamard/Householder.
 section: Référence API
+kind: api
 order: 1137
 sourceRevision: 1
 parent: api-processors

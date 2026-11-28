@@ -3,6 +3,7 @@ id: api-processors-biquad
 title: Biquad
 description: Coefficients normalisés stables, conceptions paramétrique/shelving et biquad multicanal préparé.
 section: Référence API
+kind: api
 order: 1130
 sourceRevision: 1
 parent: api-processors

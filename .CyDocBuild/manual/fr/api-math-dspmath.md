@@ -3,6 +3,7 @@ id: api-math-dspmath
 title: DspMath
 description: Conversion des décibels, évaluation polynomiale, tables et valeurs de contrôle lissées.
 section: Référence API
+kind: api
 order: 1120
 sourceRevision: 1
 parent: api-math

@@ -2,10 +2,12 @@
 id: metering
 title: Levels, true peak and loudness
 description: Interpret peak/RMS, intersample peaks and bounded LUFS history.
-section: Guides
+section: Analysis and restoration
+kind: guide
 order: 28
 revision: 1
-parent: overview
+previous:
+next: analysis
 ---
 
 ## Levels and correlation {#levels}

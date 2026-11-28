@@ -2,9 +2,12 @@
 id: binaural
 title: Rendu binaural et sur enceintes
 description: Choisir binaural analytique, HRIR mesurées ou dispositions VBAP.
-section: Guides
+section: Audio spatial
+kind: guide
 order: 36
 sourceRevision: 1
+previous: acoustics
+next: hrtf
 parent: spatial
 ---
 

@@ -3,6 +3,7 @@ id: api
 title: API C++ publique
 description: Tous les en-têtes publics et leurs déclarations.
 section: Référence API
+kind: api
 order: 1000
 sourceRevision: 1
 ---

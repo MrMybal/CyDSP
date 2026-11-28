@@ -3,6 +3,7 @@ id: api-processors-resampler
 title: Resampler
 description: Conversion sinc à taux fixe/variable avec comptes de consommation/production obligatoires.
 section: Référence API
+kind: api
 order: 1159
 sourceRevision: 1
 parent: api-processors

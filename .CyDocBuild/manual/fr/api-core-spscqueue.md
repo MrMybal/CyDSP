@@ -3,6 +3,7 @@ id: api-core-spscqueue
 title: SpscQueue
 description: Communication à capacité fixe entre un producteur et un consommateur, avec stockage conservé.
 section: Référence API
+kind: api
 order: 1116
 sourceRevision: 1
 parent: api-core

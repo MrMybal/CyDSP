@@ -3,6 +3,7 @@ id: api-analysis-levelmeter
 title: LevelMeter
 description: Peak échantillon, RMS, DC, facteur de crête et corrélation stéréo sur fenêtre glissante.
 section: Référence API
+kind: api
 order: 1103
 sourceRevision: 1
 parent: api-analysis

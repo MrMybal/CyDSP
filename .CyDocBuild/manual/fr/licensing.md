@@ -2,10 +2,12 @@
 id: licensing
 title: Licence et notices des composants
 description: Conserver la MIT CyDSP et les notices des composants numériques adaptés.
-section: Guides
+section: Référence / Aide et limites
+kind: guide
 order: 42
-sourceRevision: 1
-parent: overview
+sourceRevision: 2
+previous: limits
+next:
 ---
 
 ## CyDSP {#license}
@@ -29,7 +31,7 @@ Provenances figées et notices complètes accompagnent sources et bibliothèque 
 
 ## Lecteur de documentation {#reader}
 
-Le lecteur généré utilise CyDoc 0.1.0 sous MIT. L’export contient sa notice complète ainsi que celles de CyDSP et des composants numériques. Les outils de génération documentaire sont distincts de la bibliothèque C++ et ne sont pas une dépendance d’exécution des applications liées à CyDSP.
+Le lecteur généré utilise CyDoc 0.2.0 sous MIT. L’export contient sa notice complète ainsi que celles de CyDSP et des composants numériques. Les outils de génération documentaire sont distincts de la bibliothèque C++ et ne sont pas une dépendance d’exécution des applications liées à CyDSP.
 
 ## Notices complètes {#notices}
 

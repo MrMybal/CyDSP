@@ -3,6 +3,7 @@ id: api-processors-hilbert
 title: Hilbert
 description: Matched-delay FIR quadrature signals for analytic-signal processing.
 section: API reference
+kind: api
 order: 1146
 revision: 1
 parent: api-processors

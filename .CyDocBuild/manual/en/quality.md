@@ -2,9 +2,12 @@
 id: quality
 title: Quality and accuracy
 description: Choose local policies and prepared transitions.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 8
 revision: 1
+previous: simd
+next:
 parent: contracts
 ---
 

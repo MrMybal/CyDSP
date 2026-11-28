@@ -3,6 +3,7 @@ id: api-core-memory
 title: Memory
 description: Détection du recouvrement des plages mémoire empruntées.
 section: Référence API
+kind: api
 order: 1115
 sourceRevision: 1
 parent: api-core

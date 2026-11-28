@@ -3,6 +3,7 @@ id: api-processors-pitcheffects
 title: PitchEffects
 description: Correction vers une hauteur cible et harmonisation multivoix par moteurs à délais ou spectraux.
 section: Référence API
+kind: api
 order: 1156
 sourceRevision: 1
 parent: api-processors

@@ -3,6 +3,7 @@ id: api-processors-realfft
 title: RealFft
 description: Real transforms exposing DC through Nyquist bins, with a normalized inverse.
 section: API reference
+kind: api
 order: 1158
 revision: 1
 parent: api-processors

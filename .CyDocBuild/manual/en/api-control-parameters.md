@@ -3,6 +3,7 @@ id: api-control-parameters
 title: Parameters
 description: Stable parameter IDs, normalized mappings and sample-offset events rendered as control blocks.
 section: API reference
+kind: api
 order: 1108
 revision: 1
 parent: api-control

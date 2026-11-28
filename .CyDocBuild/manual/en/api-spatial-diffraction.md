@@ -3,6 +3,7 @@ id: api-spatial-diffraction
 title: Diffraction
 description: Thin-screen edge/aperture diffraction gains and a prepared band filter.
 section: API reference
+kind: api
 order: 1170
 revision: 1
 parent: api-spatial

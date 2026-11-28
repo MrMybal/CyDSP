@@ -2,10 +2,12 @@
 id: delay
 title: Delay, history and interpolation
 description: Read fractional history and choose delay transitions.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 14
 revision: 1
-parent: overview
+previous:
+next: effects
 ---
 
 ## Shared history {#history}

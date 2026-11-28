@@ -2,10 +2,12 @@
 id: fft
 title: FFT, fenêtres et normalisation
 description: Utiliser les transformations complexes/réelles sans confondre amplitude et PSD.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 19
 sourceRevision: 1
-parent: overview
+previous:
+next: spectral
 ---
 
 ## Convention de transformation {#transform}

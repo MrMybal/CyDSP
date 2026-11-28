@@ -3,6 +3,7 @@ id: api-control-quality
 title: Quality
 description: Explicit economy, realtimeHigh and offline preparation policies and prepared graph transitions.
 section: API reference
+kind: api
 order: 1109
 revision: 1
 parent: api-control

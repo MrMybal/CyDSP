@@ -3,6 +3,7 @@ id: api-processors-mixing
 title: Mixing
 description: Panoramique, lois dry/wet, mise en forme d’onde élémentaire et décalage continu.
 section: Référence API
+kind: api
 order: 1149
 sourceRevision: 1
 parent: api-processors

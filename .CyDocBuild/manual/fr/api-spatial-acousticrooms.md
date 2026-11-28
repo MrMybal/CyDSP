@@ -3,6 +3,7 @@ id: api-spatial-acousticrooms
 title: AcousticRooms
 description: Transfert pièces/portails, interpolation de grilles de réponses et bus de réverbération conservés.
 section: Référence API
+kind: api
 order: 1169
 sourceRevision: 1
 parent: api-spatial

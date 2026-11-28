@@ -2,9 +2,12 @@
 id: convolution-options
 title: Tune convolution partitions
 description: Balance average CPU, boundary peaks and zero-latency heads.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 18
 revision: 1
+previous: convolution
+next:
 parent: convolution
 ---
 

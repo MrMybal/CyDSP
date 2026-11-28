@@ -3,6 +3,7 @@ id: api-synthesis-granulator
 title: Granulator
 description: Bounded offline-sample grain voices and deterministic scheduled clouds.
 section: API reference
+kind: api
 order: 1184
 revision: 1
 parent: api-synthesis

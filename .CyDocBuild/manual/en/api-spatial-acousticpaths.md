@@ -3,6 +3,7 @@ id: api-spatial-acousticpaths
 title: AcousticPaths
 description: Stable acoustic-path slots with shared input history, delays and three-band gains.
 section: API reference
+kind: api
 order: 1168
 revision: 1
 parent: api-spatial

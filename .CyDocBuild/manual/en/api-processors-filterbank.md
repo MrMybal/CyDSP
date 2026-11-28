@@ -3,6 +3,7 @@ id: api-processors-filterbank
 title: FilterBank
 description: Complementary FIR bands whose neutral sum reconstructs the delayed input.
 section: API reference
+kind: api
 order: 1141
 revision: 1
 parent: api-processors

@@ -2,10 +2,12 @@
 id: fft
 title: FFT, windows and normalization
 description: Use complex/real transforms without confusing amplitude and PSD.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 19
 revision: 1
-parent: overview
+previous:
+next: spectral
 ---
 
 ## Transform convention {#transform}

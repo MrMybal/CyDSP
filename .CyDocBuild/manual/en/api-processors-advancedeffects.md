@@ -3,6 +3,7 @@ id: api-processors-advancedeffects
 title: AdvancedEffects
 description: Filtered/modulated multitap echoes, amplitude modulation, plate and spring reverbs.
 section: API reference
+kind: api
 order: 1125
 revision: 1
 parent: api-processors

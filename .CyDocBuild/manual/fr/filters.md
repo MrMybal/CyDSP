@@ -2,10 +2,12 @@
 id: filters
 title: Filtres et égaliseurs
 description: Choisir biquads, cascades, FIR, TPT ou ladder.
-section: Guides
+section: Traitement audio / Filtres et niveaux
+kind: guide
 order: 10
 sourceRevision: 1
-parent: overview
+previous: mixing
+next: filter-design
 ---
 
 ## Coefficients et état {#biquad}

@@ -3,6 +3,7 @@ id: api-analysis-levelmeter
 title: LevelMeter
 description: Sliding sample peak, RMS, DC, crest factor and stereo correlation.
 section: API reference
+kind: api
 order: 1103
 revision: 1
 parent: api-analysis

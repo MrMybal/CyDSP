@@ -3,6 +3,7 @@ id: api-processors-smoothedbiquad
 title: SmoothedBiquad
 description: Fondu entre états de filtres stables, sans interpolation de coefficients potentiellement instables.
 section: Référence API
+kind: api
 order: 1163
 sourceRevision: 1
 parent: api-processors

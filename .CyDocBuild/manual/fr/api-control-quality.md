@@ -3,6 +3,7 @@ id: api-control-quality
 title: Quality
 description: Politiques explicites economy, realtimeHigh et offline, et transitions entre graphes préparés.
 section: Référence API
+kind: api
 order: 1109
 sourceRevision: 1
 parent: api-control

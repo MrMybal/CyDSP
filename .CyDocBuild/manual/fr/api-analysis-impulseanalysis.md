@@ -3,6 +3,7 @@ id: api-analysis-impulseanalysis
 title: ImpulseAnalysis
 description: Onset, premières réflexions, décroissance/RT60 et correspondance nominale FDN depuis une IR en mémoire.
 section: Référence API
+kind: api
 order: 1102
 sourceRevision: 1
 parent: api-analysis

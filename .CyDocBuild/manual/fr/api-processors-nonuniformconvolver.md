@@ -3,6 +3,7 @@ id: api-processors-nonuniformconvolver
 title: NonuniformConvolver
 description: Partitions précoces et tardives de tailles différentes pour réduire le coût des longues IR.
 section: Référence API
+kind: api
 order: 1153
 sourceRevision: 1
 parent: api-processors

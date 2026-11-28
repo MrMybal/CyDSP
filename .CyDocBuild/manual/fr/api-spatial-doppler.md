@@ -3,6 +3,7 @@ id: api-spatial-doppler
 title: Doppler
 description: Doppler par rééchantillonnage variable préparé et comptes explicites de flux.
 section: Référence API
+kind: api
 order: 1171
 sourceRevision: 1
 parent: api-spatial

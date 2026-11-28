@@ -3,6 +3,7 @@ id: api-processors-smoothedconvolver
 title: SmoothedConvolver
 description: Préparation d’une nouvelle IR hors thread audio, préchauffage et fondu de plans conservés.
 section: Référence API
+kind: api
 order: 1165
 sourceRevision: 1
 parent: api-processors

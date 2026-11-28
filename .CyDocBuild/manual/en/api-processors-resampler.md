@@ -3,6 +3,7 @@ id: api-processors-resampler
 title: Resampler
 description: Fixed/variable sinc sample-rate conversion with mandatory consumption/production counts.
 section: API reference
+kind: api
 order: 1159
 revision: 1
 parent: api-processors

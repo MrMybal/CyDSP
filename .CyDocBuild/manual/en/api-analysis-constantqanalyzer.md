@@ -3,6 +3,7 @@ id: api-analysis-constantqanalyzer
 title: ConstantQAnalyzer
 description: Direct variable-length complex projections with explicit kernel-size budgets.
 section: API reference
+kind: api
 order: 1100
 revision: 1
 parent: api-analysis

@@ -2,9 +2,12 @@
 id: threading
 title: Realtime ownership
 description: Serialize access and publish bounded control data.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 5
 revision: 1
+previous: buffers
+next: parameters
 parent: contracts
 ---
 

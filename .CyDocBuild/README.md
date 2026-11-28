@@ -7,21 +7,37 @@ maintenance instructions belong here, outside manual/en and manual/fr.
 ## Install the documentation toolchain
 
 CyDoc is not substituted with a registry package of the same name. The package
-manifest and lockfile use vendor/cydoc-0.1.0.tgz, built from the official CyDoc
-checkout. Obtain/build CyDoc 0.1.0 from https://github.com/MrMybal/CyDoc, then run
-`npm pack --ignore-scripts --pack-destination` with this workspace's absolute
-vendor directory. The archive and node_modules are ignored; retain the archive
-as a separate build input. Install with `npm ci --ignore-scripts --legacy-peer-deps`.
-For the current environment, offline installation from the local npm cache worked.
-The optional Three.js peer is not needed for this text/static-diagram manual.
+manifest and lockfile use vendor/cydoc-0.2.0.tgz, built from the official CyDoc
+repository at commit `9837f815cdaa67e3206f68e15d04f4700f040dbf` (main).
+Read that revision's [AI guide index](https://github.com/MrMybal/CyDoc/blob/9837f815cdaa67e3206f68e15d04f4700f040dbf/ai/README.md),
+UPDATE.md, INTEGRATION.md and AUTHORING.md before changing the integration.
+The application instructions in ../AGENTS.md continue to apply.
+
+Use an upstream checkout under internal/upstream, run `npm ci --ignore-scripts`
+and `npm run build`, then `npm pack --ignore-scripts --pack-destination` with
+this workspace's absolute vendor directory. Keep all caches under internal/.
+The archive and node_modules are ignored; retain the archive as a separate build
+input. toolchain.json records its SHA-256; package-lock.json locks its integrity.
+A rebuilt archive can differ with platform/generated inputs: review provenance
+and deliberately refresh both records before using a replacement. Install with
+`npm ci --ignore-scripts --legacy-peer-deps`. The exported manual needs no npm
+package, Node.js, Python, network connection or server.
+Only the graph reader is enabled; Three.js and the other media readers are unused.
 
 ## Author and generate
 
-- tools/guides.py: 43 English/French usage guides.
+- tools/guides.py: 45 English/French usage guides.
 - tools/header_notes.py: explanation and usage-guide mapping for every public header.
 - api/catalog.json: Clang-extracted public declarations, defaults and header hashes.
-- tools/author.py: writes reviewable source Markdown, copies exact legal notices.
-- cydoc.config.json: English default, complete French locale, no optional media modules.
+- tools/author.py: writes source Markdown, domain sections, independent reading paths
+  and explicit guide/API kinds; copies exact legal notices.
+- cydoc.config.json: English default, complete French locale, optional graph reader.
+
+Keep IDs and explicit anchors stable when moving topics. The existing overview,
+installation, quickstart, contracts, integration, graphs and troubleshooting pages
+form the entry path; domain guides have their own paths. The parent page controls
+tree placement independently. Increment a changed guide's revision in guides.py;
+its reviewed French body is emitted with the matching sourceRevision.
 
 Run `npm run build` or `npm run check` here. Set CYDSP_PYTHON if Python is not on
 PATH. Both regenerate the export, including the separate DocAI.md sidecar. Do not
@@ -32,10 +48,22 @@ After a public API change, use a C++20 Clang developer environment and run
 must resolve the standard library and platform headers. The extractor does not
 execute DSP code. Review its catalog and translated notes, then regenerate.
 
-The build rejects stale header hashes. Verification checks complete page/anchor
-parity, all 88 headers and 2006 current public declarations, local assets, ignored
-internal material and self-contained reader resources. Browser checks remain
-separate: open the real file URL and exercise search, tree, anchors and both locales.
+The build rejects stale header hashes or an unexpected generator/archive hash.
+Verification checks 144 page pairs, all 90 public headers, declaration coverage,
+page/anchor/path parity, local assets, notices and isolated assistant instructions.
+Use `python tools/verify.py --baseline internal/before-0.2.0-manifest.json` to also
+compare old public addresses when a pre-migration manifest has been retained.
+Browser checks remain separate: `npm run check:browser` uses a local Playwright
+installation and a headless Chrome/Edge executable through `file://`, with external
+requests blocked. It exercises search, tree, anchors, both locales, reading paths,
+diagram enlargement, graph exploration/text view and compact/touch layouts.
+Set CYDSP_PLAYWRIGHT to the Playwright package directory and CYDSP_CHROME to the
+browser executable if not using internal/browser-tools/node_modules/playwright
+and the standard Windows Chrome/Edge locations. Install browser-test tooling only
+when explicitly running this check; it is not part of production or reader builds.
+For example, from this workspace install it with
+`npm install --prefix internal/browser-tools --ignore-scripts --save-exact playwright@1.65.1 --cache internal/npm-cache`.
+Screenshots and the check report go to internal/browser-validation/.
 No commit, push, GitHub workflow or deployment is part of this generator.
 
 ## Hosted manual

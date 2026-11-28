@@ -3,6 +3,7 @@ id: api-processors-matrixconvolver
 title: MatrixConvolver
 description: MIMO impulse routes with shared input transforms and prepared output coverage.
 section: API reference
+kind: api
 order: 1148
 revision: 1
 parent: api-processors

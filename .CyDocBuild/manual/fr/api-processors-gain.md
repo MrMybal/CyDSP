@@ -3,6 +3,7 @@ id: api-processors-gain
 title: Gain
 description: Gain linéaire avec rampe avançant une fois par frame pour tous les canaux.
 section: Référence API
+kind: api
 order: 1144
 sourceRevision: 1
 parent: api-processors

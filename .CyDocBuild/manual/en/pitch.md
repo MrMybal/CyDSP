@@ -2,10 +2,12 @@
 id: pitch
 title: Pitch, duration and formants
 description: Choose delay-head, spectral or optional stretch processing.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 27
 revision: 1
-parent: overview
+previous: resampling
+next:
 ---
 
 ## Select an engine {#engines}

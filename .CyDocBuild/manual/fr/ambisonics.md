@@ -2,9 +2,12 @@
 id: ambisonics
 title: Ambisonics et binaural HOA
 description: Encoder, tourner et décoder les ordres zéro à sept ACN/SN3D.
-section: Guides
+section: Audio spatial
+kind: guide
 order: 38
-sourceRevision: 1
+sourceRevision: 2
+previous: sofa
+next:
 parent: spatial
 ---
 
@@ -21,7 +24,7 @@ Le décodage d’enceintes utilise des moindres carrés régularisés pour la di
 HoaBinaural projette les HRIR mesurées dans le champ harmonique, incorpore les retards acoustiques fractionnaires aux FIR et prépare un MatrixConvolver à deux oreilles et entrées HOA. La rotation du champ peut précéder la convolution. Préparez les filtres hors traitement, conservez les HRTF partagées et déclarez latences/queues de conversion/convolution dans le graphe.
 
 ```diagram
-{"type":"flow","title":"Chaîne de signal HOA","nodes":[{"id":"sources","label":"Sources","x":0,"y":0},{"id":"encode","label":"ACN/SN3D","x":190,"y":0},{"id":"rotate","label":"Rotation","x":390,"y":0},{"id":"ears","label":"Binaural HOA","x":590,"y":0}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}]}
+{"type":"flow","title":"Chaîne de signal HOA","nodes":[{"id":"sources","label":"Sources","x":0,"y":0,"width":210},{"id":"encode","label":"ACN/SN3D","x":280,"y":0,"width":210},{"id":"rotate","label":"Rotation","x":560,"y":0,"width":210},{"id":"ears","label":"Binaural HOA","x":840,"y":0,"width":210}],"edges":[{"from":"sources","to":"encode"},{"from":"encode","to":"rotate"},{"from":"rotate","to":"ears"}],"description":"Les sources sont encodées en canaux ACN/SN3D, éventuellement tournées, puis décodées vers deux oreilles. Appliquez une seule fois la rotation inverse de l’auditeur et comptez la latence du décodeur dans celle de l’hôte."}
 ```
 ## Choisir la conception des filtres binauraux {#design}
 

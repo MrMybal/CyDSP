@@ -3,6 +3,7 @@ id: api-analysis
 title: Analyse audio
 description: Analyse audio
 section: Référence API
+kind: api
 order: 1008
 sourceRevision: 1
 parent: api

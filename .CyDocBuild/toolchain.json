@@ -1,11 +1,11 @@
 {
   "generator": "CyDoc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sourceRepository": "https://github.com/MrMybal/CyDoc",
-  "sourceRevision": "93f64486d61dae27a94ae1e5a05a20f6edd99914",
-  "packageArchive": "vendor/cydoc-0.1.0.tgz",
-  "archiveSha256": "1095ac2afb5f958c22e56cc187e4a60fb4d5fed79a6c0d2b639bc8b9b5586193",
+  "sourceRevision": "9837f815cdaa67e3206f68e15d04f4700f040dbf",
+  "packageArchive": "vendor/cydoc-0.2.0.tgz",
+  "archiveSha256": "51ed2a5df1290a50ac8ec21db454637ebdea8c2225cb90376d19431580431628",
   "nodeMinimumVersion": "22",
-  "optionalMediaModules": [],
+  "optionalMediaModules": ["graph"],
   "runtimeNotice": "assets/notices/CyDoc-MIT.txt"
 }

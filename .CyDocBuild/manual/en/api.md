@@ -3,6 +3,7 @@ id: api
 title: Public C++ API
 description: Every public header and its declarations.
 section: API reference
+kind: api
 order: 1000
 revision: 1
 ---

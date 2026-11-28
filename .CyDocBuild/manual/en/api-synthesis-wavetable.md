@@ -3,6 +3,7 @@ id: api-synthesis-wavetable
 title: Wavetable
 description: Prepared harmonic-band tables and block-selected antialiasing oscillator banks.
 section: API reference
+kind: api
 order: 1189
 revision: 1
 parent: api-synthesis

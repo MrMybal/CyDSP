@@ -3,6 +3,7 @@ id: api-synthesis-physicalmodels
 title: PhysicalModels
 description: Karplus–Strong/waveguide strings and tubes, modal banks and membrane/plate modes.
 section: API reference
+kind: api
 order: 1186
 revision: 1
 parent: api-synthesis

@@ -3,6 +3,7 @@ id: api-processors-gain
 title: Gain
 description: Linear gain with a ramp advancing once per frame across all channels.
 section: API reference
+kind: api
 order: 1144
 revision: 1
 parent: api-processors

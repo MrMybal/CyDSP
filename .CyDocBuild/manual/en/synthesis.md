@@ -2,10 +2,12 @@
 id: synthesis
 title: Oscillators and envelopes
 description: Generate waveforms, FM/PM, wavetable morphs and control envelopes.
-section: Guides
+section: Sound generation
+kind: guide
 order: 22
 revision: 1
-parent: overview
+previous:
+next: sampling
 ---
 
 ## Oscillators and band limits {#oscillators}

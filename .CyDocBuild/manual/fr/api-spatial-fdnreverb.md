@@ -3,6 +3,7 @@ id: api-spatial-fdnreverb
 title: FdnReverb
 description: Réseaux de retards à rétroaction orthogonaux avec décroissance par bandes, diffusion et freeze.
 section: Référence API
+kind: api
 order: 1172
 sourceRevision: 1
 parent: api-spatial

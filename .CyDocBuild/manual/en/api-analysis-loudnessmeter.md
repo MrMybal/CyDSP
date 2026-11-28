@@ -3,6 +3,7 @@ id: api-analysis-loudnessmeter
 title: LoudnessMeter
 description: K-weighted momentary, short-term and integrated loudness with exact bounded history.
 section: API reference
+kind: api
 order: 1104
 revision: 1
 parent: api-analysis

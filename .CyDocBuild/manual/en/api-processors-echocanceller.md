@@ -3,6 +3,7 @@ id: api-processors-echocanceller
 title: EchoCanceller
 description: Independent microphone NLMS paths with aligned mono reference and linked double-talk gating.
 section: API reference
+kind: api
 order: 1139
 revision: 1
 parent: api-processors

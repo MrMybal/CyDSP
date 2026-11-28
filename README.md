@@ -92,7 +92,7 @@ Public headers live under `cydsp/`; `cydsp/CyDSP.h` is the umbrella header. Star
 
 The repository includes five pinned MIT numerical adaptations, optional BSD-3-Clause/MIT SOFA readers and their complete notices. Configuration does not download dependencies. C++20 and CMake are required to use the library; Python is needed only for the repository's build/validation helper scripts.
 
-From an authenticated checkout, build and install the Windows x64 static libraries:
+From a source checkout, build and install the Windows x64 static libraries:
 
 ```sh
 git clone https://github.com/MrMybal/CyDSP.git
@@ -124,10 +124,20 @@ CyDSP uses the [MIT license](LICENSE), copyright © 2026 MrMybal CyberAlien. Com
 
 ## References and links
 
-Read the [online CyDoc manual](https://mrmybal.github.io/CyDSP/). For offline use, open `Documentation/Documentation.html` from a local checkout and keep the entire `Documentation/` folder together.
+Read the [online CyDoc manual](https://mrmybal.github.io/CyDSP/Documentation.html#/en/overview), or open the [offline manual](Documentation/Documentation.html#/en/overview) from a local checkout. Keep the entire `Documentation/` folder together; reading needs no server or installed generation tools. The CyDoc 0.2.0 reader provides section search, guided reading paths, expandable diagrams and an explorable DSP routing graph in both English and French.
 
+- [Build and link](https://mrmybal.github.io/CyDSP/Documentation.html#/en/installation) → [First stereo gain](https://mrmybal.github.io/CyDSP/Documentation.html#/en/quickstart) → [Host integration](https://mrmybal.github.io/CyDSP/Documentation.html#/en/integration).
+- [Troubleshooting](https://mrmybal.github.io/CyDSP/Documentation.html#/en/troubleshooting) — symptoms, remedies and expected results.
 - [Complete CyDoc manual](https://mrmybal.github.io/CyDSP/Documentation.html#/en/overview) — guides and public C++ API.
 - [Processing contracts](https://mrmybal.github.io/CyDSP/Documentation.html#/en/contracts) · [Public C++ API](https://mrmybal.github.io/CyDSP/Documentation.html#/en/api).
 - [Granulation](https://mrmybal.github.io/CyDSP/Documentation.html#/en/granular) · [Audio analysis](https://mrmybal.github.io/CyDSP/Documentation.html#/en/analysis) · [Spatial audio](https://mrmybal.github.io/CyDSP/Documentation.html#/en/spatial).
 - [Version notes](VERSION.md).
 - [Source repository](https://github.com/MrMybal/CyDSP) · [Issue tracker](https://github.com/MrMybal/CyDSP/issues).
+
+<details>
+<summary>AI Usage</summary>
+
+- [Separate assistant guide](Documentation/DocAI.md).
+- [Documentation authoring and generation](.CyDocBuild/README.md).
+
+</details>

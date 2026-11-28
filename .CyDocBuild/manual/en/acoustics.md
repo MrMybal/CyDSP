@@ -2,9 +2,12 @@
 id: acoustics
 title: Paths, materials, rooms and diffraction
 description: Render prepared scene paths and room buses from host geometry.
-section: Guides
+section: Spatial audio
+kind: guide
 order: 35
 revision: 1
+previous: spatial
+next: binaural
 parent: spatial
 ---
 

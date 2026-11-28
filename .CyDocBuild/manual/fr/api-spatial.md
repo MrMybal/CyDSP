@@ -3,6 +3,7 @@ id: api-spatial
 title: Audio spatial
 description: Audio spatial
 section: Référence API
+kind: api
 order: 1007
 sourceRevision: 1
 parent: api

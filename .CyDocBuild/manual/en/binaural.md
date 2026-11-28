@@ -2,9 +2,12 @@
 id: binaural
 title: Binaural and loudspeaker rendering
 description: Select analytic binaural, measured HRIR or VBAP layouts.
-section: Guides
+section: Spatial audio
+kind: guide
 order: 36
 revision: 1
+previous: acoustics
+next: hrtf
 parent: spatial
 ---
 

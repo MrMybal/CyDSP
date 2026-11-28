@@ -3,6 +3,7 @@ id: api-processors-mixing
 title: Mixing
 description: Panning, dry/wet laws, elementary waveshaping and DC bias.
 section: API reference
+kind: api
 order: 1149
 revision: 1
 parent: api-processors

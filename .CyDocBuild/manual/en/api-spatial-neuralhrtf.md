@@ -3,6 +3,7 @@ id: api-spatial-neuralhrtf
 title: NeuralHrtf
 description: Experimental native directional HRTF field and prepared binaural renderer.
 section: API reference
+kind: api
 order: 1174
 revision: 1
 parent: api-spatial

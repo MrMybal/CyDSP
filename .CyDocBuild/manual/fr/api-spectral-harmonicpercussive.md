@@ -3,6 +3,7 @@ id: api-spectral-harmonicpercussive
 title: HarmonicPercussive
 description: Séparation causale par médianes temps/fréquence avec sorties harmonique/percussive complémentaires.
 section: Référence API
+kind: api
 order: 1178
 sourceRevision: 1
 parent: api-spectral

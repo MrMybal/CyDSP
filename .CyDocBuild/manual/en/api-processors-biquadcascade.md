@@ -3,6 +3,7 @@ id: api-processors-biquadcascade
 title: BiquadCascade
 description: Cascade of validated biquad sections with independent channel histories.
 section: API reference
+kind: api
 order: 1132
 revision: 1
 parent: api-processors

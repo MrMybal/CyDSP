@@ -3,6 +3,7 @@ id: api-analysis-diagnostics
 title: Diagnostics
 description: Réponse fréquence/phase, transfert/cohérence, distorsion et sweeps de mesure.
 section: Référence API
+kind: api
 order: 1101
 sourceRevision: 1
 parent: api-analysis

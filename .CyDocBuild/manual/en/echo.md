@@ -2,9 +2,12 @@
 id: echo
 title: Acoustic echo cancellation
 description: Align loudspeaker reference and microphone paths before NLMS adaptation.
-section: Guides
+section: Analysis and restoration
+kind: guide
 order: 32
 revision: 1
+previous: restoration
+next:
 parent: restoration
 ---
 

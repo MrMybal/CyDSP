@@ -2,10 +2,12 @@
 id: resampling
 title: Rééchantillonnage et suréchantillonnage
 description: Gérer consommation variable, ratios, queues FIR et bancs multirates.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 21
 sourceRevision: 1
-parent: overview
+previous: spectral
+next: pitch
 ---
 
 ## La consommation n’est pas la taille du bloc {#counts}

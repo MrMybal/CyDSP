@@ -2,9 +2,12 @@
 id: sampling
 title: Prepared samples and loops
 description: Render sample blocks with interpolation and harmonic mips.
-section: Guides
+section: Sound generation
+kind: guide
 order: 23
 revision: 1
+previous: synthesis
+next: granular
 parent: synthesis
 ---
 

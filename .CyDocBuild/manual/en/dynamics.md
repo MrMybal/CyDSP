@@ -2,10 +2,12 @@
 id: dynamics
 title: Compressors, gates and sidechains
 description: Control detector ballistics and prepared look-ahead.
-section: Guides
+section: Audio processing / Filters and levels
+kind: guide
 order: 12
 revision: 1
-parent: overview
+previous: filter-design
+next: advanced-dynamics
 ---
 
 ## Modes and detector {#detector}

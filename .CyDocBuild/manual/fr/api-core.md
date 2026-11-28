@@ -3,6 +3,7 @@ id: api-core
 title: Socle et stockage
 description: Socle et stockage
 section: Référence API
+kind: api
 order: 1001
 sourceRevision: 1
 parent: api

@@ -2,9 +2,12 @@
 id: echo
 title: Annulation d’écho acoustique
 description: Aligner référence haut-parleur et microphones avant adaptation NLMS.
-section: Guides
+section: Analyse et restauration
+kind: guide
 order: 32
 sourceRevision: 1
+previous: restoration
+next:
 parent: restoration
 ---
 

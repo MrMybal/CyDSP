@@ -2,10 +2,12 @@
 id: licensing
 title: License and component notices
 description: Retain CyDSP MIT and the notices for adapted numerical components.
-section: Guides
+section: Reference / Help and limits
+kind: guide
 order: 42
-revision: 1
-parent: overview
+revision: 2
+previous: limits
+next:
 ---
 
 ## CyDSP {#license}
@@ -29,7 +31,7 @@ Pinned provenance and complete notices accompany the sources and installed libra
 
 ## Documentation reader {#reader}
 
-The generated reader uses CyDoc 0.1.0 under MIT. The export includes its complete notice together with the CyDSP and numerical component notices. Documentation-generation tools are separate from the C++ library and are not a runtime dependency of applications linking CyDSP.
+The generated reader uses CyDoc 0.2.0 under MIT. The export includes its complete notice together with the CyDSP and numerical component notices. Documentation-generation tools are separate from the C++ library and are not a runtime dependency of applications linking CyDSP.
 
 ## Complete notices {#notices}
 

@@ -2,9 +2,12 @@
 id: parameters
 title: Parameters and automation
 description: Render stable-ID events and sample-offset ramps.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 6
 revision: 1
+previous: threading
+next: simd
 parent: contracts
 ---
 

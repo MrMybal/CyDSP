@@ -3,6 +3,7 @@ id: api-analysis-loudnessmeter
 title: LoudnessMeter
 description: Sonie pondérée K momentanée, courte et intégrée, avec historique exact borné.
 section: Référence API
+kind: api
 order: 1104
 sourceRevision: 1
 parent: api-analysis

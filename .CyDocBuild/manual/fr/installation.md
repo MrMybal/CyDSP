@@ -2,15 +2,18 @@
 id: installation
 title: Compiler et lier CyDSP
 description: Compiler les bibliothèques statiques et utiliser leurs cibles CMake.
-section: Guides
+section: Bien démarrer
+kind: guide
 order: 1
-sourceRevision: 1
+sourceRevision: 2
+previous: overview
+next: quickstart
 parent: overview
 ---
 
 ## Prérequis {#requirements}
 
-Utilisez CMake 3.24 ou ultérieur et un compilateur C++20. Obtenez une copie autorisée du dépôt privé. Python sert uniquement aux scripts utilitaires du dépôt. Cinq adaptations numériques figées et leurs notices sont incluses ; la configuration ne les télécharge pas.
+Utilisez CMake 3.24 ou ultérieur et un compilateur C++20. Clonez le [dépôt source](https://github.com/MrMybal/CyDSP). Python sert uniquement aux scripts utilitaires du dépôt. Cinq adaptations numériques figées et leurs notices sont incluses ; la configuration ne les télécharge pas.
 
 La cible principale est `CyDSP::CyDSP`. `CyDSP::Stretch` ajoute le traitement optionnel de durée/hauteur/formants et se compile par défaut. Définissez `CYDSP_BUILD_STRETCH=OFF` s’il est inutile.
 
@@ -19,9 +22,15 @@ La cible principale est `CyDSP::CyDSP`. `CyDSP::Stretch` ajoute le traitement op
 Depuis le dépôt avec les outils C++ Visual Studio 2022 :
 
 ```sh
+git clone https://github.com/MrMybal/CyDSP.git
+cd CyDSP
 cmake -S . -B build/release -G "Visual Studio 17 2022" -A x64
 cmake --build build/release --config Release
 cmake --install build/release --config Release --prefix build/install
+```
+
+```steps
+{"items":[{"title":"Configurer et compiler","body":"Exécutez les deux premières commandes CMake depuis le dépôt. Gardez ce build de production séparé des tests optionnels.","result":"Le build Release crée les bibliothèques statiques CyDSP. Il ne lance ni tests ni exemples.","troubleshooting":"Si le générateur manque, installez les outils C++ Visual Studio ou choisissez un générateur disponible sur votre plateforme."},{"title":"Installer le package","body":"Exécutez la commande d’installation et relevez le chemin absolu de `build/install`.","result":"Le préfixe contient les en-têtes publics, les archives statiques et le package CMake utilisé par `find_package`.","troubleshooting":"Avec un générateur multiconfiguration, utilisez le même `--config Release` pour compiler et installer."}]}
 ```
 
 Les builds de production créent des bibliothèques statiques ; tests natifs et mesures sont activés explicitement. Choisissez un compilateur/toolchain et une archive distincts pour chaque ABI cible.
@@ -37,6 +46,8 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 ```
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. Faites correspondre en-têtes et archive ; recompilez les consommateurs après changement de disposition des objets. La compatibilité du package est limitée à une version mineure. Les constantes/macros de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
+
+Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
 ## API publique {#api}
 

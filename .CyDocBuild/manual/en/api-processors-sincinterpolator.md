@@ -3,6 +3,7 @@ id: api-processors-sincinterpolator
 title: SincInterpolator
 description: Prepared windowed-sinc interpolation for fractional positions.
 section: API reference
+kind: api
 order: 1162
 revision: 1
 parent: api-processors

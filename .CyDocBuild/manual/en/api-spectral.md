@@ -3,6 +3,7 @@ id: api-spectral
 title: Spectral processing
 description: Spectral processing
 section: API reference
+kind: api
 order: 1005
 revision: 1
 parent: api

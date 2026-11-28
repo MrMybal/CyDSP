@@ -3,6 +3,7 @@ id: api-processors-generators
 title: Generators
 description: Oscillateurs et enveloppes ADSR avec traitement par échantillon et par bloc.
 section: Référence API
+kind: api
 order: 1145
 sourceRevision: 1
 parent: api-processors

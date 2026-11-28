@@ -2,10 +2,12 @@
 id: contracts
 title: Processing contracts
 description: Lifetimes, status values, units, latency and tails.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 3
 revision: 1
-parent: overview
+previous: quickstart
+next: integration
 ---
 
 ## Lifecycle and ownership {#lifecycle}

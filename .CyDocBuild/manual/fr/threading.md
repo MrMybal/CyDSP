@@ -2,9 +2,12 @@
 id: threading
 title: Propriété temps réel
 description: Sérialiser les accès et publier des contrôles bornés.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 5
 sourceRevision: 1
+previous: buffers
+next: parameters
 parent: contracts
 ---
 

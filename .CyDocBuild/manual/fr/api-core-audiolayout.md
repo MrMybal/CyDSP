@@ -3,6 +3,7 @@ id: api-core-audiolayout
 title: AudioLayout
 description: Conversion sans allocation entre blocs planaires et spans entrelacés par frame.
 section: Référence API
+kind: api
 order: 1112
 sourceRevision: 1
 parent: api-core

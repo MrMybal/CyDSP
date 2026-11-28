@@ -3,6 +3,7 @@ id: api-spatial-hybridreverb
 title: HybridReverb
 description: Prepared convolution early response combined with an independently controlled FDN tail.
 section: API reference
+kind: api
 order: 1173
 revision: 1
 parent: api-spatial

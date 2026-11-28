@@ -2,9 +2,12 @@
 id: parameters
 title: Paramètres et automation
 description: Rendre les événements à ID stables et les rampes à l’échantillon.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 6
 sourceRevision: 1
+previous: threading
+next: simd
 parent: contracts
 ---
 

@@ -3,6 +3,7 @@ id: api-spatial-fdnreverb
 title: FdnReverb
 description: Orthogonal feedback-delay networks with band-dependent decay, diffusion and freeze.
 section: API reference
+kind: api
 order: 1172
 revision: 1
 parent: api-spatial

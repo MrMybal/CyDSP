@@ -3,6 +3,7 @@ id: api-control-parameters
 title: Parameters
 description: ID de paramètres stables, conversions normalisées et événements à l’échantillon rendus en blocs de contrôle.
 section: Référence API
+kind: api
 order: 1108
 sourceRevision: 1
 parent: api-control

@@ -3,6 +3,7 @@ id: api-processors-scheduledconvolver
 title: ScheduledConvolver
 description: Répartition du travail FFT/MAC tardif sur les frames d’entrée avec attaque immédiate.
 section: Référence API
+kind: api
 order: 1161
 sourceRevision: 1
 parent: api-processors

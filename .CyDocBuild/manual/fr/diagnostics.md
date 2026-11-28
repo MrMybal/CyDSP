@@ -2,9 +2,12 @@
 id: diagnostics
 title: Réponses et signaux de mesure
 description: Mesurer phase, cohérence, distorsion, sweeps et décroissance d’IR.
-section: Guides
+section: Analyse et restauration
+kind: guide
 order: 30
 sourceRevision: 1
+previous: analysis
+next: restoration
 parent: analysis
 ---
 

@@ -3,6 +3,7 @@ id: api-processors-asyncconvolver
 title: AsyncConvolver
 description: One producer stages impulses while one audio consumer uses retained plans without waiting.
 section: API reference
+kind: api
 order: 1127
 revision: 1
 parent: api-processors

@@ -2,9 +2,12 @@
 id: buffers
 title: Buffers et dispositions de canaux
 description: Posséder le stockage, emprunter des vues et entrelacer les canaux.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 4
 sourceRevision: 1
+previous:
+next: threading
 parent: contracts
 ---
 

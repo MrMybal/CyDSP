@@ -2,9 +2,12 @@
 id: sampling
 title: Samples préparés et boucles
 description: Lire des blocs avec interpolation et mips harmoniques.
-section: Guides
+section: Génération sonore
+kind: guide
 order: 23
 sourceRevision: 1
+previous: synthesis
+next: granular
 parent: synthesis
 ---
 

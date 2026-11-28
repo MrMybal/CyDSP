@@ -3,6 +3,7 @@ id: api-processors-audiograph
 title: AudioGraph
 description: Traitement de DAG monobus préparé, scratch conservé et callbacks empruntés.
 section: Référence API
+kind: api
 order: 1128
 sourceRevision: 1
 parent: api-processors

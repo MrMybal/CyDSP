@@ -3,6 +3,7 @@ id: api-processors-convolver
 title: Convolver
 description: Sélection d’une stratégie de convolution préparée et de sa configuration de partitions.
 section: Référence API
+kind: api
 order: 1135
 sourceRevision: 1
 parent: api-processors

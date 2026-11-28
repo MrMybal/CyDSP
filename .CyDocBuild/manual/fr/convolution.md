@@ -2,10 +2,12 @@
 id: convolution
 title: Convolution et réponses impulsionnelles
 description: Choisir latence, routage et transitions d’impulsions.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 17
 sourceRevision: 1
-parent: overview
+previous: reverb
+next: convolution-options
 ---
 
 ## Impulsions causales et moteurs {#engines}

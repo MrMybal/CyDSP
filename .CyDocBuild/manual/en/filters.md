@@ -2,10 +2,12 @@
 id: filters
 title: Filters and equalizers
 description: Choose biquads, cascades, FIR, TPT or ladder processing.
-section: Guides
+section: Audio processing / Filters and levels
+kind: guide
 order: 10
 revision: 1
-parent: overview
+previous: mixing
+next: filter-design
 ---
 
 ## Coefficients and state {#biquad}

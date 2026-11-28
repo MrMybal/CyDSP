@@ -3,6 +3,7 @@ id: api-processors-multirate
 title: Multirate
 description: Conversion de fréquence FIR entière et bancs dyadiques d’analyse/synthèse.
 section: Référence API
+kind: api
 order: 1151
 sourceRevision: 1
 parent: api-processors

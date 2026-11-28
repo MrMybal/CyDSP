@@ -3,6 +3,7 @@ id: api-analysis-impulseanalysis
 title: ImpulseAnalysis
 description: Onset, early reflections, decay/RT60 and nominal FDN matching from an in-memory IR.
 section: API reference
+kind: api
 order: 1102
 revision: 1
 parent: api-analysis

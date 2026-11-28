@@ -2,9 +2,12 @@
 id: analysis
 title: Analyse spectrale et musicale
 description: Interpréter bandes FFT/PSD, constant-Q, hauteur et estimations musicales.
-section: Guides
+section: Analyse et restauration
+kind: guide
 order: 29
 sourceRevision: 1
+previous: metering
+next: diagnostics
 parent: metering
 ---
 

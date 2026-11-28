@@ -3,6 +3,7 @@ id: api-processors-complexfft
 title: ComplexFft
 description: Complex transforms with explicit forward/inverse direction and backend selection.
 section: API reference
+kind: api
 order: 1134
 revision: 1
 parent: api-processors

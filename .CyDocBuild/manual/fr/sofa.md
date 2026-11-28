@@ -2,9 +2,12 @@
 id: sofa
 title: Import SOFA et banques HRTF
 description: Importer les mesures en option ; préparer la qualité et les caches portables.
-section: Guides
+section: Audio spatial
+kind: guide
 order: 43
 sourceRevision: 1
+previous: hrtf
+next: ambisonics
 parent: hrtf
 ---
 

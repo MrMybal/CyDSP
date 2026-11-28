@@ -2,9 +2,12 @@
 id: physical
 title: Synthèse physique et contacts
 description: Exciter banques modales, cordes et guides avec unités explicites.
-section: Guides
+section: Génération sonore
+kind: guide
 order: 26
 sourceRevision: 1
+previous: sources
+next:
 parent: synthesis
 ---
 

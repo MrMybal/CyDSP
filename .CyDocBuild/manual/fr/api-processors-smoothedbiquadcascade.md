@@ -3,6 +3,7 @@ id: api-processors-smoothedbiquadcascade
 title: SmoothedBiquadCascade
 description: Transitions de cascades préparées avec regroupement de la cible suivante.
 section: Référence API
+kind: api
 order: 1164
 sourceRevision: 1
 parent: api-processors

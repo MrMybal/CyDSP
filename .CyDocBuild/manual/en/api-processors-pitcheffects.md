@@ -3,6 +3,7 @@ id: api-processors-pitcheffects
 title: PitchEffects
 description: Pitch-target correction and multivoice harmony through delay or spectral engines.
 section: API reference
+kind: api
 order: 1156
 revision: 1
 parent: api-processors

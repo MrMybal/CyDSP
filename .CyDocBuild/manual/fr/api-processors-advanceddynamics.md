@@ -3,6 +3,7 @@ id: api-processors-advanceddynamics
 title: AdvancedDynamics
 description: Saturation ADAA, EQ dynamique, de-essing, transitoires, dynamique multibande et limitation true peak.
 section: Référence API
+kind: api
 order: 1124
 sourceRevision: 1
 parent: api-processors

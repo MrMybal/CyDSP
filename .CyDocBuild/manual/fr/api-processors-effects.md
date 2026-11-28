@@ -3,6 +3,7 @@ id: api-processors-effects
 title: Effects
 description: Chorus, phaser et réverbération de type Schroeder utilisant l’API préparée commune.
 section: Référence API
+kind: api
 order: 1140
 sourceRevision: 1
 parent: api-processors

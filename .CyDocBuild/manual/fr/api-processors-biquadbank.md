@@ -3,6 +3,7 @@ id: api-processors-biquadbank
 title: BiquadBank
 description: Coefficients et historiques indépendants par voix, avec SIMD entre voix indépendantes.
 section: Référence API
+kind: api
 order: 1131
 sourceRevision: 1
 parent: api-processors

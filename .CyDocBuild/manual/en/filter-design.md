@@ -2,9 +2,12 @@
 id: filter-design
 title: Filter design and multiband banks
 description: Prepare higher-order IIR, linear/minimum-phase FIR and splits.
-section: Guides
+section: Audio processing / Filters and levels
+kind: guide
 order: 11
 revision: 1
+previous: filters
+next: dynamics
 parent: filters
 ---
 

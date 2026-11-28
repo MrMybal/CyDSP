@@ -3,6 +3,7 @@ id: api-analysis-truepeakmeter
 title: TruePeakMeter
 description: Estimation suréchantillonnée des crêtes interéchantillons avec retard de reconstruction explicite.
 section: Référence API
+kind: api
 order: 1107
 sourceRevision: 1
 parent: api-analysis

@@ -2,10 +2,12 @@
 id: mixing
 title: Gain, panoramique et routage
 description: Router et mixer les canaux planaires avec des lois explicites.
-section: Guides
+section: Traitement audio / Filtres et niveaux
+kind: guide
 order: 9
 sourceRevision: 1
-parent: overview
+previous:
+next: filters
 ---
 
 ## Gain et panoramique {#gain}

@@ -3,6 +3,7 @@ id: api-processors-hybridconvolver
 title: HybridConvolver
 description: Immediate direct head plus FFT tail without added block latency.
 section: API reference
+kind: api
 order: 1147
 revision: 1
 parent: api-processors

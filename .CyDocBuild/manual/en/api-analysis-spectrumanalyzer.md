@@ -3,6 +3,7 @@ id: api-analysis-spectrumanalyzer
 title: SpectrumAnalyzer
 description: Real-FFT amplitude and PSD spectra, spectral features and Mel/logarithmic bands.
 section: API reference
+kind: api
 order: 1106
 revision: 1
 parent: api-analysis

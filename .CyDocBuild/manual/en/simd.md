@@ -2,9 +2,12 @@
 id: simd
 title: CPU architectures and SIMD
 description: Choose supported kernels during preparation.
-section: Guides
+section: Realtime integration
+kind: guide
 order: 7
 revision: 1
+previous: parameters
+next: quality
 parent: contracts
 ---
 

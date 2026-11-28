@@ -3,6 +3,7 @@ id: api-analysis-truepeakmeter
 title: TruePeakMeter
 description: Oversampled intersample-peak estimation with explicit reconstruction delay.
 section: API reference
+kind: api
 order: 1107
 revision: 1
 parent: api-analysis

@@ -3,6 +3,7 @@ id: api-processors
 title: Processeurs audio
 description: Processeurs audio
 section: Référence API
+kind: api
 order: 1004
 sourceRevision: 1
 parent: api

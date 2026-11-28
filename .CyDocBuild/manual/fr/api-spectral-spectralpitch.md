@@ -3,6 +3,7 @@ id: api-spectral-spectralpitch
 title: SpectralPitch
 description: Transposition par vocodeur de phase avec phases liées entre canaux, compensation de formants et protection des transitoires.
 section: Référence API
+kind: api
 order: 1180
 sourceRevision: 1
 parent: api-spectral

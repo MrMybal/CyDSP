@@ -3,6 +3,7 @@ id: api-spatial-spatialmath
 title: SpatialMath
 description: Metre/radian source/listener geometry, media, distance, Doppler, directivity and material response.
 section: API reference
+kind: api
 order: 1176
 revision: 1
 parent: api-spatial

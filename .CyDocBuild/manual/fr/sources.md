@@ -2,9 +2,12 @@
 id: sources
 title: Sources nombreuses et données partagées
 description: Rendre des emplacements fixes avec banques de samples/tables partagées.
-section: Guides
+section: Génération sonore
+kind: guide
 order: 25
 sourceRevision: 1
+previous: granular
+next: physical
 parent: synthesis
 ---
 

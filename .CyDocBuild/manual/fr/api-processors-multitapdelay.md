@@ -3,6 +3,7 @@ id: api-processors-multitapdelay
 title: MultiTapDelay
 description: Taps entrée/sortie bornés, fondu de configurations et délai fractionnaire Thiran séquentiel.
 section: Référence API
+kind: api
 order: 1152
 sourceRevision: 1
 parent: api-processors

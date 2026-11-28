@@ -3,6 +3,7 @@ id: api-core-audiobuffer
 title: AudioBuffer
 description: Stockage planaire propriétaire, initialisé à zéro et aligné sur 64 octets, préparé hors callback.
 section: Référence API
+kind: api
 order: 1111
 sourceRevision: 1
 parent: api-core

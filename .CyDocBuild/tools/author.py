@@ -14,18 +14,52 @@ GROUPS={
 'spatial':('Spatial audio','Audio spatial'),
 'analysis':('Audio analysis','Analyse audio')}
 
+# Tree placement and reading order are independent; neither changes public routes.
+GUIDE_SECTIONS = [
+    (('Start here', 'Bien démarrer'), 'overview installation quickstart integration'),
+    (('Realtime integration', 'Intégration temps réel'), 'contracts buffers threading parameters simd quality graphs'),
+    (('Audio processing / Filters and levels', 'Traitement audio / Filtres et niveaux'), 'mixing filters filter-design dynamics advanced-dynamics'),
+    (('Audio processing / Time and frequency', 'Traitement audio / Temps et fréquence'), 'delay effects reverb convolution convolution-options fft spectral resampling pitch'),
+    (('Sound generation', 'Génération sonore'), 'synthesis sampling granular sources physical'),
+    (('Analysis and restoration', 'Analyse et restauration'), 'metering analysis diagnostics restoration echo'),
+    (('Spatial audio', 'Audio spatial'), 'spatial acoustics binaural hrtf sofa ambisonics neural-hrtf'),
+    (('Reference / Help and limits', 'Référence / Aide et limites'), 'troubleshooting limits licensing'),
+]
+SECTIONS = {id: labels for labels, ids in GUIDE_SECTIONS for id in ids.split()}
+READING_PATHS = [
+    'overview installation quickstart contracts integration graphs troubleshooting',
+    'buffers threading parameters simd quality',
+    'mixing filters filter-design dynamics advanced-dynamics',
+    'delay effects reverb convolution convolution-options',
+    'fft spectral resampling pitch',
+    'synthesis sampling granular sources physical',
+    'metering analysis diagnostics restoration echo',
+    'spatial acoustics binaural hrtf sofa ambisonics',
+    'neural-hrtf', 'limits licensing',
+]
+PATH_LINKS = {}
+for path in READING_PATHS:
+    ids = path.split()
+    for index, id in enumerate(ids):
+        assert id not in PATH_LINKS, id
+        PATH_LINKS[id] = (ids[index-1] if index else '', ids[index+1] if index+1 < len(ids) else '')
+
 def slug(value):return re.sub(r'[^a-z0-9]+','-',value.lower()).strip('-')
 def api_id(header):return 'api-'+slug(header.removeprefix('cydsp/').removesuffix('.h'))
 def link(label,id):return f'[{label}](doc:{id})'
 def esc(value):return str(value).replace('|','\\|').replace('\n',' ')
 def code(value):return '`'+esc(value)+'`'
-def write(id,titles,descs,bodies,parent=None,order=0,symbol=None):
+def write(id,titles,descs,bodies,parent=None,order=0,symbol=None,revision=1):
     for i,locale in enumerate(('en','fr')):
-        front={'id':id,'title':titles[i],'description':descs[i],'section':'Guides' if not id.startswith('api') else ('API reference' if i==0 else 'Référence API'),'order':order,'revision':1}
-        if i:front.pop('revision');front['sourceRevision']=1
+        is_api = id == 'api' or id.startswith('api-')
+        section = ('API reference', 'Référence API') if is_api else SECTIONS[id]
+        front={'id':id,'title':titles[i],'description':descs[i],'section':section[i],'kind':'api' if is_api else 'guide','order':order,'revision':revision}
+        if i:front.pop('revision');front['sourceRevision']=revision
+        if not is_api:
+            front['previous'], front['next'] = PATH_LINKS[id]
         if parent:front['parent']=parent
         if symbol:front['symbol']=symbol
-        text='---\n'+'\n'.join(f'{k}: {v}' for k,v in front.items())+'\n---\n\n'+bodies[i].strip()+'\n'
+        text='---\n'+'\n'.join(f'{k}: {v}'.rstrip() for k,v in front.items())+'\n---\n\n'+bodies[i].strip()+'\n'
         path=WORK/'manual'/locale/(id+'.md');path.write_text(text,encoding='utf-8',newline='\n')
 
 def meaning(name,typ,i):
@@ -111,7 +145,12 @@ def main():
         headers=[h for h in catalog['headers'] if HEADER_NOTES[Path(h['header']).stem][2]==p['id']]
         for i in range(2):
             if headers:bodies[i]+='\n\n## '+('Public API','API publique')[i]+' {#api}\n\n'+'\n'.join('- '+link(h['header'],api_id(h['header'])) for h in headers)
-        write(p['id'],p['title'],p['description'],bodies,p['parent'],order)
+        # Domain roots get their own section instead of all living under overview.
+        parent = p['parent']
+        if parent == 'overview' and p['id'] not in ('installation', 'quickstart', 'integration'):
+            parent = None
+        if p['id'] == 'graphs': parent = 'contracts'
+        write(p['id'],p['title'],p['description'],bodies,parent,order,revision=p.get('revision',1))
     api_bodies=[]
     for i in range(2):
         body=('Choose a module below. Each header page contains its public types, fields, method signatures, parameters and defaults. Implementation bodies and private members are excluded. Unnamed C++ parameters are identified by their positional argument number.','Choisissez un module ci-dessous. Chaque page d’en-tête contient types publics, champs, signatures de méthodes, paramètres et défauts. Corps d’implémentation et membres privés sont exclus. Les paramètres C++ non nommés sont identifiés par leur numéro de position.')[i]

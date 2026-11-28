@@ -2,9 +2,12 @@
 id: sofa
 title: SOFA import and HRTF assets
 description: Import measurements optionally; prepare quality and portable caches.
-section: Guides
+section: Spatial audio
+kind: guide
 order: 43
 revision: 1
+previous: hrtf
+next: ambisonics
 parent: hrtf
 ---
 

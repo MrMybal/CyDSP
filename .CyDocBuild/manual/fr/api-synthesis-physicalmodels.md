@@ -3,6 +3,7 @@ id: api-synthesis-physicalmodels
 title: PhysicalModels
 description: Cordes et tubes Karplus–Strong/guides d’ondes, banques modales et modes de membranes/plaques.
 section: Référence API
+kind: api
 order: 1186
 sourceRevision: 1
 parent: api-synthesis

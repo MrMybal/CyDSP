@@ -2,10 +2,12 @@
 id: limits
 title: Platforms, capacities and model limits
 description: Separate algorithm availability from target and model assumptions.
-section: Guides
+section: Reference / Help and limits
+kind: guide
 order: 41
 revision: 1
-parent: overview
+previous:
+next: licensing
 ---
 
 ## Targets {#platforms}

@@ -2,9 +2,12 @@
 id: neural-hrtf
 title: HRTF neuronale native
 description: Préparer un modèle directionnel compact et rendre ses filtres binauraux.
-section: Guides
+section: Audio spatial
+kind: guide
 order: 44
 sourceRevision: 1
+previous:
+next:
 parent: hrtf
 ---
 

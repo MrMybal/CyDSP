@@ -2,10 +2,12 @@
 id: synthesis
 title: Oscillateurs et enveloppes
 description: Générer formes, FM/PM, morphing de tables et enveloppes.
-section: Guides
+section: Génération sonore
+kind: guide
 order: 22
 sourceRevision: 1
-parent: overview
+previous:
+next: sampling
 ---
 
 ## Oscillateurs et limites de bande {#oscillators}

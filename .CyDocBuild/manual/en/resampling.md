@@ -2,10 +2,12 @@
 id: resampling
 title: Resampling and oversampling
 description: Manage variable consumption, ratios, FIR tails and multirate banks.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 21
 revision: 1
-parent: overview
+previous: spectral
+next: pitch
 ---
 
 ## Consumption is not block length {#counts}

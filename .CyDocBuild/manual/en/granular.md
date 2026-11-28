@@ -2,9 +2,12 @@
 id: granular
 title: Sample and live granulation
 description: Schedule bounded grains and reproducible clouds.
-section: Guides
+section: Sound generation
+kind: guide
 order: 24
 revision: 1
+previous: sampling
+next: sources
 parent: synthesis
 ---
 

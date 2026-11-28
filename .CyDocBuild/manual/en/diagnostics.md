@@ -2,9 +2,12 @@
 id: diagnostics
 title: Responses and measurement signals
 description: Measure phase, coherence, distortion, sweeps and IR decay.
-section: Guides
+section: Analysis and restoration
+kind: guide
 order: 30
 revision: 1
+previous: analysis
+next: restoration
 parent: analysis
 ---
 

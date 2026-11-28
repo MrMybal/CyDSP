@@ -3,6 +3,7 @@ id: api-analysis-musicalanalyzer
 title: MusicalAnalyzer
 description: Estimations YIN de hauteur/confiance, attaques, tempo/battements, chroma, MFCC et tonalité.
 section: Référence API
+kind: api
 order: 1105
 sourceRevision: 1
 parent: api-analysis

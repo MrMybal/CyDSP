@@ -3,6 +3,7 @@ id: api-math
 title: Numerical kernels
 description: Numerical kernels
 section: API reference
+kind: api
 order: 1002
 revision: 1
 parent: api

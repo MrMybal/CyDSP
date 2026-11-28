@@ -3,6 +3,7 @@ id: api-processors-channelmatrix
 title: ChannelMatrix
 description: Matrices de routage indexées par sortie, rampes de gain et alias exacts entre canaux.
 section: Référence API
+kind: api
 order: 1133
 sourceRevision: 1
 parent: api-processors

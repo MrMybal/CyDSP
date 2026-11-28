@@ -3,6 +3,7 @@ id: api-processors-dynamics
 title: Dynamics
 description: Compressor, expander and gate with peak/RMS detection, sidechain and prepared look-ahead.
 section: API reference
+kind: api
 order: 1138
 revision: 1
 parent: api-processors

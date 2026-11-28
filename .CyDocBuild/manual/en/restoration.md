@@ -2,10 +2,12 @@
 id: restoration
 title: Noise, hum and click restoration
 description: Use spectral attenuation, notches, repair and adaptive filters.
-section: Guides
+section: Analysis and restoration
+kind: guide
 order: 31
 revision: 1
-parent: overview
+previous: diagnostics
+next: echo
 ---
 
 ## Choose the disturbance model {#model}

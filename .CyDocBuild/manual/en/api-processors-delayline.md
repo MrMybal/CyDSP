@@ -3,6 +3,7 @@ id: api-processors-delayline
 title: DelayLine
 description: Prepared fractional delay with controlled delay changes.
 section: API reference
+kind: api
 order: 1136
 revision: 1
 parent: api-processors

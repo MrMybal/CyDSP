@@ -3,6 +3,7 @@ id: api-core-audioblock
 title: AudioBlock
 description: Borrowed planar views, sub-blocks and shape/overlap validation.
 section: API reference
+kind: api
 order: 1110
 revision: 1
 parent: api-core

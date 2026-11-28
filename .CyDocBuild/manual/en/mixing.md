@@ -2,10 +2,12 @@
 id: mixing
 title: Gain, panning and routing
 description: Route and mix planar channels with explicit gain laws.
-section: Guides
+section: Audio processing / Filters and levels
+kind: guide
 order: 9
 revision: 1
-parent: overview
+previous:
+next: filters
 ---
 
 ## Gain and pan {#gain}

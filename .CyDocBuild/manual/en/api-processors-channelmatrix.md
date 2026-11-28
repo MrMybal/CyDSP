@@ -3,6 +3,7 @@ id: api-processors-channelmatrix
 title: ChannelMatrix
 description: Output-major routing matrices, gain ramps and exact cross-channel aliases.
 section: API reference
+kind: api
 order: 1133
 revision: 1
 parent: api-processors

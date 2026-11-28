@@ -3,6 +3,7 @@ id: api-core-audioblock
 title: AudioBlock
 description: Vues planaires empruntées, sous-blocs et validation des formes et recouvrements.
 section: Référence API
+kind: api
 order: 1110
 sourceRevision: 1
 parent: api-core

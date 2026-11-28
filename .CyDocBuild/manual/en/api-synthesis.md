@@ -3,6 +3,7 @@ id: api-synthesis
 title: Sound generation
 description: Sound generation
 section: API reference
+kind: api
 order: 1006
 revision: 1
 parent: api

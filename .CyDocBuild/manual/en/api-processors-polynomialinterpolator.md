@@ -3,6 +3,7 @@ id: api-processors-polynomialinterpolator
 title: PolynomialInterpolator
 description: Lagrange/Catmull–Rom polynomial sample readers.
 section: API reference
+kind: api
 order: 1157
 revision: 1
 parent: api-processors

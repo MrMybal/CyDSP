@@ -3,6 +3,7 @@ id: api-core-circularhistory
 title: CircularHistory
 description: One prepared signal history shared by independent integer and fractional readers.
 section: API reference
+kind: api
 order: 1113
 revision: 1
 parent: api-core

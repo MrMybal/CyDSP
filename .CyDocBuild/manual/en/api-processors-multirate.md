@@ -3,6 +3,7 @@ id: api-processors-multirate
 title: Multirate
 description: Integer FIR rate conversion and dyadic analysis/synthesis filter banks.
 section: API reference
+kind: api
 order: 1151
 revision: 1
 parent: api-processors

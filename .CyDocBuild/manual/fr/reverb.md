@@ -2,10 +2,12 @@
 id: reverb
 title: Réverbérations algorithmiques et hybrides
 description: Choisir Schroeder, FDN, plaque, ressort ou IR/FDN.
-section: Guides
+section: Traitement audio / Temps et fréquence
+kind: guide
 order: 16
 sourceRevision: 1
-parent: overview
+previous: effects
+next: convolution
 ---
 
 ## Choisir une topologie {#topology}

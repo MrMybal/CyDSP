@@ -2,10 +2,12 @@
 id: contracts
 title: Contrats de traitement
 description: Durées de vie, états, unités, latence et queues.
-section: Guides
+section: Intégration temps réel
+kind: guide
 order: 3
 sourceRevision: 1
-parent: overview
+previous: quickstart
+next: integration
 ---
 
 ## Cycle de vie et propriété {#lifecycle}

@@ -3,6 +3,7 @@ id: api-spatial-spatialrendering
 title: SpatialRendering
 description: Analytic/measured binaural, shared HRTF preparation, VBAP and order-7 ACN/SN3D Ambisonics.
 section: API reference
+kind: api
 order: 1177
 revision: 1
 parent: api-spatial

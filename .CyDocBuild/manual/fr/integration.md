@@ -2,9 +2,12 @@
 id: integration
 title: Intégrer un DAW, plugin ou jeu
 description: Raccorder callbacks, contrôles et scènes possédés par l’application.
-section: Guides
+section: Bien démarrer
+kind: guide
 order: 39
 sourceRevision: 1
+previous: contracts
+next: graphs
 parent: overview
 ---
 

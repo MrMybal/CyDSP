@@ -3,6 +3,7 @@ id: api-cydsp
 title: CyDSP
 description: Tous les modules DSP publics au moyen d’un seul include.
 section: Référence API
+kind: api
 order: 1119
 sourceRevision: 1
 parent: api

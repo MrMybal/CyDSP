@@ -2,9 +2,12 @@
 id: integration
 title: Integrate a DAW, plugin or game
 description: Connect application-owned callbacks, controls and spatial scenes.
-section: Guides
+section: Start here
+kind: guide
 order: 39
 revision: 1
+previous: contracts
+next: graphs
 parent: overview
 ---
 

@@ -2,9 +2,12 @@
 id: sources
 title: Many sources and shared assets
 description: Render fixed source slots with shared sample/wavetable banks.
-section: Guides
+section: Sound generation
+kind: guide
 order: 25
 revision: 1
+previous: granular
+next: physical
 parent: synthesis
 ---
 

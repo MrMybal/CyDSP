@@ -3,6 +3,7 @@ id: api-processors-filterbank
 title: FilterBank
 description: Bandes FIR complémentaires dont la somme neutre reconstruit l’entrée retardée.
 section: Référence API
+kind: api
 order: 1141
 sourceRevision: 1
 parent: api-processors

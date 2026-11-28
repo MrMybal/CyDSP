@@ -2,10 +2,12 @@
 id: metering
 title: Niveaux, true peak et sonie
 description: Interpréter peak/RMS, crêtes interéchantillons et historique LUFS borné.
-section: Guides
+section: Analyse et restauration
+kind: guide
 order: 28
 sourceRevision: 1
-parent: overview
+previous:
+next: analysis
 ---
 
 ## Niveaux et corrélation {#levels}

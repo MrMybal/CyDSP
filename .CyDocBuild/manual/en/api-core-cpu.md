@@ -3,6 +3,7 @@ id: api-core-cpu
 title: Cpu
 description: CPU/OS capability detection, compiled backends and explicit backend names.
 section: API reference
+kind: api
 order: 1114
 revision: 1
 parent: api-core

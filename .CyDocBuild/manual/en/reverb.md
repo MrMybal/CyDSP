@@ -2,10 +2,12 @@
 id: reverb
 title: Algorithmic and hybrid reverbs
 description: Choose Schroeder, FDN, plate, spring or IR/FDN processing.
-section: Guides
+section: Audio processing / Time and frequency
+kind: guide
 order: 16
 revision: 1
-parent: overview
+previous: effects
+next: convolution
 ---
 
 ## Choose a topology {#topology}

@@ -3,6 +3,7 @@ id: api-analysis-musicalanalyzer
 title: MusicalAnalyzer
 description: YIN pitch/confidence, onset, tempo/beat, chroma, MFCC and key estimates.
 section: API reference
+kind: api
 order: 1105
 revision: 1
 parent: api-analysis

@@ -3,6 +3,7 @@ id: api-processors-restoration
 title: Restoration
 description: Atténuation du bruit spectral, suppression du ronflement et détection/réparation bornée des clics.
 section: Référence API
+kind: api
 order: 1160
 sourceRevision: 1
 parent: api-processors
