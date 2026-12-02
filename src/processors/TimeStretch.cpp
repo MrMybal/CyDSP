@@ -3,6 +3,7 @@
 #include "cydsp/core/AudioBuffer.h"
 #include "detail/Alias.h"
 #include "detail/StretchAlgorithm.h"
+#include "detail/Insight.h"
 #include <cmath>
 namespace cydsp {
 namespace {
@@ -28,6 +29,7 @@ template <Sample T> TimeStretch<T>& TimeStretch<T>::operator=(TimeStretch&&) noe
 template <Sample T>
 Status TimeStretch<T>::prepare(const ProcessSpec& spec, std::size_t max, bool cheaper, bool split,
                                CpuBackend backend) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.TimeStretch.prepare");
     if (!spec.isValid() || spec.sampleRate < 8000 || spec.sampleRate > 384000 ||
         spec.channels > 64 || spec.maxBlockFrames > 1048576 || !max || max > 1048576)
         return Status::invalid_spec;
@@ -80,6 +82,7 @@ Status TimeStretch<T>::setFormant(double multiplier, bool compensate, double bas
 }
 template <Sample T>
 Status TimeStretch<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.TimeStretch.process");
     if (!state_)
         return Status::not_prepared;
     auto& s = *state_;
@@ -144,6 +147,7 @@ template <Sample T> Status TimeStretch<T>::flush(AudioBlock<T> out) noexcept {
     return n == out.frames() ? Status::ok : Status::end_of_stream;
 }
 template <Sample T> void TimeStretch<T>::reset() noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.TimeStretch.reset");
     if (state_) {
         state_->engine.reset();
         state_->ending = false;

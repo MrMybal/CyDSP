@@ -1,9 +1,11 @@
 #include "cydsp/processors/Gain.h"
 #include "detail/LinearRamp.h"
+#include "detail/Insight.h"
 namespace cydsp {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status Gain<T>::prepare(const ProcessSpec& spec, CpuBackend backend) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Gain.prepare");
     if (!spec.isValid())
         return Status::invalid_spec;
     VectorOps next;
@@ -19,6 +21,7 @@ Status Gain<T>::prepare(const ProcessSpec& spec, CpuBackend backend) noexcept {
 template <Sample T>
     requires(!std::is_const_v<T>)
 void Gain<T>::reset() noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Gain.reset");
     current_ = target_;
     remaining_ = 0;
 }
@@ -40,6 +43,7 @@ Status Gain<T>::setGain(T gain, std::size_t rampFrames) noexcept {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status Gain<T>::process(AudioBlock<const T> input, AudioBlock<T> output) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Gain.process");
     if (!prepared_)
         return Status::not_prepared;
     const auto status = validateProcessBlocks(spec_, input, output);

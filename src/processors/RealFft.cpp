@@ -2,6 +2,7 @@
 #include "detail/Alias.h"
 #include "detail/FftPlanAccess.h"
 #include "detail/RealFftAlgorithm.h"
+#include "detail/Insight.h"
 #include <algorithm>
 #include <cmath>
 #include <new>
@@ -11,6 +12,7 @@ namespace cydsp {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status RealFft<T>::prepare(std::size_t count, CpuBackend backend) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.RealFft.prepare");
     if (!isPowerOfTwo(count) || count > (std::size_t{1} << 24))
         return Status::invalid_argument;
     const auto half = std::max(std::size_t{1}, count / 2);
@@ -40,6 +42,7 @@ Status RealFft<T>::prepare(std::size_t count, CpuBackend backend) noexcept {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status RealFft<T>::forward(std::span<const T> input, std::span<std::complex<T>> output) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.RealFft.forward");
     if (!size())
         return Status::not_prepared;
     if (input.size() != size() || output.size() != bins())
@@ -71,6 +74,7 @@ Status RealFft<T>::forward(std::span<const T> input, std::span<std::complex<T>> 
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status RealFft<T>::inverse(std::span<const std::complex<T>> input, std::span<T> output) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.RealFft.inverse");
     if (!size())
         return Status::not_prepared;
     if (input.size() != bins() || output.size() != size())

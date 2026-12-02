@@ -1,5 +1,6 @@
 #include "cydsp/processors/Biquad.h"
 #include "detail/BiquadAlgorithm.h"
+#include "detail/Insight.h"
 #include <algorithm>
 #include <new>
 #include <stdexcept>
@@ -7,6 +8,7 @@ namespace cydsp {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status Biquad<T>::prepare(const ProcessSpec& spec) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Biquad.prepare");
     if (!spec.isValid())
         return Status::invalid_spec;
     try {
@@ -24,6 +26,7 @@ Status Biquad<T>::prepare(const ProcessSpec& spec) noexcept {
 template <Sample T>
     requires(!std::is_const_v<T>)
 void Biquad<T>::reset() noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Biquad.reset");
     std::fill(states_.begin(), states_.end(), State{});
 }
 template <Sample T>
@@ -38,6 +41,7 @@ Status Biquad<T>::setCoefficients(const BiquadCoefficients& value) noexcept {
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status Biquad<T>::process(AudioBlock<const T> input, AudioBlock<T> output) noexcept {
+    CYDSP_INSIGHT_SCOPE("CyDSP.Biquad.process");
     if (!prepared_)
         return Status::not_prepared;
     const auto status = validateProcessBlocks(spec_, input, output);

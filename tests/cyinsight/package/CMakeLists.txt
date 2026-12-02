@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(CyDSPInsightPackageConsumer LANGUAGES CXX)
+find_package(CyDSP 0.4.6 CONFIG REQUIRED COMPONENTS Stretch)
+add_executable(cydsp_package_consumer Consumer.cpp)
+target_link_libraries(cydsp_package_consumer PRIVATE CyDSP::Stretch)
+enable_testing()
+add_test(NAME cydsp_package_consumer COMMAND cydsp_package_consumer)

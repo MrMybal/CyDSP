@@ -104,6 +104,8 @@ cmake --install build/release --config Release --prefix build/install
 
 Set `CMAKE_PREFIX_PATH` in your application to the chosen install prefix. Set `CYDSP_BUILD_STRETCH=OFF` when only the core is needed. Tests, measurements and compile checks are opt-in; production builds create static libraries. The portable library does not require a global native-CPU architecture flag.
 
+Experimental [CyInsightLib tracing and validation](docs/CyInsightIntegration.md) is available through `CYDSP_ENABLE_INSIGHT=ON` and an installed common runtime. It is disabled by default; ordinary builds need no CyInsightLib dependency.
+
 ---
 
 ## License

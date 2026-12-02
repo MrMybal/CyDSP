@@ -15,6 +15,11 @@ option(CYDSP_ENABLE_SIMD "Build architecture-specific kernels" ON)
 option(CYDSP_ENABLE_AVX512 "Build optional x64 AVX-512 kernels" ON)
 option(CYDSP_ENABLE_SVE "Build optional ARM64 Linux/Android scalable SVE kernels" ON)
 option(CYDSP_COMPILE_CHECKS "Compile regression sources without linking/running programs" OFF)
+option(CYDSP_ENABLE_INSIGHT "Instrument selected implementations with an application-owned CyInsightLib runtime" OFF)
+set(CYDSP_PACKAGE_INSIGHT ${CYDSP_ENABLE_INSIGHT})
+if(CYDSP_ENABLE_INSIGHT)
+    find_package(CyInsightLib 0.1.0 CONFIG REQUIRED)
+endif()
 add_library(CyDSP STATIC
     src/spatial/NeuralHrtf.cpp
     src/synthesis/SourceBatch.cpp
@@ -106,6 +111,10 @@ target_compile_definitions(CyDSP PRIVATE CYDSP_WITH_STRETCH=$<BOOL:${CYDSP_BUILD
 target_include_directories(CyDSP PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}> PRIVATE src)
 set_target_properties(CyDSP PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+if(CYDSP_ENABLE_INSIGHT)
+    target_compile_definitions(CyDSP PRIVATE CYDSP_ENABLE_INSIGHT=1)
+    target_link_libraries(CyDSP PRIVATE CyInsightLib::CyInsightLib)
+endif()
 # Visual Studio may report the host system processor when cross-building ARM.
 # Prefer the architecture identified from the target compiler/ABI.
 if(MSVC AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID)
@@ -170,6 +179,10 @@ if(CYDSP_BUILD_STRETCH)
     set_target_properties(CyDSPStretch PROPERTIES EXPORT_NAME Stretch CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
     target_link_libraries(CyDSPStretch PUBLIC CyDSP::CyDSP)
     target_include_directories(CyDSPStretch PRIVATE src)
+    if(CYDSP_ENABLE_INSIGHT)
+        target_compile_definitions(CyDSPStretch PRIVATE CYDSP_ENABLE_INSIGHT=1)
+        target_link_libraries(CyDSPStretch PRIVATE CyInsightLib::CyInsightLib)
+    endif()
     if(MSVC)
         target_compile_options(CyDSPStretch PRIVATE /W4 /permissive- /fp:strict /utf-8)
     else()
