@@ -3,7 +3,7 @@ PAGES=[]
 def add(id,en_title,fr_title,en_desc,fr_desc,parent,en,fr,revision=1):
     PAGES.append(dict(id=id,title=(en_title,fr_title),description=(en_desc,fr_desc),parent=parent,body=(en.strip(),fr.strip()),revision=revision))
 
-add('overview','CyDSP 0.4.6','CyDSP 0.4.6','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
+add('overview','CyDSP 0.4.7','CyDSP 0.4.7','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
 ## What you can build {#purpose}
 
 CyDSP is a C++20 audio digital signal processing library. Use its float/double processors in an effect, synthesizer, DAW, game or audio engine. It supplies filters, dynamics, convolution, spectral processing, synthesis, sampling, analysis, restoration and 3D sound through prepared storage and a common planar API.
@@ -30,7 +30,7 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 
 CyDSP processes in-memory audio. Your application supplies the audio callback, stream ownership and surrounding services. CyAudioCore is one project using its public API. You can link CyDSP directly into another application.
 
-Version 0.4.6 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
+Version 0.4.7 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
 ''',r'''
 ## Ce que vous pouvez construire {#purpose}
 
@@ -58,8 +58,8 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
-La version 0.4.6 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
-''',revision=2)
+La version 0.4.7 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
+''',revision=3)
 
 add('installation','Build and link CyDSP','Compiler et lier CyDSP','Build the static libraries and use their CMake targets.','Compiler les bibliothèques statiques et utiliser leurs cibles CMake.','overview',r'''
 ## Requirements {#requirements}
@@ -91,7 +91,7 @@ Production builds create static libraries; native tests and measurements are opt
 Point `CMAKE_PREFIX_PATH` at the absolute install prefix. After defining the application's target:
 
 ```cmake
-find_package(CyDSP 0.4.6 CONFIG REQUIRED)
+find_package(CyDSP 0.4.7 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
@@ -130,7 +130,7 @@ Les builds de production créent des bibliothèques statiques ; tests natifs et 
 Faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation absolu. Après définition de la cible de l’application :
 
 ```cmake
-find_package(CyDSP 0.4.6 CONFIG REQUIRED)
+find_package(CyDSP 0.4.7 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
@@ -139,7 +139,7 @@ Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. Faites correspond
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=2)
+''',revision=3)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -1431,6 +1431,12 @@ Own device/MIDI/file/plugin-format services in the consuming engine. A CyDSP pro
 ## Reconfiguration {#reconfigure}
 
 Prepare replacement processors and immutable assets away from audio. Publish an ownership-safe command or stage a supported transition; never swap/destroy live contexts from an unrelated thread. On sample-rate/layout changes, stop or transition under an explicit policy and reprepare every affected component. Avoid double distance loss, double Doppler and uncompensated dry/wet latency.
+
+## Optional timing traces {#tracing}
+
+CyDSP 0.4.7 can instrument Gain, Biquad, RealFft and TimeStretch with [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Install a compatible common runtime, configure `CYDSP_ENABLE_INSIGHT=ON` and provide its install prefix through `CMAKE_PREFIX_PATH`. The default remains OFF and needs no tracing package. Instrumented DLLs/plugins must share one runtime.
+
+The application owns the session. Start/stop it, collect snapshots and write files outside the audio callback. Prepare dynamic sites and logical tracks outside processing too. Rebuild runtime and consumers with matching headers. Use `python scripts/validate_cyinsight.py` explicitly for native validation; `--source-dir` accepts a local development folder. See the [complete integration procedure](https://github.com/MrMybal/CyDSP/blob/main/docs/CyInsightIntegration.md).
 ''',r'''
 ## Frontière du callback audio {#callback}
 
@@ -1451,7 +1457,13 @@ Les services périphériques/MIDI/fichiers/formats de plugins appartiennent au m
 ## Reconfiguration {#reconfigure}
 
 Préparez processeurs de remplacement et données immuables hors audio. Publiez une commande à propriété sûre ou préparez une transition autorisée ; ne remplacez/détruisez pas des contextes vivants depuis un autre thread. Lors d’un changement de taux/disposition, arrêtez ou faites une transition explicite puis repréparez tous les composants concernés. Évitez pertes de distance et Doppler doublés, ainsi que latence dry/wet non compensée.
-''')
+
+## Traces de temps optionnelles {#tracing}
+
+CyDSP 0.4.7 peut instrumenter Gain, Biquad, RealFft et TimeStretch avec [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Installez un runtime commun compatible, configurez `CYDSP_ENABLE_INSIGHT=ON` et fournissez son préfixe par `CMAKE_PREFIX_PATH`. Le défaut reste OFF et ne demande aucun package de traçage. Les DLL/plugins instrumentés partagent un seul runtime.
+
+L’application possède la session. Démarrez/arrêtez-la, collectez les snapshots et écrivez les fichiers hors callback audio. Préparez aussi les sites dynamiques et les tracks logiques hors traitement. Recompilez runtime et consommateurs avec les mêmes en-têtes. Lancez explicitement `python scripts/validate_cyinsight.py` pour la validation native ; `--source-dir` accepte un dossier local de développement. Voir la [procédure d’intégration complète](https://github.com/MrMybal/CyDSP/blob/main/docs/CyInsightIntegration.md).
+''',revision=2)
 
 add('troubleshooting','Troubleshooting','Résoudre les problèmes','Diagnose shape, silence, latency, streaming and spatial issues.','Diagnostiquer formes, silence, latence, flux et spatialisation.','overview',r'''
 Start with the returned `Status`, then compare a small known input and output. Read errors through a host-owned snapshot; keep logging and file I/O outside the audio callback.
@@ -1540,7 +1552,7 @@ add('limits','Platforms, capacities and model limits','Plateformes, capacités e
 | macOS | Source target; execution remains to validate for this version. |
 | x86 / ARM32 | Compatibility paths exist; they were not rerun for this snapshot. ARM32 double kernels can fall back to scalar. |
 
-No ABI is interchangeable with another. Version 0.4.6 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
+No ABI is interchangeable with another. Version 0.4.7 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
 
 ## Prepared capacities {#capacities}
 
@@ -1570,7 +1582,7 @@ The optional [SADIE II selection](doc:sofa#bundled) carries its own Apache-2.0 d
 | macOS | Cible de sources ; exécution à valider pour cette version. |
 | x86 / ARM32 | Chemins de compatibilité existants ; non réexécutés pour cet état. Les noyaux double ARM32 peuvent revenir au scalaire. |
 
-Les ABI ne sont pas interchangeables. La version 0.4.6 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.
+Les ABI ne sont pas interchangeables. La version 0.4.7 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.
 
 ## Capacités préparées {#capacities}
 
@@ -1587,7 +1599,7 @@ Les ABI ne sont pas interchangeables. La version 0.4.6 est en développement ; u
 ## Interpréter les modèles {#models}
 
 La [sélection SADIE II optionnelle](doc:sofa#bundled) possède sa propre licence de données Apache-2.0. L’adaptation à l’auditeur et les droits des autres banques relèvent de l’application. Binaural analytique, diffraction sur écran mince, transferts de pièces, physique des contacts et estimations musicales sont des modèles réduits/heuristiques. True peak et sonie ne sont pas présentés comme des produits broadcast certifiés. L’annulation d’écho est linéaire et exige horloges/référence alignées. Choisissez les limites de chaque configuration et évaluez des contenus réalistes sans extrapoler depuis un signal synthétique unique.
-''')
+''',revision=2)
 
 add('licensing','License and component notices','Licence et notices des composants','Retain CyDSP MIT and the notices for adapted numerical components.','Conserver la MIT CyDSP et les notices des composants numériques adaptés.','overview',r'''
 ## CyDSP {#license}
@@ -1655,7 +1667,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Installed package:
-find_package(CyDSP 0.4.6 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.4.7 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 A separately configured game build may enable HrtfAssets alone and consume decoded caches without either file-format reader.
@@ -1810,7 +1822,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Depuis un paquet installé :
-find_package(CyDSP 0.4.6 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.4.7 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 Une compilation distincte pour le jeu peut activer seulement HrtfAssets et charger les caches décodés sans aucun lecteur de format.
@@ -1947,7 +1959,7 @@ python scripts/make_hrtf_colab.py reconstruit le couple notebook/paquet source. 
 
 Ce sont des budgets de filtres expérimentaux, pas des modes de qualité publics du renderer C++ ni des ratios de vitesse audio CPU mesurés. Présenter les erreurs spectrales sur grilles logarithmique et linéaire, les bandes graves/aiguës et l’ITD. Une meilleure moyenne ne garantit pas une amélioration à chaque fréquence. Le renderer SOFA mesuré reste disponible ; cette procédure ne revendique pas de qualité d’écoute, de phase complète ou d’auditeur inconnu.
 
-''')
+''',revision=2)
 
 # Original HOA/analytic-HRIR additions; paired public anchors.
 for page in PAGES:

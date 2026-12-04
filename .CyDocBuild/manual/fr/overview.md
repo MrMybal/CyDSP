@@ -1,11 +1,11 @@
 ---
 id: overview
-title: CyDSP 0.4.6
+title: CyDSP 0.4.7
 description: Choisir et assembler les traitements audio numériques.
 section: Bien démarrer
 kind: guide
 order: 0
-sourceRevision: 2
+sourceRevision: 3
 previous:
 next: installation
 ---
@@ -36,7 +36,7 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
-La version 0.4.6 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
+La version 0.4.7 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
 
 ## API publique {#api}
 

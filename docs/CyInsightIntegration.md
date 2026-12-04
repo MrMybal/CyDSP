@@ -152,12 +152,12 @@ de test, après lancement explicite du script.
 
 ## Résultats et limites
 
-Les résultats détaillés de l'essai GitHub du 4 décembre 2026, version 0.1.1
+Les résultats détaillés de l'essai CyDSP 0.4.7 du 4 décembre 2026 avec CyInsightLib 0.1.1
 épinglée au commit `bc84472`, sont dans `build/cyinsight/report.json`.
 Le rapport confirme `sourceMode=pinned` et une copie de travail propre provenant
 du dépôt GitHub. La couverture native de cet essai est Windows x64,
 MSVC 19.40 Release, Ryzen 9 7900X, CMake 3.31.6. Les 21 entrées CTest et les
-60 étapes de cette exécution passent, y compris la migration de l'ancien cache.
+58 étapes de cette exécution passent.
 Aucun défaut fonctionnel n'a été détecté dans
 ce périmètre. ARM, x86, Linux et macOS ne sont pas exécutés par cette matrice.
 

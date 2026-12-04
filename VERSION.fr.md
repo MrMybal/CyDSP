@@ -1,9 +1,12 @@
-# CyDSP 0.4.6
+# CyDSP 0.4.7
 
 
 **EN DÉVELOPPEMENT.** Distribution sous forme de sources ; aucune release binaire publiée.
 
 ## Changements
+
+- **0.4.7** ajoute le traçage optionnel des implémentations avec le runtime publié CyInsightLib 0.1.1. L’application possède la session ; `Gain`, `Biquad`, `RealFft` et `TimeStretch` publient leurs portées de temps. `CYDSP_ENABLE_INSIGHT` reste désactivé par défaut, sans dépendance de traçage dans les builds ordinaires. Les packages instrumentés déclarent leur dépendance au runtime commun.
+- Le script de validation explicite couvre les sources GitHub épinglées et les copies figées de dossiers locaux, les runtimes statique/partagé, l’identité audio ON/OFF, les consommateurs installés, les audits d’allocation et les tracks de coroutines. L’intégration 0.4.7 est exécutée sous Windows x64 ; les autres cibles de traçage restent à valider. Voir [intégration et résultats](docs/CyInsightIntegration.md).
 
 - **0.4.6** corrige la lecture inversée des grains, la reprise de l’oscillateur après un chevauchement des sorties, les bornes de l’automation logarithmique, les blocs dry/wet vides et le bypass des graphes. Une loi de mixage ou de panoramique invalide, ou des coefficients de filtre antironflement non représentables, préservent désormais le réglage précédent. En spatialisation, le panoramique VBAP 3D retrouve sa continuité entre enceintes coplanaires, les retards inférieurs à un échantillon conservent le niveau d’un signal constant et le routage pondéré des portails tient compte de l’absorption du milieu. Les presets prennent en charge CMake 3.24.
 - `MusicalAnalyzer` prépare une seule fois les poids Mel non nuls et les cosinus de la DCT. Sur le banc mono à 48 kHz, le temps par pas de 256 échantillons a baissé de 42,2 % sur Ryzen 9 7900X et de 31,5 % sur Quest 3. Les MFCC mesurés sont identiques à ceux de l’implémentation précédente sur chaque cible. [Mesures et conditions de test](docs/Measurements.md)

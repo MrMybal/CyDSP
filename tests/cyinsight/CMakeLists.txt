@@ -13,7 +13,7 @@ int main() { cyi::ScopeToken token{}; cyi::SiteDesc desc{}; (void)token; (void)d
 " CYDSP_INSIGHT_HAS_TRACKS)
 unset(CMAKE_REQUIRED_LIBRARIES)
 if(CYDSP_INSIGHT_INSTALLED)
-    find_package(CyDSP 0.4.6 CONFIG REQUIRED COMPONENTS Stretch)
+    find_package(CyDSP 0.4.7 CONFIG REQUIRED COMPONENTS Stretch)
 else()
     set(CYDSP_ENABLE_INSIGHT ${CYDSP_INSIGHT_TRACE} CACHE BOOL "" FORCE)
     set(CYDSP_BUILD_STRETCH ON CACHE BOOL "" FORCE)

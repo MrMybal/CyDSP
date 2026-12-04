@@ -5,7 +5,7 @@ description: Build the static libraries and use their CMake targets.
 section: Start here
 kind: guide
 order: 1
-revision: 2
+revision: 3
 previous: overview
 next: quickstart
 parent: overview
@@ -40,7 +40,7 @@ Production builds create static libraries; native tests and measurements are opt
 Point `CMAKE_PREFIX_PATH` at the absolute install prefix. After defining the application's target:
 
 ```cmake
-find_package(CyDSP 0.4.6 CONFIG REQUIRED)
+find_package(CyDSP 0.4.7 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```

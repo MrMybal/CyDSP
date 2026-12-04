@@ -1,9 +1,12 @@
-# CyDSP 0.4.6
+# CyDSP 0.4.7
 
 
 **IN DEVELOPMENT.** Source distribution; no binary release is published.
 
 ## Changes
+
+- **0.4.7** adds optional implementation tracing through the published CyInsightLib 0.1.1 runtime. The application owns the session; `Gain`, `Biquad`, `RealFft` and `TimeStretch` publish timing scopes. `CYDSP_ENABLE_INSIGHT` defaults off, with no tracing dependency in ordinary builds. Instrumented installed packages declare their common runtime dependency.
+- The explicit validation helper covers GitHub-pinned sources and frozen local working trees, static/shared runtimes, ON/OFF audio equality, installed consumers, allocation audits and coroutine tracks. The 0.4.7 integration has Windows x64 runtime coverage; other tracing targets require validation. See [integration and results](docs/CyInsightIntegration.md).
 
 - **0.4.6** fixes reverse grain playback, oscillator recovery after overlapping outputs, logarithmic automation endpoints, empty dry/wet blocks and graph bypass. Invalid mix and pan laws and unrepresentable dehum coefficients now preserve the previous settings. Spatial fixes cover continuous 3D VBAP panning across coplanar speakers, unity gain for sub-sample acoustic delays on constant input, and medium absorption in weighted portal routing. Build presets now support CMake 3.24.
 - `MusicalAnalyzer` prepares the nonzero Mel weights and DCT cosines once. In the 48 kHz mono benchmark, time per 256-frame hop fell by 42.2% on Ryzen 9 7900X and 31.5% on Quest 3. The measured MFCCs matched the previous implementation on each target. [Measurements and test conditions](docs/Measurements.md)

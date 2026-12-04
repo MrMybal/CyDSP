@@ -16,7 +16,9 @@ scanner = a.gitleaks.resolve(strict=True)
 folder = ROOT/'build/security'/('expansion-'+uuid.uuid4().hex)
 candidate = folder/'candidate'
 candidate.mkdir(parents=True)
-paths = sorted(p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and not any(part in ('build','.git','__pycache__','out','.vs','comparisons') for part in p.relative_to(ROOT).parts))
+tracked = subprocess.check_output(['git', '-c', 'safe.directory=' + ROOT.as_posix(),
+    '-C', str(ROOT), 'ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+paths = sorted(set(tracked.decode('utf-8').split('\0')) - {''})
 
 digest = hashlib.sha256()
 count = 0

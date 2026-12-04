@@ -1,3 +1,13 @@
+# CyDSP 0.4.7 — 2026-12-04
+
+L’intégration optionnelle CyInsightLib 0.1.1 est validée sous Windows x64 MSVC
+Release : runtimes statique et partagé, modes ON/OFF, packages installés,
+régressions CyDSP, audit C++ d’allocations et scopes/tracks de coroutines.
+Les sorties audio ON/OFF sont identiques. Les presets de production conservent
+leurs bibliothèques statiques et leurs tests désactivés. Les autres architectures
+de traçage ne sont pas exécutées pour cette version. Voir le
+[rapport et la procédure](CyInsightIntegration.md).
+
 # Validation Linux de CyDSP 0.4.6 — 2026-11-25
 
 Nouvelle VM dédiée sous VirtualBox 7.2.22, Ubuntu 24.04.5 LTS et noyau

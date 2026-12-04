@@ -5,7 +5,7 @@ description: Raccorder callbacks, contrôles et scènes possédés par l’appli
 section: Bien démarrer
 kind: guide
 order: 39
-sourceRevision: 1
+sourceRevision: 2
 previous: contracts
 next: graphs
 parent: overview
@@ -30,3 +30,9 @@ Les services périphériques/MIDI/fichiers/formats de plugins appartiennent au m
 ## Reconfiguration {#reconfigure}
 
 Préparez processeurs de remplacement et données immuables hors audio. Publiez une commande à propriété sûre ou préparez une transition autorisée ; ne remplacez/détruisez pas des contextes vivants depuis un autre thread. Lors d’un changement de taux/disposition, arrêtez ou faites une transition explicite puis repréparez tous les composants concernés. Évitez pertes de distance et Doppler doublés, ainsi que latence dry/wet non compensée.
+
+## Traces de temps optionnelles {#tracing}
+
+CyDSP 0.4.7 peut instrumenter Gain, Biquad, RealFft et TimeStretch avec [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Installez un runtime commun compatible, configurez `CYDSP_ENABLE_INSIGHT=ON` et fournissez son préfixe par `CMAKE_PREFIX_PATH`. Le défaut reste OFF et ne demande aucun package de traçage. Les DLL/plugins instrumentés partagent un seul runtime.
+
+L’application possède la session. Démarrez/arrêtez-la, collectez les snapshots et écrivez les fichiers hors callback audio. Préparez aussi les sites dynamiques et les tracks logiques hors traitement. Recompilez runtime et consommateurs avec les mêmes en-têtes. Lancez explicitement `python scripts/validate_cyinsight.py` pour la validation native ; `--source-dir` accepte un dossier local de développement. Voir la [procédure d’intégration complète](https://github.com/MrMybal/CyDSP/blob/main/docs/CyInsightIntegration.md).

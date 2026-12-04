@@ -5,7 +5,7 @@ description: Separate algorithm availability from target and model assumptions.
 section: Reference / Help and limits
 kind: guide
 order: 41
-revision: 1
+revision: 2
 previous:
 next: licensing
 ---
@@ -22,7 +22,7 @@ next: licensing
 | macOS | Source target; execution remains to validate for this version. |
 | x86 / ARM32 | Compatibility paths exist; they were not rerun for this snapshot. ARM32 double kernels can fall back to scalar. |
 
-No ABI is interchangeable with another. Version 0.4.6 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
+No ABI is interchangeable with another. Version 0.4.7 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
 
 ## Prepared capacities {#capacities}
 
