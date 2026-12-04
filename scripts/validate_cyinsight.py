@@ -11,7 +11,7 @@ import sys
 from reporting import source_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = 'fc67532b4e4d4a848820e537b594ccb003ef3895'
+REVISION = 'bc844721f2c1be0d037cc506be4f7d0d921329a4'  # Published v0.1.1
 REPOSITORY = 'https://github.com/MrMybal/CyInsightLib.git'
 
 
@@ -183,8 +183,20 @@ def main():
         git = ['git', '-c', 'safe.directory=' + source.as_posix(), '-C', source]
         revision = run('revision', [*git, 'rev-parse', 'HEAD']).strip()
         working_tree = run('upstream-status', [*git, 'status', '--porcelain']).strip()
-        if not local_source and (revision != REVISION or working_tree):
-            raise RuntimeError('Expected an unmodified pinned checkout; existing sources were left untouched')
+        if not local_source:
+            if working_tree:
+                raise RuntimeError('Pinned checkout has local edits; existing sources were left untouched')
+            if revision != REVISION:
+                if not source.resolve().is_relative_to(ROOT / 'build'):
+                    raise RuntimeError('Managed checkout must stay inside project build storage')
+                available = subprocess.run([*git, 'cat-file', '-e', REVISION + '^{commit}'],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if available.returncode:
+                    if args.offline:
+                        raise RuntimeError('Pinned revision is not cached; rerun without --offline')
+                    run('fetch-pinned', [*git, 'fetch', REPOSITORY, REVISION])
+                run('checkout-pinned', [*git, 'checkout', '--detach', REVISION])
+                revision = run('pinned-revision', [*git, 'rev-parse', 'HEAD']).strip()
         report.update(revision=revision, sourcePath=source.as_posix(), upstreamWorkingTree=working_tree)
         report['upstreamInputs'] = upstream_digest(source, git)
         origin = source
@@ -204,7 +216,7 @@ def main():
             configure('runtime-' + mode + '-configure', source, runtime,
                       ['-DBUILD_SHARED_LIBS=' + ('ON' if mode == 'shared' else 'OFF'),
                        '-DCYINSIGHTLIB_ENABLED=ON', '-DCYINSIGHTLIB_BUILD_TESTS=ON',
-                       '-DCYINSIGHTLIB_BUILD_EXAMPLE=' + ('ON' if local_source else 'OFF'),
+                       '-DCYINSIGHTLIB_BUILD_EXAMPLE=ON',
                        '-DCYINSIGHTLIB_BUILD_BENCHMARK=OFF',
                        '-DCYINSIGHTLIB_INSTALL=ON', '-DCMAKE_INSTALL_PREFIX=' + prefix.as_posix()])
             build('runtime-' + mode + '-build', runtime)

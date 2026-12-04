@@ -18,7 +18,7 @@ option(CYDSP_COMPILE_CHECKS "Compile regression sources without linking/running 
 option(CYDSP_ENABLE_INSIGHT "Instrument selected implementations with an application-owned CyInsightLib runtime" OFF)
 set(CYDSP_PACKAGE_INSIGHT ${CYDSP_ENABLE_INSIGHT})
 if(CYDSP_ENABLE_INSIGHT)
-    find_package(CyInsightLib 0.1.0 CONFIG REQUIRED)
+    find_package(CyInsightLib 0.1.1 CONFIG REQUIRED)
 endif()
 add_library(CyDSP STATIC
     src/spatial/NeuralHrtf.cpp

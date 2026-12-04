@@ -12,11 +12,13 @@ leurs tests désactivés.
 
 ## Dépendance et session
 
-Le [guide amont](https://github.com/MrMybal/CyInsightLib/blob/3f8c9f4273372006e6fb051f60b3a90e4671e704/docs/Integration.md)
+Le [guide amont](https://github.com/MrMybal/CyInsightLib/blob/bc844721f2c1be0d037cc506be4f7d0d921329a4/docs/Integration.md)
 recommande une révision figée et un runtime commun. Cet essai utilise sa variante
 « installation commune » :
-[`fc67532b4e4d4a848820e537b594ccb003ef3895`](https://github.com/MrMybal/CyInsightLib/commit/fc67532b4e4d4a848820e537b594ccb003ef3895),
-version 0.1.0, licence MIT, copyright (c) 2026 Cyberalien.
+version [0.1.1 (`v0.1.1`)](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1),
+épinglée au commit
+[`bc844721f2c1be0d037cc506be4f7d0d921329a4`](https://github.com/MrMybal/CyInsightLib/commit/bc844721f2c1be0d037cc506be4f7d0d921329a4),
+licence MIT, copyright (c) 2026 Cyberalien.
 Les sources et notices originales restent dans la copie amont, sans modification ;
 son installation conserve le fichier `share/CyInsightLib/LICENSE` exact.
 Il n'y a pas de copie du runtime dans les sources de CyDSP.
@@ -43,7 +45,7 @@ cmake --build build/insight-debug --config RelWithDebInfo
 Installer aussi la configuration CyInsightLib correspondant à celle de
 l'application, avec le même compilateur/ABI et runtime C++. Le banc automatique
 ci-dessous utilise Release x64 et `/MD` partout. Les exports d'un CyDSP instrumenté
-appellent `find_dependency(CyInsightLib 0.1.0 CONFIG)` ; ceux d'un CyDSP ordinaire
+appellent `find_dependency(CyInsightLib 0.1.1 CONFIG)` ; ceux d'un CyDSP ordinaire
 ne recherchent pas cette dépendance.
 
 Les bibliothèques seules n'enregistrent rien sans session active. L'application
@@ -60,11 +62,12 @@ sous Windows x64 :
 python scripts/validate_cyinsight.py
 ```
 
-Le dépôt CyInsightLib est privé : Git doit déjà disposer de l'accès habituel.
 Le script clone la dépendance dans `build/cyinsight/upstream` et sélectionne
-exactement la révision ci-dessus. Il refuse de remplacer une copie existante
-modifiée ou positionnée sur une autre révision. Aucun identifiant n'est écrit
-dans les sources. Après la première récupération :
+exactement la révision publiée ci-dessus. Il met à jour une ancienne copie propre
+dans ce cache, mais refuse de remplacer des modifications locales. Une révision
+absente du cache est récupérée depuis GitHub, sauf avec `--offline` ; cette option
+autorise le changement de révision uniquement si les objets Git sont déjà présents.
+Aucun identifiant n'est écrit dans les sources. Après la première récupération :
 
 ```powershell
 python scripts/validate_cyinsight.py --offline
@@ -101,15 +104,15 @@ l'indique par `upstreamChangedAfterSnapshot` : les résultats portent sur la cop
 figée identifiée dans le rapport. Aucun chemin local n'est
 imposé aux builds de production, et le mode par défaut garde sa révision publiée.
 
-Les exemples amont sont aussi compilés dans ce mode ; leur exemple VM est exécuté
+Les exemples amont sont compilés dans les deux modes ; leur exemple VM est exécuté
 par CTest si la version locale le fournit. Le banc détecte à la compilation la
 présence de `ScopeToken` et `SiteDesc`, sans exécuter de programme pour ce test.
 Avec les nouvelles API, il vérifie un site dynamique préparé hors callback,
 un scope explicite suspendu puis repris sur un autre thread, les portées CyDSP
 enfants, les temps de suspension, les snapshots et la relecture du format 1.1.
 Ces appels producteurs passent l'audit d'allocations ; les wrappers OFF restent
-utilisables sans lien runtime. L'ancien package continue de compiler les mêmes
-tests de base sans exiger ces nouvelles API.
+utilisables sans lien runtime. Les configurations instrumentées requièrent
+maintenant un package CyInsightLib 0.1.1 ou ultérieur.
 
 La mise à jour des scopes/tracks (0.1.1 dans le dossier local) étend notamment
 `Snapshot` et `TraceEvent`. Il faut reconstruire le runtime, le lecteur et leurs
@@ -121,8 +124,7 @@ Validation locale du 4 décembre 2026 : version 0.1.1, commit `bc84472`, 78 fich
 copiés, Windows x64/MSVC Release. Les 21 entrées CTest et 58 étapes passent ;
 les nouvelles API sont exercées en ON statique, ON partagé, après installation
 et en OFF. Les cinq sorties audio restent identiques à l'empreinte indiquée
-ci-dessous. Aucun défaut fonctionnel n'est détecté dans ce périmètre. L'ancien
-package épinglé passe également le test d'intégration de base. Le rapport local
+ci-dessous. Aucun défaut fonctionnel n'est détecté dans ce périmètre. Le rapport local
 est `build/cyinsight-local/report.json` ; la capture de migration entre workers
 est `build/cyinsight-local/on-shared/extended.cytrace`.
 
@@ -150,10 +152,13 @@ de test, après lancement explicite du script.
 
 ## Résultats et limites
 
-Les résultats détaillés de l'essai du 2 décembre 2026 sont dans le rapport local
-`build/cyinsight/report.json`. La couverture native de cet essai est Windows x64,
-MSVC 19.40 Release, Ryzen 9 7900X, CMake 3.31.6. Les 19 entrées CTest et les
-56 étapes de la matrice passent. Aucun défaut fonctionnel n'a été détecté dans
+Les résultats détaillés de l'essai GitHub du 4 décembre 2026, version 0.1.1
+épinglée au commit `bc84472`, sont dans `build/cyinsight/report.json`.
+Le rapport confirme `sourceMode=pinned` et une copie de travail propre provenant
+du dépôt GitHub. La couverture native de cet essai est Windows x64,
+MSVC 19.40 Release, Ryzen 9 7900X, CMake 3.31.6. Les 21 entrées CTest et les
+60 étapes de cette exécution passent, y compris la migration de l'ancien cache.
+Aucun défaut fonctionnel n'a été détecté dans
 ce périmètre. ARM, x86, Linux et macOS ne sont pas exécutés par cette matrice.
 
 Les cinq sorties audio (ON statique, ON partagé, leurs consommateurs installés

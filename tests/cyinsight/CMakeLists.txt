@@ -4,7 +4,7 @@ project(CyDSPInsightValidation LANGUAGES CXX)
 # Separate, explicitly configured native validation; no production preset changes.
 option(CYDSP_INSIGHT_TRACE "Trace the application and both static CyDSP libraries" ON)
 option(CYDSP_INSIGHT_INSTALLED "Validate an installed CyDSP package" OFF)
-find_package(CyInsightLib 0.1.0 CONFIG REQUIRED)
+find_package(CyInsightLib 0.1.1 CONFIG REQUIRED)
 include(CheckCXXSourceCompiles)
 set(CMAKE_REQUIRED_LIBRARIES CyInsightLib::Headers)
 unset(CYDSP_INSIGHT_HAS_TRACKS CACHE)
