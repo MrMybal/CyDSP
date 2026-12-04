@@ -19,6 +19,9 @@
 
 // Reuse CyDSP's existing thread-local new/delete audit, including aligned forms.
 void assertNoRealtimeAllocations(void (*)(void*) noexcept, void*);
+#if CYDSP_INSIGHT_HAS_TRACKS
+#include "ExtendedScopes.h"
+#endif
 
 namespace cydsp::insight_validation {
 CYI_COUNTER_DEFINE(blocks, "CyDSP.validation.blocks", "blocks");
@@ -144,6 +147,9 @@ std::uint64_t scopeCount(const cyi::Snapshot& snapshot, const char* name) {
 }
 void complete(const cyi::Snapshot& snapshot) {
     require(snapshot.error.empty(), "collector reported an error");
+#if CYDSP_INSIGHT_HAS_TRACKS
+    require(snapshot.scope_errors == 0, "collector reported malformed scopes");
+#endif
     require(snapshot.events > 0 && snapshot.dropped == 0 && snapshot.oversized == 0 &&
                 snapshot.live_dropped == 0 && snapshot.history_misses == 0,
             "normal capture lost events");
@@ -301,11 +307,15 @@ int run() {
     const auto inactiveF64 = runChain(dual, 0, [] {});
     const auto losses = stress();
 #endif
+#if CYDSP_INSIGHT_HAS_TRACKS
+    extendedScopes(Chain<float>::callback, Chain<float>::reset, &single);
+#endif
     std::cout << "{\"enabled\":" << CYINSIGHTLIB_ENABLED
               << ",\"blocks\":" << iterations * 2
               << ",\"framesPerBlock\":" << frames
               << ",\"floatMedianNs\":" << f32.median << ",\"floatP95Ns\":" << f32.p95
               << ",\"doubleMedianNs\":" << f64.median << ",\"doubleP95Ns\":" << f64.p95
+              << ",\"extendedScopes\":" << CYDSP_INSIGHT_HAS_TRACKS
 #if CYINSIGHTLIB_ENABLED
               << ",\"inactiveFloatMedianNs\":" << inactiveF32.median
               << ",\"inactiveDoubleMedianNs\":" << inactiveF64.median

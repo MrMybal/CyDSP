@@ -80,6 +80,52 @@ restent sous `build/cyinsight`, ignoré par Git. `report.json` contient la révi
 les empreintes des sources, les contrôles exécutés et les empreintes des sorties
 audio. Les journaux détaillés sont dans `logs/`.
 
+## Tester une mise à jour locale non publiée
+
+Pour utiliser directement le dossier de développement de CyInsightLib :
+
+```powershell
+python scripts/validate_cyinsight.py --source-dir D:/_Plugins/CyInsightLib --offline
+```
+
+Ce mode copie l'arbre de travail local, y compris les modifications non commitées
+et les nouveaux fichiers non ignorés, dans `build/cyinsight-local/source`.
+Il ne clone rien, ne sélectionne aucun commit et ne modifie pas le dépôt d'origine.
+La copie est vérifiée avant les essais et reste figée pendant leur exécution.
+Les répertoires de compilation, installations
+et captures sont séparés dans `build/cyinsight-local` ; le rapport est
+`build/cyinsight-local/report.json`. La révision réelle, l'état Git et l'empreinte
+des fichiers testés sont enregistrés. La validation échoue si la copie testée
+change. Si le propriétaire continue à modifier le dossier d'origine, le rapport
+l'indique par `upstreamChangedAfterSnapshot` : les résultats portent sur la copie
+figée identifiée dans le rapport. Aucun chemin local n'est
+imposé aux builds de production, et le mode par défaut garde sa révision publiée.
+
+Les exemples amont sont aussi compilés dans ce mode ; leur exemple VM est exécuté
+par CTest si la version locale le fournit. Le banc détecte à la compilation la
+présence de `ScopeToken` et `SiteDesc`, sans exécuter de programme pour ce test.
+Avec les nouvelles API, il vérifie un site dynamique préparé hors callback,
+un scope explicite suspendu puis repris sur un autre thread, les portées CyDSP
+enfants, les temps de suspension, les snapshots et la relecture du format 1.1.
+Ces appels producteurs passent l'audit d'allocations ; les wrappers OFF restent
+utilisables sans lien runtime. L'ancien package continue de compiler les mêmes
+tests de base sans exiger ces nouvelles API.
+
+La mise à jour des scopes/tracks (0.1.1 dans le dossier local) étend notamment
+`Snapshot` et `TraceEvent`. Il faut reconstruire le runtime, le lecteur et leurs
+consommateurs avec les mêmes en-têtes : ne pas déployer sa DLL à la place de
+l'ancienne auprès de binaires déjà compilés. Les builds isolés du script assurent
+cette cohérence pour les essais.
+
+Validation locale du 4 décembre 2026 : version 0.1.1, commit `bc84472`, 78 fichiers
+copiés, Windows x64/MSVC Release. Les 21 entrées CTest et 58 étapes passent ;
+les nouvelles API sont exercées en ON statique, ON partagé, après installation
+et en OFF. Les cinq sorties audio restent identiques à l'empreinte indiquée
+ci-dessous. Aucun défaut fonctionnel n'est détecté dans ce périmètre. L'ancien
+package épinglé passe également le test d'intégration de base. Le rapport local
+est `build/cyinsight-local/report.json` ; la capture de migration entre workers
+est `build/cyinsight-local/on-shared/extended.cytrace`.
+
 ## Contrôles
 
 | Contrôle | Vérification |
