@@ -10,6 +10,7 @@
 #include "detail/RealFftAlgorithm.h"
 #include "detail/VectorTable.h"
 #include <algorithm>
+#include <cstring>
 namespace cydsp {
 template <Sample T>
     requires(!std::is_const_v<T>)
@@ -705,19 +706,17 @@ Status MatrixConvolver<T>::process(AudioBlock<const T> input, AudioBlock<T> outp
             const auto* data = headHistory_.data() + route.input * stride + headSize_ + 1 -
                                route.coefficients.size();
             auto destination = out.channel(route.output);
-            if (kernels.firHead && count >= 16)
-                kernels.firHead(data, route.coefficients.data(), destination.data(), count,
+            const auto grouped = kernels.firHead ? count & ~std::size_t{15} : 0;
+            if (grouped)
+                kernels.firHead(data, route.coefficients.data(), destination.data(), grouped,
                                 route.coefficients.size());
-            else
-                for (std::size_t f = 0; f < count; ++f)
-                    destination[f] +=
-                        kernels.dot(data + f, route.coefficients.data(), route.coefficients.size());
+            for (std::size_t f = grouped; f < count; ++f)
+                destination[f] +=
+                    kernels.dot(data + f, route.coefficients.data(), route.coefficients.size());
         }
         for (std::size_t ch = 0; ch < spec_.channels; ++ch) {
             auto* history = headHistory_.data() + ch * stride;
-            // Forward copy is valid for this leftward overlapping shift.
-            for (std::size_t f = 0; f < headSize_; ++f)
-                history[f] = history[count + f];
+            std::memmove(history, history + count, headSize_ * sizeof(T));
         }
         headZero_ = aligned;
         offset += count;

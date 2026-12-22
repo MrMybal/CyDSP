@@ -2,26 +2,102 @@
 #include "cydsp/core/AudioBuffer.h"
 #include "cydsp/processors/BiquadCascade.h"
 #include "cydsp/processors/FilterDesign.h"
-#include "cydsp/processors/Fir.h"
 #include "cydsp/processors/TptFilter.h"
+#include "detail/VectorTable.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
 namespace cydsp {
+namespace {
+// The same FIR for both directions, evaluated only where it matters: interpolation skips the
+// inserted zeros by splitting the filter into `factor` phases, and decimation computes only
+// the frames it keeps. Results do not depend on how a stream is cut into blocks.
+template <Sample T> class PolyphaseFir {
+  public:
+    Status prepare(std::span<const T> taps, std::size_t factor, std::size_t frames,
+                   std::size_t channels, CpuBackend backend) {
+        const auto status = VectorOps::create(backend, ops_);
+        if (status != Status::ok)
+            return status;
+        factor_ = factor;
+        rows_ = (taps.size() + factor - 1) / factor;
+        columns_ = taps.size();
+        upLine_ = rows_ - 1 + frames;
+        downLine_ = columns_ - 1 + frames * factor;
+        // Coefficients are stored in reverse order, for windows running forward in time.
+        taps_.assign(taps.rbegin(), taps.rend());
+        phases_.assign(rows_ * factor, T{});
+        for (std::size_t i = 0; i < taps.size(); ++i)
+            phases_[i % factor * rows_ + rows_ - 1 - i / factor] = taps[i] * static_cast<T>(factor);
+        // A half-band filter has one phase that only delays the signal.
+        delays_.assign(factor, rows_);
+        for (std::size_t p = 0; p < factor; ++p) {
+            const auto row = std::span<const T>(phases_).subspan(p * rows_, rows_);
+            const auto one = std::find(row.begin(), row.end(), T{1});
+            if (one != row.end() &&
+                std::count(row.begin(), row.end(), T{}) == std::ptrdiff_t(rows_ - 1))
+                delays_[p] = std::size_t(one - row.begin());
+        }
+        up_.resize(upLine_ * channels);
+        down_.resize(downLine_ * channels);
+        return Status::ok;
+    }
+    void interpolate(AudioBlock<const T> in, AudioBlock<T> out) noexcept {
+        const auto& kernels = detail::VectorAccess::kernels<T>(ops_);
+        const auto frames = in.frames();
+        for (std::size_t ch = 0; ch < in.channels(); ++ch) {
+            auto* window = up_.data() + ch * upLine_;
+            auto* result = out.channel(ch).data();
+            kernels.copy(in.channel(ch).data(), window + rows_ - 1, frames);
+            for (std::size_t p = 0; p < factor_; ++p)
+                if (delays_[p] < rows_)
+                    for (std::size_t i = 0; i < frames; ++i)
+                        result[i * factor_ + p] = window[i + delays_[p]];
+                else
+                    for (std::size_t i = 0; i < frames; ++i)
+                        result[i * factor_ + p] =
+                            kernels.dot(window + i, phases_.data() + p * rows_, rows_);
+            std::copy(window + frames, window + frames + rows_ - 1, window);
+        }
+    }
+    void decimate(AudioBlock<const T> in, AudioBlock<T> out) noexcept {
+        const auto& kernels = detail::VectorAccess::kernels<T>(ops_);
+        const auto frames = in.frames();
+        for (std::size_t ch = 0; ch < in.channels(); ++ch) {
+            auto* window = down_.data() + ch * downLine_;
+            auto* result = out.channel(ch).data();
+            kernels.copy(in.channel(ch).data(), window + columns_ - 1, frames);
+            for (std::size_t i = 0; i < out.frames(); ++i)
+                result[i] = kernels.dot(window + i * factor_, taps_.data(), columns_);
+            std::copy(window + frames, window + frames + columns_ - 1, window);
+        }
+    }
+    void reset() noexcept {
+        std::fill(up_.begin(), up_.end(), T{});
+        std::fill(down_.begin(), down_.end(), T{});
+    }
+
+  private:
+    VectorOps ops_;
+    std::size_t factor_ = 1, rows_ = 1, columns_ = 1, upLine_ = 0, downLine_ = 0;
+    std::vector<T> taps_, phases_, up_, down_;
+    std::vector<std::size_t> delays_;
+};
+} // namespace
 template <Sample T> struct Oversampler<T>::State {
     ProcessSpec spec;
     unsigned factor = 1;
     OversamplingMode mode = OversamplingMode::fir;
     struct Stage {
-        Fir<T> firUp, firDown;
+        PolyphaseFir<T> fir;
         BiquadCascade<T> iirUp, iirDown;
-        AudioBuffer<T> zero, high, filtered;
+        AudioBuffer<T> high, zero, filtered; // The last two serve the IIR mode only.
     };
     std::vector<Stage> stages;
     double dcLatency = 0;
-    Fir<T> up, down;
-    AudioBuffer<T> zero, high, filtered;
+    PolyphaseFir<T> fir;
+    AudioBuffer<T> high;
     std::size_t pending = 0;
     bool armed = false;
 };
@@ -63,7 +139,9 @@ Status Oversampler<T>::prepare(const ProcessSpec& spec, unsigned factor, Oversam
             for (auto& stage : next->stages) {
                 ProcessSpec stageSpec{spec.sampleRate * multiplier,
                                       spec.maxBlockFrames * std::size_t(multiplier), spec.channels};
-                for (auto* buffer : {&stage.zero, &stage.high, &stage.filtered}) {
+                for (auto* buffer : {&stage.high, &stage.zero, &stage.filtered}) {
+                    if (buffer != &stage.high && mode == OversamplingMode::halfBandFir)
+                        continue;
                     result = buffer->resize(stageSpec.channels, stageSpec.maxBlockFrames);
                     if (result != Status::ok)
                         return result;
@@ -80,10 +158,8 @@ Status Oversampler<T>::prepare(const ProcessSpec& spec, unsigned factor, Oversam
                     for (std::size_t i = 1; i < 65; i += 2)
                         taps[i] = static_cast<T>(designed[i] * .5 / oddSum);
                     taps[32] = T{.5};
-                    result = stage.firUp.prepare(stageSpec, taps, backend);
-                    if (result != Status::ok)
-                        return result;
-                    result = stage.firDown.prepare(stageSpec, taps, backend);
+                    result = stage.fir.prepare(taps, 2, stageSpec.maxBlockFrames / 2, spec.channels,
+                                               backend);
                     if (result != Status::ok)
                         return result;
                     next->dcLatency += 64 / multiplier;
@@ -125,25 +201,19 @@ Status Oversampler<T>::prepare(const ProcessSpec& spec, unsigned factor, Oversam
             return Status::ok;
         }
         next->dcLatency = factor > 1 ? 32 : 0;
-        ProcessSpec high{spec.sampleRate * factor, spec.maxBlockFrames * factor, spec.channels};
-        for (auto* buffer : {&next->zero, &next->high, &next->filtered}) {
-            const auto status = buffer->resize(high.channels, high.maxBlockFrames);
-            if (status != Status::ok)
-                return status;
-        }
+        auto status = next->high.resize(spec.channels, spec.maxBlockFrames * factor);
+        if (status != Status::ok)
+            return status;
         std::vector<double> designed(factor == 1 ? 1 : 32 * factor + 1, 1);
         if (factor > 1) {
-            const auto status = designWindowedFir(designed, 0.46 / factor, false, 100);
+            status = designWindowedFir(designed, 0.46 / factor, false, 100);
             if (status != Status::ok)
                 return status;
         }
         std::vector<T> taps(designed.size());
         std::transform(designed.begin(), designed.end(), taps.begin(),
                        [](double v) { return static_cast<T>(v); });
-        auto status = next->up.prepare(high, taps, backend);
-        if (status != Status::ok)
-            return status;
-        status = next->down.prepare(high, taps, backend);
+        status = next->fir.prepare(taps, factor, spec.maxBlockFrames, spec.channels, backend);
         if (status != Status::ok)
             return status;
         state_.swap(next);
@@ -171,15 +241,19 @@ Status Oversampler<T>::processUp(AudioBlock<const T> in, AudioBlock<T>& result) 
         AudioBlock<const T> input = in;
         for (auto& stage : s.stages) {
             const auto size = input.frames() * 2;
-            auto zero = stage.zero.block(size), high = stage.high.block(size);
+            auto high = stage.high.block(size);
+            if (s.mode == OversamplingMode::halfBandFir) {
+                stage.fir.interpolate(input, high);
+                input = high;
+                continue;
+            }
+            auto zero = stage.zero.block(size);
             for (std::size_t ch = 0; ch < in.channels(); ++ch) {
                 std::fill(zero.channel(ch).begin(), zero.channel(ch).end(), T{});
                 for (std::size_t i = 0; i < input.frames(); ++i)
                     zero.channel(ch)[i * 2] = input.channel(ch)[i] * T{2};
             }
-            const auto r = s.mode == OversamplingMode::halfBandFir
-                               ? stage.firUp.process(zero, high)
-                               : stage.iirUp.process(zero, high);
+            const auto r = stage.iirUp.process(zero, high);
             if (r != Status::ok)
                 return r;
             input = high;
@@ -189,19 +263,10 @@ Status Oversampler<T>::processUp(AudioBlock<const T> in, AudioBlock<T>& result) 
         result = s.stages.back().high.block(in.frames() * s.factor);
         return Status::ok;
     }
-    const auto size = in.frames() * s.factor;
-    auto zero = s.zero.block(size), high = s.high.block(size);
-    for (std::size_t ch = 0; ch < in.channels(); ++ch) {
-        std::fill(zero.channel(ch).begin(), zero.channel(ch).end(), T{});
-        for (std::size_t i = 0; i < in.frames(); ++i)
-            zero.channel(ch)[i * s.factor] = in.channel(ch)[i] * static_cast<T>(s.factor);
-    }
-    auto status = s.up.process(zero, high);
-    if (status != Status::ok)
-        return status;
+    result = s.high.block(in.frames() * s.factor);
+    s.fir.interpolate(in, result);
     s.armed = true;
     s.pending = in.frames();
-    result = high;
     return Status::ok;
 }
 template <Sample T> Status Oversampler<T>::processDown(AudioBlock<T> out) noexcept {
@@ -219,13 +284,17 @@ template <Sample T> Status Oversampler<T>::processDown(AudioBlock<T> out) noexce
         std::size_t frames = s.pending * s.factor;
         for (std::size_t index = s.stages.size(); index-- > 0;) {
             auto& stage = s.stages[index];
-            auto high = stage.high.block(frames), filtered = stage.filtered.block(frames);
-            const auto r = s.mode == OversamplingMode::halfBandFir
-                               ? stage.firDown.process(high, filtered)
-                               : stage.iirDown.process(high, filtered);
+            auto high = stage.high.block(frames);
+            auto low = index ? s.stages[index - 1].high.block(frames / 2) : out;
+            if (s.mode == OversamplingMode::halfBandFir) {
+                stage.fir.decimate(high, low);
+                frames /= 2;
+                continue;
+            }
+            auto filtered = stage.filtered.block(frames);
+            const auto r = stage.iirDown.process(high, filtered);
             if (r != Status::ok)
                 return r;
-            auto low = index ? s.stages[index - 1].high.block(frames / 2) : out;
             for (std::size_t ch = 0; ch < out.channels(); ++ch)
                 for (std::size_t i = 0; i < frames / 2; ++i)
                     low.channel(ch)[i] = filtered.channel(ch)[2 * i];
@@ -234,27 +303,18 @@ template <Sample T> Status Oversampler<T>::processDown(AudioBlock<T> out) noexce
         s.armed = false;
         return Status::ok;
     }
-    auto high = s.high.block(s.pending * s.factor),
-         filtered = s.filtered.block(s.pending * s.factor);
-    status = s.down.process(high, filtered);
-    if (status != Status::ok)
-        return status;
-    for (std::size_t ch = 0; ch < out.channels(); ++ch)
-        for (std::size_t i = 0; i < out.frames(); ++i)
-            out.channel(ch)[i] = filtered.channel(ch)[i * s.factor];
+    s.fir.decimate(s.high.block(s.pending * s.factor), out);
     s.armed = false;
     return Status::ok;
 }
 template <Sample T> void Oversampler<T>::reset() noexcept {
     if (state_) {
         for (auto& stage : state_->stages) {
-            stage.firUp.reset();
-            stage.firDown.reset();
+            stage.fir.reset();
             stage.iirUp.reset();
             stage.iirDown.reset();
         }
-        state_->up.reset();
-        state_->down.reset();
+        state_->fir.reset();
         state_->armed = false;
         state_->pending = 0;
     }

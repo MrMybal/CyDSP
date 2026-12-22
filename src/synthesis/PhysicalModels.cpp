@@ -10,7 +10,7 @@
 namespace cydsp {
 template <Sample T> struct ModalResonator<T>::State {
     struct Mode {
-        double a = 0, b = 0, gain = 0, pan = 0, y1 = 0, y2 = 0;
+        double a = 0, b = 0, gain = 0, left = 1, right = 1, y1 = 0, y2 = 0;
     };
     ProcessSpec spec;
     std::size_t outputs = 0, count = 0;
@@ -58,8 +58,12 @@ Status ModalResonator<T>::setModes(std::span<const ResonantMode> modes) noexcept
         v.a = 2 * radius * std::cos(2 * std::numbers::pi * m.frequencyHz / s.spec.sampleRate);
         v.b = -radius * radius;
         v.gain = m.gain * std::sin(2 * std::numbers::pi * m.frequencyHz / s.spec.sampleRate);
-        v.pan = m.pan;
+        v.left = s.outputs == 1 ? 1 : std::sqrt((1 - m.pan) * .5);
+        v.right = std::sqrt((1 + m.pan) * .5);
     }
+    // A removed mode stops decaying: clear it so that adding it back starts from rest.
+    for (std::size_t i = modes.size(); i < s.count; ++i)
+        s.modes[i].y1 = s.modes[i].y2 = 0;
     s.count = modes.size();
     return Status::ok;
 }
@@ -114,8 +118,8 @@ Status ModalResonator<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noe
             const double v = m.gain * in.channel(0)[i] + m.a * m.y1 + m.b * m.y2;
             m.y2 = m.y1;
             m.y1 = v;
-            sum[0] += v * (s.outputs == 1 ? 1 : std::sqrt((1 - m.pan) * .5));
-            sum[1] += v * std::sqrt((1 + m.pan) * .5);
+            sum[0] += v * m.left;
+            sum[1] += v * m.right;
         }
         for (std::size_t ch = 0; ch < out.channels(); ++ch)
             out.channel(ch)[i] = T(sum[ch]);
@@ -128,6 +132,23 @@ template <Sample T> void ModalResonator<T>::reset() noexcept {
             m.y1 = m.y2 = 0;
 }
 
+namespace {
+double loopPole(double brightness) noexcept {
+    return .05 + .9 * (1 - brightness);
+}
+// Phase delay, in frames, of the damping and dispersion filters inside the loop at the
+// tuned frequency. The delay line is shortened by it so that the loop stays in tune.
+double loopFilterDelay(const WaveguideParameters& p, double rate) noexcept {
+    if (p.model == WaveguideModel::karplusStrong)
+        return .5;
+    const double w = 2 * std::numbers::pi * p.frequencyHz / rate;
+    const auto lag = [w](double pole) noexcept {
+        return std::atan2(pole * std::sin(w), 1 - pole * std::cos(w)) / w;
+    };
+    const double damping = lag(loopPole(p.brightness));
+    return p.model == WaveguideModel::tube ? damping : damping + 1 + 2 * lag(p.dispersion);
+}
+} // namespace
 template <Sample T> struct Waveguide<T>::State {
     ProcessSpec spec;
     WaveguideParameters p;
@@ -179,16 +200,18 @@ template <Sample T> Status Waveguide<T>::setParameters(const WaveguideParameters
         !isFinite(p.brightness) || p.brightness < 0 || p.brightness > 1 ||
         !isFinite(p.dispersion) || p.dispersion < 0 || p.dispersion > .95)
         return Status::invalid_argument;
-    double delay = s.spec.sampleRate / p.frequencyHz;
+    double loop = s.spec.sampleRate / p.frequencyHz;
     if (p.model == WaveguideModel::tube && p.closedTube)
-        delay *= .5;
-    if (p.model == WaveguideModel::karplusStrong)
-        delay -= .5;
-    if (delay < 2 || delay + 2 > double(s.history.capacity()))
+        loop *= .5;
+    // One frame is the shortest causal loop; the accepted ranges always leave more.
+    const double delay = std::max(1., loop - loopFilterDelay(p, s.spec.sampleRate));
+    if (loop < 2 || delay + 2 > double(s.history.capacity()))
         return Status::invalid_argument;
     s.p = p;
     s.delay = delay;
-    s.gain = std::min(.99999, std::pow(.001, delay / (p.decaySeconds * s.spec.sampleRate)));
+    // Karplus-Strong keeps its established decay law, based on the line alone.
+    const double period = p.model == WaveguideModel::karplusStrong ? delay : loop;
+    s.gain = std::min(.99999, std::pow(.001, period / (p.decaySeconds * s.spec.sampleRate)));
     return Status::ok;
 }
 template <Sample T> void Waveguide<T>::pluck(double gain, std::uint64_t seed) noexcept {
@@ -228,7 +251,7 @@ Status Waveguide<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noexcept
                 y = .5 * (delayed + s.previous[ch]);
                 s.previous[ch] = delayed;
             } else {
-                const double pole = .05 + .9 * (1 - s.p.brightness);
+                const double pole = loopPole(s.p.brightness);
                 s.low[ch] = (1 - pole) * y + pole * s.low[ch];
                 y = s.low[ch];
                 if (s.p.model == WaveguideModel::string) {

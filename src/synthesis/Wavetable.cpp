@@ -71,6 +71,9 @@ template <Sample T> T Wavetable<T>::read(const ReadView& view, double phase) noe
     if (!view.first || !isFinite(phase))
         return T{};
     phase -= std::floor(phase);
+    // A tiny negative phase rounds up to 1, one sample past the table and its guard point.
+    if (phase >= 1)
+        phase = 0;
     const auto position = phase * double(view.size), fraction = position - std::floor(position);
     const auto index = std::size_t(position);
     auto interpolate = [&](const T* data) {

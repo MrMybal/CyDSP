@@ -1,3 +1,89 @@
+# Corrections and optimisations after 0.4.7 — 2026-12-22
+
+Commit `9eb42b9` (0.4.7) against the working tree with source SHA-256
+`69778576c9513132527a5b4fa7e977cab0f3ff2c13b87a5cca1e107bf8897f57`. Same MSVC
+19.40.33821.0 Release settings, Ryzen 9 7900X, automatic backend (AVX-512).
+**Microseconds per public call of 512 frames at 48 kHz**, `float`, unless the row says
+otherwise. The two versions alternate in random order over eight rounds; each value is
+the mean of the three fastest rounds. The old version measured against itself stays
+within 3%, 5% for `ParameterBank`. No affinity or frequency lock. The benchmark is a local program, not part of
+the repository. Quest 3 was not measured.
+
+| Operation | 0.4.7 us | New us | Gain |
+| --- | ---: | ---: | ---: |
+| Fir 128 taps stereo | 12.2 | 3.29 | 3.7x |
+| Fir 1024 taps stereo | 36.2 | 25.4 | 1.43x |
+| Oversampler fir x2 stereo | 46.1 | 10.2 | 4.5x |
+| Oversampler fir x4 stereo | 92.9 | 18.6 | 5.0x |
+| Oversampler fir x8 stereo | 198.1 | 35.9 | 5.5x |
+| Oversampler halfBandFir x2 stereo | 46.0 | 7.39 | 6.2x |
+| Oversampler halfBandFir x4 stereo | 137.7 | 21.8 | 6.3x |
+| Oversampler halfBandFir x8 stereo | 322.7 | 52.8 | 6.1x |
+| Resampler 48->44.1 stereo | 58.0 | 30.7 | 1.89x |
+| SincInterpolator 64 taps stereo | 41.5 | 22.2 | 1.88x |
+| PolynomialInterpolator Lagrange 5 | 39.1 | 22.7 | 1.72x |
+| ComplexFft inverse 1024 | 1.15 | 0.82 | 1.40x |
+| MultiTapDelay 8 taps | 23.3 | 4.24 | 5.5x |
+| MultiTapDelay 32 taps | 84.9 | 14.7 | 5.8x |
+| DelayEffect default stereo | 44.8 | 20.4 | 2.2x |
+| PlateReverb default stereo | 29.1 | 9.02 | 3.2x |
+| Declicker 8 frames mono | 68.9 | 3.97 | 17.4x |
+| Dehum 8 of 32 harmonics stereo | 73.1 | 6.97 | 10.5x |
+| SpectralDenoiser stereo | 11.6 | 11.5 | unchanged |
+| AdaptiveFilter 512 taps | 328.3 | 127.7 | 2.6x |
+| TptFilter low-pass stereo | 6.35 | 4.56 | 1.39x |
+| TptFilter first order stereo | 6.50 | 2.30 | 2.8x |
+| LinkwitzRiley stereo | 9.18 | 2.84 | 3.2x |
+| Compressor look-ahead 5 ms peak | 5.78 | 3.60 | 1.61x |
+| Compressor look-ahead 5 ms RMS | 7.78 | 3.93 | 2.0x |
+| TruePeakLimiter x4 stereo | 113.5 | 31.4 | 3.6x |
+| MultibandDynamics 3 bands | 19.6 | 19.7 | unchanged |
+| LevelMeter 2048 stereo | 15.5 | 6.22 | 2.5x |
+| LoudnessMeter stereo | 10.0 | 7.40 | 1.35x |
+| MultiBusGraph 16 nodes | 41.1 | 3.61 | 11.4x |
+| MultiBusGraph 16 parallel, aligned delays | 59.2 | 14.4 | 4.1x |
+| GraphTransition idle | 6.64 | 1.25 | 5.3x |
+| ModulatedOscillator 8 voices | 174.9 | 101.1 | 1.73x |
+| ModulatedOscillator 8 voices wavetable | 897.3 | 168.4 | 5.3x |
+| SourceBatch 256 idle voices | 251.3 | 0.21 | 1193x |
+| SourceBatch 64 wavetable voices | 786.5 | 275.0 | 2.9x |
+| ModalResonator 64 modes | 245.1 | 33.9 | 7.2x |
+| SpectralPitchShifter stereo | 216.4 | 174.0 | 1.24x |
+| LiveGranulator idle, 1024 slots | 207.5 | 5.67 | 37x |
+| ParameterBank 64 settled | 93.9 | 1.88 | 50x |
+| interleave stereo | 0.79 | 0.15 | 5.2x |
+| deinterleave stereo | 0.41 | 0.22 | 1.86x |
+| SmoothedValue multiplicative | 10.4 | 1.20 | 8.6x |
+| Material response | 5.68 | 5.05 | 1.13x |
+
+The declicker, idle, settled and graph rows are the most favourable cases of these
+processors: a smooth input, no active voice, no moving parameter, nodes that only copy.
+The 264 cases of `cydsp_hotspot_measurements` (compressor, saturator, biquad and matrix
+convolution kernels, already optimised in earlier versions) keep the same median cost
+(-2.4%). 82 cases are more than 5% faster, up to 49%; 7 are more than 5% slower, by at
+most 15% and 0.32 us. Ten further rounds of the spectral convolution cases, the slowest of
+these, put them within 1.5% of the old version: these differences are measurement noise.
+
+Output comparison of both versions on the same signals, outside the corrected cases:
+30 processor groups, `float` and `double`, blocks of 1 to 512 frames, parameter changes.
+21 groups are bit-identical in both types. The others differ by rounding, at most
+4e-7 in `float` and 2e-14 in `double`, except the `float` versions of `LinkwitzRiley`
+(3e-6) and `Dehum` (1.3e-4), which now compute in `double`.
+
+Accuracy of the corrected cases:
+
+| Case | 0.4.7 | New |
+| --- | ---: | ---: |
+| Hard sync, inharmonic energy | -35.3 dB | -68.6 dB |
+| `Waveguide` string, 880 Hz / 110 Hz | -77 / -10 cents | 0 / 0 cents |
+| `Waveguide` open / closed tube | -31 / -62 cents | 0 / 0 cents |
+| `SpectralPitchShifter` level, ratio 1.1 / 1.5 | -2.97 / -3.62 dB | -0.23 / +0.65 dB |
+
+`SpectralPitchShifter` still loses 1.9 dB at ratio 0.75 and 4.2 dB at 0.5, and about
+2.6 dB with formant preservation (5.4 dB before).
+
+---
+
 # Ten-lot DSP / spatial expansion — 2026-11-13
 
 The latest extension results, exact source digest, CPU costs and numerical errors

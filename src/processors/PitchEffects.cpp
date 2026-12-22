@@ -97,6 +97,12 @@ Status PitchEffects<T>::setVoices(std::span<const HarmonyVoice> voices) noexcept
             return Status::invalid_argument;
     for (std::size_t i = 0; i < voices.size(); ++i)
         state_->voices[i].p = voices[i];
+    // A voice that was switched off kept the spectral frames of its last note.
+    for (std::size_t i = state_->count; i < voices.size(); ++i) {
+        state_->voices[i].phase = 0;
+        if (!state_->spectral.empty())
+            state_->spectral[i].reset();
+    }
     state_->count = voices.size();
     return Status::ok;
 }

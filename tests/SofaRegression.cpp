@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <complex>
 #include <cstring>
@@ -6,9 +7,11 @@
 #include <cydsp/spatial/Sofa.h>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iostream>
 #include <numbers>
 #include <stdexcept>
+#include <string>
 using namespace cydsp;
 void runRealtimeAudit(void (*)(void*) noexcept, void*);
 namespace {
@@ -332,6 +335,114 @@ void mutations() {
     std::cout << "PASS 3000 deterministic compact-reader mutations\n";
 }
 
+// Minimal malformed HDF5 images for the bounds the compact reader promises.
+using Bytes = std::string;
+Bytes number(std::uint64_t v, unsigned n) {
+    Bytes s;
+    for (unsigned i = 0; i < n; ++i)
+        s.push_back(char(i < 8 ? v >> (8 * i) : 0));
+    return s;
+}
+Bytes repeated(const Bytes& s, std::size_t n) {
+    Bytes r;
+    r.reserve(s.size() * n);
+    while (n--)
+        r += s;
+    return r;
+}
+Bytes message(unsigned kind, const Bytes& body) {
+    return number(kind, 1) + number(body.size(), 2) + number(0, 1) + body;
+}
+Bytes dataspace(std::initializer_list<std::uint64_t> dims, unsigned width = 8) {
+    Bytes s = number(2, 1) + number(dims.size(), 1) + number(0, 1) + number(1, 1);
+    for (auto d : dims)
+        s += number(d, width);
+    return s;
+}
+Bytes attribute(const Bytes& type, const Bytes& space, const Bytes& data) {
+    return message(12, number(3, 2) + number(2, 2) + number(type.size(), 2) +
+                           number(space.size(), 2) + number(0, 1) + Bytes("A\0", 2) + type + space +
+                           data);
+}
+// Superblock 2, optional global heap at offset 48, one version 2 object header, extra data.
+Bytes image(const Bytes& messages, const Bytes& extra = {}, const Bytes& heap = {},
+            unsigned lengths = 8) {
+    const Bytes body = "OHDR" + number(2, 1) + number(2, 1) + number(messages.size(), 4) +
+                       messages + Bytes(64, '\0');
+    return "\x89HDF\r\n\x1a\n" + number(2, 1) + number(8, 1) + number(lengths, 1) + number(0, 1) +
+           number(0, 8) + Bytes(8, '\xff') +
+           number(48 + heap.size() + body.size() + extra.size(), 8) + number(48 + heap.size(), 8) +
+           number(0, 4) + heap + body + extra;
+}
+std::size_t extraOffset(const Bytes& messages) {
+    return 48 + 10 + messages.size() + 64;
+}
+void hostileImages() {
+    if (!sofaBackendAvailable(SofaBackend::compact))
+        return;
+    auto rejected = [](const Bytes& bytes, const char* what) {
+        SofaLoadOptions o;
+        o.backend = SofaBackend::compact;
+        SofaHrtf out;
+        SofaLoadReport report;
+        const auto begin = std::chrono::steady_clock::now();
+        const auto status = loadSofa(
+            {reinterpret_cast<const std::byte*>(bytes.data()), bytes.size()}, out, o, &report);
+        const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - begin;
+        require(status != Status::ok && !out.points, what);
+        // Generous: the unbounded versions took minutes, or never returned.
+        require(elapsed.count() < 20, what);
+    };
+    const Bytes integer = number(0x10, 1) + number(0, 11);
+    const Bytes list = number(0x19, 1) + number(0, 3) + number(16, 4),
+                reference = number(0x17, 1) + number(0, 3) + number(8, 4);
+    rejected(image(attribute(repeated(list, 64000) + integer, dataspace({1}), Bytes(64, '\0'))),
+             "nested list datatypes are bounded");
+    rejected(image(attribute(integer, dataspace({1000000, 1000000, 1000000, 0}), {})),
+             "empty inner dimension is bounded");
+    // One element: list size, heap address, then a reference to heap object 1.
+    const Bytes element = number(1, 4) + number(48, 4) + number(0, 4) + number(1, 4);
+    const Bytes entries =
+        repeated(number(1, 2) + number(0, 2) + number(0, 4) + number(0, 3), 400000);
+    rejected(
+        image(attribute(list + reference, dataspace({1}, 3), element), {},
+              "GCOL" + number(1, 4) + number(entries.size() + 24, 3) + entries + Bytes(64, '\0'),
+              3),
+        "long global heap lists are released iteratively");
+    rejected(image(attribute(list + reference, dataspace({80000}), repeated(element, 80000)), {},
+                   "GCOL" + number(1, 4) + number(64, 8) + number(1, 2) + number(0, 2) +
+                       number(0, 4) + number(8, 8) + number(77, 8) + Bytes(64, '\0')),
+             "reference strings are appended in linear time");
+    // Decoded sizes around 2^32: a 32-bit size_t must never see a truncated allocation.
+    const Bytes floating = number(0x11, 1) + number(0x1f20, 3) + number(4, 4) + number(0, 2) +
+                           number(32, 2) + number(23, 1) + number(8, 1) + number(0, 1) +
+                           number(23, 1) + number(127, 4);
+    const unsigned char deflated[]{0x78, 0xda, 0xed, 0xc1, 0x01, 0x0d, 0x00, 0x00, 0x00, 0xc2,
+                                   0xa0, 0x6c, 0xef, 0x5f, 0xca, 0x1e, 0x0e, 0x28, 0x00, 0x00,
+                                   0x00, 0xe0, 0xdd, 0x00, 0xff, 0xad, 0x10, 0x3d};
+    const Bytes packed(reinterpret_cast<const char*>(deflated), sizeof deflated);
+    auto chunked = [&](std::initializer_list<std::uint64_t> dims, std::uint64_t row,
+                       std::uint64_t column) {
+        auto messages = [&](std::size_t at) {
+            return message(1, dataspace(dims)) + message(3, floating) +
+                   message(8, number(3, 1) + number(2, 1) + number(3, 1) + number(at, 8) +
+                                  number(1, 4) + number(1, 4) + number(4096, 4));
+        };
+        const auto tree = extraOffset(messages(0));
+        const std::size_t dataAt = tree + 24 + 2 * 40 + 64;
+        const Bytes entry = number(packed.size(), 4) + number(0, 4) + number(row, 8) +
+                            number(column, 8) + number(0, 8) + number(dataAt, 8);
+        return image(messages(tree), "TREE" + number(1, 2) + number(1, 2) + Bytes(16, '\xff') +
+                                         repeated(entry, 2) + Bytes(64, '\0') + packed +
+                                         Bytes(64, '\0'));
+    };
+    rejected(chunked({1024, 1023}, 0, 0), "chunked control image");
+    rejected(chunked({1024, 1024}, 0, 0), "decoded size of exactly 2^32");
+    rejected(chunked({1024, 1024}, 0, 1), "decoded size of exactly 2^32, second column");
+    rejected(chunked({1000000, 1000000}, 999999, 999999), "decoded size beyond 64-bit offsets");
+    rejected(chunked({4, 4}, 0xffffffffu, 0), "chunk start beyond int offsets");
+}
+
 } // namespace
 int main(int argc, char**) {
     try {
@@ -340,6 +451,7 @@ int main(int argc, char**) {
             return 0;
         }
         imports();
+        hostileImages();
         preparation<float>();
         preparation<double>();
         spatialQuality();

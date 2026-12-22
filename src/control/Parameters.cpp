@@ -124,14 +124,24 @@ Status ParameterBank::render(std::span<const ParameterEvent> events,
             return Status::invalid_argument;
         last = event.frameOffset;
     }
+    // Ramps change only at events: render each interval parameter by parameter, and fill the
+    // settled ones.
     std::size_t next = 0;
-    for (std::size_t i = 0; i < out.frames(); ++i) {
+    for (std::size_t i = 0; i < out.frames();) {
         while (next < events.size() && events[next].frameOffset == i) {
             const auto& e = events[next++];
             (void)s.parameters[s.find(e.id)].ramp.setTarget(e.value, e.rampFrames);
         }
-        for (std::size_t ch = 0; ch < out.channels(); ++ch)
-            out.channel(ch)[i] = s.parameters[ch].ramp.next();
+        const auto end = next < events.size() ? events[next].frameOffset : out.frames();
+        for (std::size_t ch = 0; ch < out.channels(); ++ch) {
+            auto& ramp = s.parameters[ch].ramp;
+            auto* values = out.channel(ch).data();
+            auto at = i;
+            while (at < end && ramp.smoothing())
+                values[at++] = ramp.next();
+            std::fill(values + at, values + end, ramp.current());
+        }
+        i = end;
     }
     return Status::ok;
 }

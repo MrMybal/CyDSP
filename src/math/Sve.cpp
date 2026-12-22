@@ -1,3 +1,4 @@
+#define CYDSP_ISA_UNIT 1
 #include "detail/CurveSimd.h"
 #include "detail/Scalar.h"
 #include "detail/VectorTable.h"

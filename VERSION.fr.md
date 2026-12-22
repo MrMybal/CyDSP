@@ -5,6 +5,27 @@
 
 ## Changements
 
+### Non publié, après 0.4.7
+
+Corrections :
+
+- `Adsr::setParameters` conserve la progression de l’étape en cours. Envoyer les réglages à chaque bloc ne relance plus l’enveloppe et n’empêche plus la fin du relâchement.
+- Les bandes de `DynamicEqualizer` retirées puis remises, les modes de `ModalResonator`, les processeurs de `MultibandDynamics` et les voix de `PitchEffects` réactivés repartent d’un historique vide au lieu de rejouer une énergie ancienne.
+- `LinkwitzRiley` et `Dehum` calculent en double précision pour les deux types d’échantillons. En `float`, les croisements graves et les réjections 50/60 Hz perdaient plusieurs décibels de précision aux taux élevés. Des réglages refusés à cause de l’arrondi `float` sont désormais acceptés. `TptFilter` refuse les modes inconnus.
+- Les cordes et tubes de `Waveguide` compensent le retard de leur filtre de pertes : ils sonnaient jusqu’à 77 cents trop bas à 880 Hz. La synchronisation dure de `ModulatedOscillator` redémarre à l’instant exact entre deux échantillons.
+- `SpectralPitchShifter` ne perd plus de niveau par annulation de phase entre bandes voisines, soit environ 3 dB près de la hauteur d’origine et davantage pour les grandes transpositions.
+- Les grains en boucle reprennent après le fondu de boucle (`Granulator`) et suivent la boucle de l’échantillon (`SourceBatch`) ; `SampleData` ne mélange plus le début de la boucle aux positions situées après elle.
+- `MultiBusGraph::setBypassed` termine son fondu quand la même demande est répétée à chaque bloc. `Resampler::setRates` rétablit le rapport nominal après `setRatio`. `EchoCanceller` accepte un résidu écrit exactement à la place du micro. Les durées d’atténuation de `DelayEffect` ne dépendent plus du taux d’échantillonnage.
+- `LevelMeter` et `LoudnessMeter` se rétablissent après une crête extrême. Une phase de `Wavetable` arrondie à 1 ne lit plus au-delà de la table.
+- Le lecteur SOFA compact borne la récursion, la taille des objets et les index de blocs : les fichiers malformés qui le faisaient planter, corrompaient la mémoire ou bouclaient sont refusés.
+- Les fonctions auxiliaires compilées dans les fichiers AVX2/AVX-512/SVE restent locales : l’éditeur de liens ne peut plus les retenir pour un processeur dépourvu de ces instructions. `scripts/verify_simd.py` le contrôle.
+
+Performances : suréchantillonnage polyphasé, fenêtres contiguës pour les FIR et les retards multiples, fenêtres triées du déclicker, routes de graphe groupées, tables de synthèse mises en cache et chemins inactifs. Les [mesures](docs/Measurements.md) donnent les gains par processeur. `Fir` évalue des groupes de 16 échantillons avec AVX2/AVX-512 : découper un flux en blocs différents peut changer les derniers bits.
+
+La disposition privée de classes a changé : recompiler ensemble la bibliothèque et ses consommateurs.
+
+### 0.4.7 et versions antérieures
+
 - **0.4.7** ajoute le traçage optionnel des implémentations avec le runtime publié CyInsightLib 0.1.1. L’application possède la session ; `Gain`, `Biquad`, `RealFft` et `TimeStretch` publient leurs portées de temps. `CYDSP_ENABLE_INSIGHT` reste désactivé par défaut, sans dépendance de traçage dans les builds ordinaires. Les packages instrumentés déclarent leur dépendance au runtime commun.
 - Le script de validation explicite couvre les sources GitHub épinglées et les copies figées de dossiers locaux, les runtimes statique/partagé, l’identité audio ON/OFF, les consommateurs installés, les audits d’allocation et les tracks de coroutines. L’intégration 0.4.7 est exécutée sous Windows x64 ; les autres cibles de traçage restent à valider. Voir [intégration et résultats](docs/CyInsightIntegration.md).
 
@@ -52,7 +73,7 @@
 
 ## Plateformes et limites connues
 
-Les régressions ont été exécutées sous Windows x64 MSVC/clang-cl et Android ARM64 sur Quest 3. Linux x64 dispose d’une couverture GCC 13 et Clang 18/libc++ dans une VM Ubuntu 24.04 sous VirtualBox, y compris avec les détecteurs d’erreurs mémoire et de comportements indéfinis. Les exécutables Linux ARM64 passent sous émulation QEMU en mode utilisateur, avec NEON et SVE à 128, 384 et 2048 bits. Windows ARM64 dispose d’une couverture de compilation statique. Le matériel Linux ARM64/SVE natif, macOS et l’exécution Windows ARM64 restent à vérifier. x86 et ARM32 n’ont pas été retestés pour cet état. Voir [Validation.md](docs/Validation.md).
+Les régressions ont été exécutées sous Windows x64 MSVC/clang-cl et Android ARM64 sur Quest 3. Linux x64 dispose d’une couverture GCC 13 et Clang 18/libc++ dans une VM Ubuntu 24.04 sous VirtualBox, y compris avec les détecteurs d’erreurs mémoire et de comportements indéfinis. Les exécutables Linux ARM64 passent sous émulation QEMU en mode utilisateur, avec NEON et SVE à 128, 384 et 2048 bits. Windows ARM64 dispose d’une couverture de compilation statique. Le matériel Linux ARM64/SVE natif, macOS et l’exécution Windows ARM64 restent à vérifier. Pour les changements non publiés, seuls Windows x64 et x86 ont été exécutés ; Quest 3 et Linux restent à rejouer. ARM32 n’a pas été retesté. Voir [Validation.md](docs/Validation.md).
 
 CyDSP fournit le traitement audio numérique au moyen de son API C++ publique. Les performances dépendent du CPU, du backend, des dimensions des blocs et des réglages ; les gains mesurés ne s’appliquent pas à l’ensemble de la bibliothèque.
 

@@ -199,16 +199,15 @@ Status AdaaSaturator<T>::processImpl(AudioBlock<const T> in, AudioBlock<T> out,
         return Status::ok;
     }
     if constexpr (!Mixed) {
-        const auto direct = detail::VectorAccess::kernels<T>(s.ops).clipDirect;
-        if (!p.antialias && p.shape == AdaaShape::hardClip && direct) {
+        const auto clip = detail::VectorAccess::kernels<T>(s.ops).clipDirect;
+        if (!p.antialias && p.shape == AdaaShape::hardClip && clip) {
             for (std::size_t ch = 0; ch < in.channels(); ++ch) {
                 const auto input = in.channel(ch);
                 auto output = out.channel(ch);
                 if (input.empty())
                     continue;
                 const double last = driven(input.back());
-                direct(input.data(), output.data(), input.size(), p.drive, p.bias, dc,
-                       p.outputGain);
+                clip(input.data(), output.data(), input.size(), p.drive, p.bias, dc, p.outputGain);
                 s.previous[ch] = last;
                 s.active[ch] = 1;
                 s.primitiveValid[ch] = 0;
@@ -533,6 +532,13 @@ Status DynamicEqualizer<T>::prepare(const ProcessSpec& spec, std::size_t maximum
         return Status::allocation_failed;
     }
 }
+namespace {
+template <class Band> void clearBand(Band& band) noexcept {
+    std::fill(band.audio.begin(), band.audio.end(), SectionState{});
+    std::fill(band.detector.begin(), band.detector.end(), SectionState{});
+    std::fill(band.envelope.begin(), band.envelope.end(), 0);
+}
+} // namespace
 template <Sample T>
 Status DynamicEqualizer<T>::setBands(std::span<const DynamicEqBand> bands) noexcept {
     if (!state_)
@@ -568,6 +574,10 @@ Status DynamicEqualizer<T>::setBands(std::span<const DynamicEqBand> bands) noexc
         const auto& c = b.coefficients;
         b.packed = {c.b0, c.b1, c.b2, c.a1, c.a2};
     }
+    // A removed band stops running: drop its history so that adding it back cannot
+    // release the level and filter energy captured before the removal.
+    for (std::size_t i = bands.size(); i < s.active; ++i)
+        clearBand(s.bands[i]);
     s.active = bands.size();
     return Status::ok;
 }
@@ -708,11 +718,8 @@ Status DynamicEqualizer<T>::process(AudioBlock<const T> in, AudioBlock<const T> 
 }
 template <Sample T> void DynamicEqualizer<T>::reset() noexcept {
     if (state_)
-        for (auto& b : state_->bands) {
-            std::fill(b.audio.begin(), b.audio.end(), SectionState{});
-            std::fill(b.detector.begin(), b.detector.end(), SectionState{});
-            std::fill(b.envelope.begin(), b.envelope.end(), 0);
-        }
+        for (auto& band : state_->bands)
+            clearBand(band);
 }
 
 template <Sample T> struct TransientShaper<T>::State {
@@ -1008,6 +1015,11 @@ Status MultibandDynamics<T>::setBand(std::size_t index, MultibandMode mode,
     if (status != Status::ok)
         return status;
     (void)state_->saturation[index].setParameters(p);
+    // The processor being switched in last ran before the previous mode change.
+    if (mode != state_->modes[index]) {
+        state_->dynamics[index].reset();
+        state_->saturation[index].reset();
+    }
     state_->modes[index] = mode;
     return Status::ok;
 }

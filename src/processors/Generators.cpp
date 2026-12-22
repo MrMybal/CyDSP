@@ -17,13 +17,45 @@ Status Adsr::setParameters(const AdsrParameters& p) noexcept {
         p.releaseSeconds < 0 || p.sustain < 0 || p.sustain > 1 || p.attackSeconds > 86400 ||
         p.decaySeconds > 86400 || p.releaseSeconds > 86400)
         return Status::invalid_argument;
+    const double before = seconds(stage_);
     parameters_ = p;
-    if (stage_ != Stage::idle)
+    if (stage_ == Stage::idle)
+        return Status::ok;
+    if (stage_ == Stage::sustain) {
+        value_ = target_ = p.sustain;
+        return Status::ok;
+    }
+    const double duration = seconds(stage_), target = level(stage_);
+    if (duration == before && target == target_)
+        return Status::ok;
+    if (duration == 0) {
         enter(stage_);
+        return Status::ok;
+    }
+    // A timed stage has remaining_ >= 1, hence before > 0.
+    const double full = duration * sampleRate_;
+    double left = (static_cast<double>(remaining_) + fraction_) * (duration / before);
+    if (!(left <= full)) // Also covers an overflowing ratio from a near-zero duration.
+        left = full;
+    remaining_ = std::max<std::uint64_t>(1, static_cast<std::uint64_t>(std::ceil(left)));
+    fraction_ = left - static_cast<double>(remaining_);
+    target_ = target;
+    step_ = (target_ - value_) / static_cast<double>(remaining_);
     return Status::ok;
 }
+double Adsr::seconds(Stage stage) const noexcept {
+    return stage == Stage::attack    ? parameters_.attackSeconds
+           : stage == Stage::decay   ? parameters_.decaySeconds
+           : stage == Stage::release ? parameters_.releaseSeconds
+                                     : 0;
+}
+double Adsr::level(Stage stage) const noexcept {
+    return stage == Stage::attack                             ? 1
+           : stage == Stage::decay || stage == Stage::sustain ? parameters_.sustain
+                                                              : 0;
+}
 void Adsr::reset() noexcept {
-    value_ = step_ = target_ = 0;
+    value_ = step_ = target_ = fraction_ = 0;
     remaining_ = 0;
     stage_ = Stage::idle;
 }
@@ -38,11 +70,10 @@ void Adsr::enter(Stage stage) noexcept {
         remaining_ = 0;
         return;
     }
-    const double seconds = stage == Stage::attack  ? parameters_.attackSeconds
-                           : stage == Stage::decay ? parameters_.decaySeconds
-                                                   : parameters_.releaseSeconds;
-    target_ = stage == Stage::attack ? 1 : stage == Stage::decay ? parameters_.sustain : 0;
-    remaining_ = static_cast<std::uint64_t>(std::ceil(seconds * sampleRate_));
+    target_ = level(stage);
+    const double exact = seconds(stage) * sampleRate_;
+    remaining_ = static_cast<std::uint64_t>(std::ceil(exact));
+    fraction_ = exact - static_cast<double>(remaining_);
     step_ = remaining_ ? (target_ - value_) / static_cast<double>(remaining_) : 0;
     if (!remaining_) {
         value_ = target_;

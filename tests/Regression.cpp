@@ -178,6 +178,7 @@ void advancedExpansionContracts();
 void advancedExpansionRegression();
 void expansionContracts();
 void restorationDiagnosticsRegression();
+void correctionsRegression();
 void musicalPhysicalRegression();
 void creativeRegression();
 void advancedDynamicsRegression();
@@ -204,6 +205,7 @@ int main() {
         advancedExpansionRegression();
         expansionContracts();
         restorationDiagnosticsRegression();
+        correctionsRegression();
         musicalPhysicalRegression();
         creativeRegression();
         advancedDynamicsRegression();

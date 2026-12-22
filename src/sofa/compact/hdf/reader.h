@@ -141,6 +141,7 @@ struct DATAOBJECT {
   uint64_t data_len;
 
   char *string;
+  size_t string_length, string_capacity;
 
   /* list of all current data objects */
   struct DATAOBJECT *all;

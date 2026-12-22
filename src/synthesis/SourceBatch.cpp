@@ -3,6 +3,7 @@
 #include "cydsp/math/VectorOps.h"
 #include "cydsp/spatial/SpatialRendering.h"
 #include "detail/Analysis.h"
+#include "detail/SampleLoop.h"
 #include "detail/VectorTable.h"
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,7 @@ template <Sample T> struct SourceBatch<T>::State {
         double phase = 0, position = 0;
         std::size_t age = 0, wait = 0;
         bool active = false;
+        typename Wavetable<T>::ReadView view;
     };
     ProcessSpec spec;
     std::vector<Voice> voices;
@@ -142,7 +144,21 @@ template <Sample T> Status SourceBatch<T>::process(AudioBlock<T> out) noexcept {
     auto st = validateProcessBlocks<T>(s.spec, out, out);
     if (st != Status::ok)
         return st;
-    const auto n = s.voices.size();
+    for (std::size_t ch = 0; ch < out.channels(); ++ch)
+        s.ops.fill(out.channel(ch), T{});
+    // Voices only stop inside this call: slots after the last active one stay silent.
+    std::size_t n = 0;
+    for (std::size_t j = 0; j < s.voices.size(); ++j)
+        if (auto& v = s.voices[j]; v.active) {
+            n = j + 1;
+            // The table bank depends on the frequency, which is fixed for the voice.
+            if (v.p.kind == BatchSourceKind::wavetable)
+                v.view = s.tables[v.p.asset]->readView(v.p.frequencyHz, s.spec.sampleRate);
+        }
+    if (!n) {
+        s.renormalize += out.frames();
+        return Status::ok;
+    }
     const auto& k = detail::VectorAccess::kernels<T>(s.ops);
     for (std::size_t i = 0; i < out.frames(); ++i) {
         for (std::size_t j = 0; j < n; ++j) {
@@ -156,11 +172,15 @@ template <Sample T> Status SourceBatch<T>::process(AudioBlock<T> out) noexcept {
                     if (v.p.kind == BatchSourceKind::sine)
                         x = s.sine[j];
                     else if (v.p.kind == BatchSourceKind::wavetable)
-                        x = s.tables[v.p.asset]->value(v.phase, v.p.frequencyHz, s.spec.sampleRate);
+                        x = Wavetable<T>::read(v.view, v.phase);
                     else {
                         const auto* sample = s.samples[v.p.asset];
                         const double ratio =
                             v.p.playbackRatio * sample->sampleRate() / s.spec.sampleRate;
+                        const auto loopEnd = double(sample->loopEnd());
+                        // A grain started past the loop plays the rest of the sample.
+                        if (ratio > 0 && v.position >= loopEnd && v.p.samplePosition < loopEnd)
+                            v.position = detail::SampleLoop(*sample).wrap(v.position, false);
                         x = sample->value(0, v.position, std::abs(ratio));
                         x *= T(.5 - .5 * std::cos(2 * std::numbers::pi * double(v.age) /
                                                   double(v.p.durationFrames)));
@@ -202,13 +222,11 @@ template <Sample T> Status SourceBatch<T>::process(AudioBlock<T> out) noexcept {
                 }
             }
     }
-    for (std::size_t ch = 0; ch < out.channels(); ++ch) {
-        s.ops.fill(out.channel(ch), T{});
+    for (std::size_t ch = 0; ch < out.channels(); ++ch)
         for (std::size_t j = 0; j < n; ++j)
             if (s.voices[j].p.channelGains[ch] != 0)
                 k.addScaled(s.rendered.block().channel(j).data(), out.channel(ch).data(),
                             out.frames(), T(s.voices[j].p.channelGains[ch]));
-    }
     return Status::ok;
 }
 template <Sample T> void SourceBatch<T>::reset() noexcept {

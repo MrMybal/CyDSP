@@ -15,30 +15,36 @@ template <Sample T> struct SpectralEffects<T>::State {
     AudioBuffer<T> packed, result;
     VectorOps ops;
     std::size_t bins = 0;
-    std::vector<double> side, previous, magnitude, increment, phase, gains, work;
+    std::vector<double> side, magnitude, increment, phase, gains, work;
+    std::vector<std::complex<T>> previous;
     std::vector<unsigned char> captured;
     static void callback(void* raw, std::size_t ch, std::span<std::complex<T>> spectrum) noexcept {
         auto& s = *static_cast<State*>(raw);
+        // Magnitudes and phases are costly: each mode computes only the ones it reads.
+        const auto mode = s.p.mode;
         if (ch < s.spec.channels) {
+            if (mode != SpectralEffectMode::vocoder && mode != SpectralEffectMode::morph)
+                return;
             for (std::size_t k = 0; k < s.bins; ++k)
                 s.side[ch * s.bins + k] = std::abs(spectrum[k]);
             return;
         }
         ch -= s.spec.channels;
         const auto base = ch * s.bins;
-        const auto mode = s.p.mode;
-        for (std::size_t k = 0; k < s.bins; ++k)
-            s.work[k] = std::abs(spectrum[k]);
         const bool capture = mode == SpectralEffectMode::freeze && !s.captured[ch];
+        if (mode == SpectralEffectMode::vocoder)
+            for (std::size_t k = 0; k < s.bins; ++k)
+                s.work[k] = std::abs(spectrum[k]);
         for (std::size_t k = 0; k < s.bins; ++k) {
             const auto index = base + k;
-            const double arg = std::arg(spectrum[k]), mag = s.work[k];
-            auto processed = spectrum[k];
+            const auto original = spectrum[k];
+            auto processed = original;
             if (mode == SpectralEffectMode::freeze) {
                 if (capture) {
-                    s.magnitude[index] = mag;
-                    s.increment[index] =
-                        std::remainder(arg - s.previous[index], 2 * std::numbers::pi);
+                    const double arg = std::arg(original);
+                    s.magnitude[index] = std::abs(original);
+                    s.increment[index] = std::remainder(arg - double(std::arg(s.previous[index])),
+                                                        2 * std::numbers::pi);
                     s.phase[index] = arg;
                 } else
                     s.phase[index] =
@@ -47,7 +53,7 @@ template <Sample T> struct SpectralEffects<T>::State {
             } else if (mode == SpectralEffectMode::filter)
                 processed *= T(s.gains[k]);
             else if (mode == SpectralEffectMode::morph)
-                processed = std::polar(T(s.side[index]), T(arg));
+                processed = std::polar(T(s.side[index]), std::arg(original));
             else if (mode == SpectralEffectMode::vocoder) {
                 const auto first = k > s.p.envelopeRadiusBins ? k - s.p.envelopeRadiusBins : 0,
                            last = std::min(s.bins - 1, k + s.p.envelopeRadiusBins);
@@ -58,7 +64,7 @@ template <Sample T> struct SpectralEffects<T>::State {
                 }
                 processed *= T(std::clamp(modulator / std::max(1e-12, carrier), 0., 32.));
             }
-            s.previous[index] = arg;
+            s.previous[index] = original;
             spectrum[k] += T(s.p.mix) * (processed - spectrum[k]);
         }
         if (capture)
@@ -92,7 +98,8 @@ Status SpectralEffects<T>::prepare(const ProcessSpec& spec, const StftConfig& co
                 return status;
         }
         s->bins = s->stft.bins();
-        for (auto* v : {&s->side, &s->previous, &s->magnitude, &s->increment, &s->phase})
+        s->previous.resize(s->bins * spec.channels);
+        for (auto* v : {&s->side, &s->magnitude, &s->increment, &s->phase})
             v->resize(s->bins * spec.channels);
         s->gains.resize(s->bins, 1);
         s->work.resize(s->bins);
@@ -164,7 +171,8 @@ template <Sample T> void SpectralEffects<T>::reset() noexcept {
     if (state_) {
         auto& s = *state_;
         s.stft.reset();
-        for (auto* v : {&s.side, &s.previous, &s.magnitude, &s.increment, &s.phase})
+        std::fill(s.previous.begin(), s.previous.end(), std::complex<T>{});
+        for (auto* v : {&s.side, &s.magnitude, &s.increment, &s.phase})
             std::fill(v->begin(), v->end(), 0);
         std::fill(s.captured.begin(), s.captured.end(), static_cast<unsigned char>(0));
     }

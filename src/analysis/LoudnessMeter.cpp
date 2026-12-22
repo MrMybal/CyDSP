@@ -43,8 +43,8 @@ template <Sample T> struct LoudnessMeter<T>::State {
     AudioBuffer<double> scratch;
     std::vector<double> weights, energy, blocks, shortBlocks, sort;
     std::size_t momentaryFrames = 0, shortFrames = 0, hop = 0, phase = 0, head = 0, filled = 0,
-                used = 0, shortUsed = 0;
-    detail::CompensatedSum momentary, shortTerm;
+                used = 0, shortUsed = 0, momentaryPhase = 0;
+    detail::SlidingSum momentary, shortTerm;
 };
 template <Sample T> LoudnessMeter<T>::LoudnessMeter() = default;
 template <Sample T> LoudnessMeter<T>::~LoudnessMeter() = default;
@@ -123,22 +123,40 @@ template <Sample T> Status LoudnessMeter<T>::process(AudioBlock<const T> in) noe
                 block.channel(ch)[i] = double(in.channel(ch)[at + i]);
         (void)s.shelf.process(block, block);
         (void)s.highpass.process(block, block);
-        for (std::size_t i = 0; i < count; ++i) {
-            double value = 0;
-            for (std::size_t ch = 0; ch < in.channels(); ++ch)
-                value += s.weights[ch] * block.channel(ch)[i] * block.channel(ch)[i];
-            const double oldMomentary =
-                s.filled >= s.momentaryFrames
-                    ? s.energy[(s.head + s.shortFrames - s.momentaryFrames) % s.shortFrames]
-                    : 0;
-            s.momentary.add(value);
-            s.momentary.add(-oldMomentary);
-            s.shortTerm.add(value);
-            s.shortTerm.add(-s.energy[s.head]);
-            s.energy[s.head] = value;
-            s.head = (s.head + 1) % s.shortFrames;
-            s.filled = std::min(s.filled + 1, s.shortFrames);
-            if (++s.phase == s.hop) {
+        for (std::size_t i = 0; i < count;) {
+            // Unfilled history holds zeros.
+            const auto oldest = s.head >= s.momentaryFrames
+                                    ? s.head - s.momentaryFrames
+                                    : s.head + s.shortFrames - s.momentaryFrames;
+            // Up to the next event: end of the ring, of a period or of the hop.
+            const auto frames = std::min({count - i, s.shortFrames - s.head, s.shortFrames - oldest,
+                                          s.momentaryFrames - s.momentaryPhase, s.hop - s.phase});
+            auto* energy = s.energy.data();
+            auto momentary = s.momentary, shortTerm = s.shortTerm;
+            for (std::size_t k = 0; k < frames; ++k) {
+                double value = 0;
+                for (std::size_t ch = 0; ch < in.channels(); ++ch)
+                    value += s.weights[ch] * block.channel(ch)[i + k] * block.channel(ch)[i + k];
+                momentary.add(value, energy[oldest + k]);
+                shortTerm.add(value, energy[s.head + k]);
+                energy[s.head + k] = value;
+            }
+            s.momentary = momentary;
+            s.shortTerm = shortTerm;
+            i += frames;
+            s.head += frames;
+            if (s.head == s.shortFrames) {
+                s.head = 0;
+                s.shortTerm.restart();
+            }
+            s.momentaryPhase += frames;
+            if (s.momentaryPhase == s.momentaryFrames) {
+                s.momentaryPhase = 0;
+                s.momentary.restart();
+            }
+            s.filled = std::min(s.filled + frames, s.shortFrames);
+            s.phase += frames;
+            if (s.phase == s.hop) {
                 s.phase = 0;
                 if (s.filled >= s.momentaryFrames)
                     s.blocks[s.used++] =
@@ -157,7 +175,7 @@ template <Sample T> void LoudnessMeter<T>::reset() noexcept {
     auto& s = *state_;
     s.shelf.reset();
     s.highpass.reset();
-    s.phase = s.head = s.filled = s.used = s.shortUsed = 0;
+    s.phase = s.head = s.filled = s.used = s.shortUsed = s.momentaryPhase = 0;
     s.momentary = {};
     s.shortTerm = {};
     std::fill(s.energy.begin(), s.energy.end(), 0.);

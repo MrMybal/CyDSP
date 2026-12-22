@@ -241,7 +241,9 @@ avec conservation des formants ; le module Stretch reste disponible séparément
 plaque mince simplement appuyée. Jusqu’à 512 modes, mono vers mono/stéréo.
 `Waveguide` : Karplus–Strong, corde dispersive et tube, excitation externe ou pluck
 reproductible. Réflexion inversée pour un tube fermé et résonances impaires.
-La dispersion et les pertes font dépendre l’accord et la décroissance de la fréquence.
+Le retard de boucle compense celui du filtre de pertes à la fondamentale : la note demandée
+est jouée à quelques cents près. La dispersion et les pertes continuent d’étirer les partiels
+et de faire dépendre la décroissance de la fréquence ; les notes aiguës s’éteignent vite.
 
 ## 10. Restauration, adaptation et mesures
 

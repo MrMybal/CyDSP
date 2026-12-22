@@ -213,6 +213,7 @@ set(cydsp_test_sources
  tests/AdvancedExpansionRegression.cpp
  tests/ExpansionContracts.cpp
  tests/RestorationDiagnosticsRegression.cpp
+ tests/CorrectionsRegression.cpp
  tests/MusicalPhysicalRegression.cpp
  tests/CreativeRegression.cpp
  tests/HotspotRegression.cpp

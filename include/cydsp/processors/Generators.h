@@ -9,6 +9,8 @@ struct AdsrParameters {
 class Adsr {
   public:
     [[nodiscard]] Status prepare(double sampleRate) noexcept;
+    // Safe to call on every block: the running stage keeps the fraction already completed,
+    // its remaining time follows the new duration and its slope aims at the new target.
     [[nodiscard]] Status setParameters(const AdsrParameters&) noexcept;
     void reset() noexcept;
     void noteOn() noexcept;
@@ -27,9 +29,13 @@ class Adsr {
   private:
     enum class Stage { idle, attack, decay, sustain, release };
     void enter(Stage) noexcept;
+    [[nodiscard]] double seconds(Stage) const noexcept;
+    [[nodiscard]] double level(Stage) const noexcept;
     template <class T> void render(std::span<T>) noexcept;
     AdsrParameters parameters_{};
     double sampleRate_ = 0, value_ = 0, step_ = 0, target_ = 0;
+    // Exact duration left minus remaining_, in (-1, 0]: repeated edits do not drift.
+    double fraction_ = 0;
     std::uint64_t remaining_ = 0;
     Stage stage_ = Stage::idle;
 };

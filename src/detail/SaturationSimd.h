@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/KernelLinkage.h"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -104,8 +105,8 @@ CYDSP_SIMD_INLINE std::size_t simdLoadTile(const double* x, std::size_t count, d
                                            double* entries) noexcept {
     const auto groups = (count + V::lanes() - 1) / V::lanes();
     entries[0] = first;
-    std::copy_n(x, count, entries + 1);
-    std::fill(entries + 1 + count, entries + (groups + 1) * V::lanes(), x[count - 1]);
+    copyBlock(x, count, entries + 1);
+    fillBlock(entries + 1 + count, entries + (groups + 1) * V::lanes(), x[count - 1]);
     return groups;
 }
 // Shared terms of the tanh mean. log(cosh a) - log(cosh b) is rewritten as
@@ -190,7 +191,7 @@ CYDSP_SIMD_INLINE void simdAdaaTanhTile(const double* x, double* y, std::size_t 
         const auto mean = V::select(direct, limit, V::div(integral, step));
         V::store(output + i, V::mul(V::sub(mean, offset), scale));
     }
-    std::copy_n(output, count, y);
+    copyBlock(output, count, y);
 }
 template <class V>
 CYDSP_SIMD_INLINE void simdShapeTanhTile(const double* x, double* y, std::size_t count, double dc,
@@ -198,7 +199,7 @@ CYDSP_SIMD_INLINE void simdShapeTanhTile(const double* x, double* y, std::size_t
     const auto w = V::lanes();
     alignas(64) double sample[simdSlots<V>], decay[simdSlots<V>], output[simdSlots<V>];
     const auto groups = (count + w - 1) / w;
-    std::fill(std::copy_n(x, count, sample), sample + groups * w, 0.);
+    fillBlock(copyBlock(x, count, sample), sample + groups * w, 0.);
     for (std::size_t g = 0; g < groups; ++g)
         V::store(decay + g * w, simdDecay<V>(V::load(sample + g * w)));
     const auto offset = V::set(dc), scale = V::set(gain), one = V::set(1);
@@ -213,7 +214,7 @@ CYDSP_SIMD_INLINE void simdShapeTanhTile(const double* x, double* y, std::size_t
         const auto value = V::xorBits(V::div(numerator, V::add(one, p)), V::signOf(v));
         V::store(output + g * w, V::mul(V::sub(value, offset), scale));
     }
-    std::copy_n(output, count, y);
+    copyBlock(output, count, y);
 }
 inline constexpr double simdAtanUnreduced = 0x1.975f5e0553158p-3; // tan(pi/16)
 // Five-interval argument reduction around 0, tan(pi/8), 1, tan(3pi/8), infinity.
@@ -344,7 +345,7 @@ CYDSP_SIMD_INLINE void simdAdaaAtanTile(const double* x, double* y, std::size_t 
                           V::sub(V::mul(midpoint, angleRatio), logarithmRatio)));
         V::store(output + i, V::mul(V::sub(mean, offset), scale));
     }
-    std::copy_n(output, count, y);
+    copyBlock(output, count, y);
 }
 template <class V>
 CYDSP_SIMD_INLINE void simdShapeAtanTile(const double* x, double* y, std::size_t count, double dc,
@@ -352,7 +353,7 @@ CYDSP_SIMD_INLINE void simdShapeAtanTile(const double* x, double* y, std::size_t
     const auto w = V::lanes();
     alignas(64) double sample[simdSlots<V>], angle[simdSlots<V>];
     const auto groups = (count + w - 1) / w;
-    std::fill(std::copy_n(x, count, sample), sample + groups * w, 0.);
+    fillBlock(copyBlock(x, count, sample), sample + groups * w, 0.);
     simdAtanTile<V>(sample, groups, angle, nullptr);
     const auto offset = V::set(dc), scale = V::set(gain);
     for (std::size_t g = 0; g < groups; ++g)
@@ -360,7 +361,7 @@ CYDSP_SIMD_INLINE void simdShapeAtanTile(const double* x, double* y, std::size_t
             angle + g * w,
             V::mul(V::sub(V::mul(V::set(2 / std::numbers::pi), V::load(angle + g * w)), offset),
                    scale));
-    std::copy_n(angle, count, y);
+    copyBlock(angle, count, y);
 }
 // previous precedes x[0]; an inactive history duplicates x[0], which selects
 // the memoryless shape exactly. x and y are disjoint.
@@ -462,7 +463,7 @@ CYDSP_SIMD_INLINE void simdAdaaPiecewise(const double* x, double* y, std::size_t
             V::store(output + g * w,
                      V::mul(V::sub(V::select(distinct, mean, middle), V::set(dc)), V::set(gain)));
         }
-        std::copy_n(output, count, y + offset);
+        copyBlock(output, count, y + offset);
     }
 }
 template <class V>
@@ -474,7 +475,7 @@ CYDSP_SIMD_INLINE void simdShapeCubic(const double* x, double* y, std::size_t n,
         const auto count = std::min(w, n - i);
         const double* input = x + i;
         if (count < w) {
-            std::fill(std::copy_n(input, count, sample), sample + w, 0.);
+            fillBlock(copyBlock(input, count, sample), sample + w, 0.);
             input = sample;
         }
         const auto v =
@@ -483,7 +484,7 @@ CYDSP_SIMD_INLINE void simdShapeCubic(const double* x, double* y, std::size_t n,
             V::store(y + i, v);
         else {
             V::store(output, v);
-            std::copy_n(output, count, y + i);
+            copyBlock(output, count, y + i);
         }
     }
 }

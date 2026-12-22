@@ -43,6 +43,7 @@ template <Sample T> struct DelayEffect<T>::State {
     std::array<EchoTap, 16> taps{};
     std::size_t count = 0;
     double maxMs = 0, phase = 0, flutter = 0, duck = 0, pole = 0;
+    double duckAttack = .01, duckRelease = .0002;
     std::vector<double> low;
 };
 template <Sample T> DelayEffect<T>::DelayEffect() = default;
@@ -58,6 +59,10 @@ Status DelayEffect<T>::prepare(const ProcessSpec& spec, double maximum) noexcept
         s->spec = spec;
         s->maxMs = maximum;
         s->low.resize(spec.channels);
+        // Per-sample weights .01 and .0002 at 48 kHz, with the same time constants elsewhere.
+        const double frames = 48000 / spec.sampleRate;
+        s->duckAttack = -std::expm1(frames * std::log1p(-.01));
+        s->duckRelease = -std::expm1(frames * std::log1p(-.0002));
         s->p.delayMs = std::min(250., maximum);
         s->p.lowPassHz = std::min(10000., spec.sampleRate * .4);
         s->pole = std::exp(-2 * std::numbers::pi * s->p.lowPassHz / spec.sampleRate);
@@ -113,26 +118,30 @@ Status DelayEffect<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noexce
     std::array<T, 64> frame{};
     std::array<double, 64> wet{}, feedback{}, dry{};
     const auto& p = s.p;
+    const bool ducking = p.duckDb != 0, modulated = p.depthMs != 0;
+    std::array<double, 64> delayed{};
     for (std::size_t i = 0; i < in.frames(); ++i) {
         double level = 0;
         for (std::size_t ch = 0; ch < in.channels(); ++ch) {
             dry[ch] = in.channel(ch)[i];
             level = std::max(level, std::abs(dry[ch]));
         }
-        const double envPole = level > s.duck ? .01 : .0002;
-        s.duck += (level - s.duck) * envPole;
-        const double duck = std::pow(10., -p.duckDb * std::clamp(s.duck, 0., 1.) / 20);
-        const double modulation = p.mode == DelayEffectMode::wowFlutter
+        s.duck += (level - s.duck) * (level > s.duck ? s.duckAttack : s.duckRelease);
+        const double duck =
+            ducking ? std::pow(10., -p.duckDb * std::clamp(s.duck, 0., 1.) / 20) : 1;
+        const double modulation = !modulated ? 0
+                                  : p.mode == DelayEffectMode::wowFlutter
                                       ? .8 * std::sin(2 * std::numbers::pi * s.phase) +
                                             .2 * std::sin(2 * std::numbers::pi * s.flutter)
                                       : std::sin(2 * std::numbers::pi * s.phase);
         const double delay = (p.delayMs + p.depthMs * modulation) * s.spec.sampleRate / 1000;
+        for (std::size_t ch = 0; ch < in.channels(); ++ch)
+            delayed[ch] = s.history.read(ch, delay - 1, HistoryInterpolation::lagrange3);
         for (std::size_t ch = 0; ch < in.channels(); ++ch) {
-            const auto source = p.pingPong ? 1 - ch : ch;
-            feedback[ch] = s.history.read(source, delay - 1, HistoryInterpolation::lagrange3);
+            feedback[ch] = delayed[p.pingPong ? 1 - ch : ch];
             s.low[ch] = (1 - s.pole) * feedback[ch] + s.pole * s.low[ch];
             feedback[ch] = std::tanh(s.low[ch] * p.feedbackDrive) / p.feedbackDrive;
-            wet[ch] = s.history.read(ch, delay - 1, HistoryInterpolation::lagrange3);
+            wet[ch] = delayed[ch];
             if (s.count) {
                 wet[ch] = 0;
                 for (std::size_t t = 0; t < s.count; ++t)
@@ -268,6 +277,7 @@ Status PlateReverb<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noexce
     if (status != Status::ok)
         return status;
     const auto& p = s.p;
+    const bool shimmering = !p.freeze && p.shimmer != 0;
     for (std::size_t i = 0; i < in.frames(); ++i) {
         std::array<double, 2> dry{};
         double mono = 0;
@@ -282,13 +292,16 @@ Status PlateReverb<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noexce
         std::array<double, 2> next{};
         for (std::size_t ch = 0; ch < 2; ++ch) {
             auto& t = s.tank[ch];
-            const double phase = std::fmod(s.phase + ch * .5, 1.);
-            const double other = std::fmod(phase + .5, 1.);
-            const double a = 2 + (.04 * (1 - phase)) * s.spec.sampleRate,
-                         b = 2 + (.04 * (1 - other)) * s.spec.sampleRate;
-            const double w = .5 - .5 * std::cos(2 * std::numbers::pi * phase);
-            const double shifted = w * s.shimmer.read(ch, a, HistoryInterpolation::linear) +
-                                   (1 - w) * s.shimmer.read(ch, b, HistoryInterpolation::linear);
+            double shifted = 0;
+            if (shimmering) {
+                const double phase = std::fmod(s.phase + ch * .5, 1.);
+                const double other = std::fmod(phase + .5, 1.);
+                const double a = 2 + (.04 * (1 - phase)) * s.spec.sampleRate,
+                             b = 2 + (.04 * (1 - other)) * s.spec.sampleRate;
+                const double w = .5 - .5 * std::cos(2 * std::numbers::pi * phase);
+                shifted = w * s.shimmer.read(ch, a, HistoryInterpolation::linear) +
+                          (1 - w) * s.shimmer.read(ch, b, HistoryInterpolation::linear);
+            }
             double y =
                 x + (p.freeze ? 1 : p.decay) * ((p.freeze ? 0 : p.shimmer) * shifted +
                                                 (p.freeze ? 1 : 1 - p.shimmer) * old[1 - ch]);

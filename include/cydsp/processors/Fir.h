@@ -5,7 +5,8 @@
 #include <vector>
 namespace cydsp {
 // Causal direct FIR, h[0] multiplies the current sample. No added block buffering.
-// Up to 65536 coefficients, shared by independently stateful channels.
+// Up to 65536 coefficients, shared by independently stateful channels. Groups of 16 frames
+// may be evaluated together, so splitting a block differently can change the last bits.
 template <Sample T>
     requires(!std::is_const_v<T>)
 class Fir {
@@ -39,7 +40,9 @@ class Fir {
     ProcessSpec spec_{};
     VectorOps ops_;
     std::vector<T> coefficients_, history_;
-    std::size_t write_ = 0;
+    // Each channel line is linear: the window slides forward from write_ and returns to the
+    // front of the line only when the line is full.
+    std::size_t line_ = 0, write_ = 0;
 };
 extern template class Fir<float>;
 extern template class Fir<double>;

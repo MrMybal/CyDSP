@@ -31,6 +31,8 @@ template <Sample T> class MusicalAnalyzer {
     MusicalAnalyzer& operator=(MusicalAnalyzer&&) noexcept;
     [[nodiscard]] Status prepare(const ProcessSpec&, const MusicalAnalysisConfig& = {},
                                  CpuBackend = CpuBackend::automatic) noexcept;
+    // Call after prepare(): it has no effect on an unprepared analyzer, and preparing again
+    // removes the callback.
     void setCallback(Callback, void* context = nullptr) noexcept;
     [[nodiscard]] Status process(AudioBlock<const T>) noexcept;
     [[nodiscard]] MusicalFeatures features() const noexcept;

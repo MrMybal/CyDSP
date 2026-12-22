@@ -18,6 +18,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,8 +30,10 @@ static int readOCHK(struct READER *reader, struct DATAOBJECT *dataobject,
 static struct DATAOBJECT *findDataobject(struct READER *reader,
                                          uint64_t address) {
   struct DATAOBJECT *p = reader->all;
-  while (p && p->address != address)
+  while (p && p->address != address) {
+    cydsp_sofa_step(1);
     p = p->all;
+  }
 
   return p;
 }
@@ -283,8 +286,8 @@ static int readOHDRHeaderMessageDatatype(struct READER *reader,
         }
         buffer[j] = 0;
 
-        for (j = 0, c = 0; (dt->size >> (8 * j)) > 0; j++) {
-          c |= mysofa_getc(reader) << (8 * j);
+        for (j = 0, c = 0; j < 4 && (dt->size >> (8 * j)) > 0; j++) {
+          c |= (int)((unsigned)mysofa_getc(reader) << (8 * j));
         }
 
         mylog("   COMPOUND %s offset %d\n", buffer, c);
@@ -299,7 +302,9 @@ static int readOHDRHeaderMessageDatatype(struct READER *reader,
          */
         free(buffer);
 
+        cydsp_sofa_enter();
         err = readOHDRHeaderMessageDatatype(reader, &dt2);
+        cydsp_sofa_leave();
         if (err)
           return err; // LCOV_EXCL_LINE
       }
@@ -335,7 +340,9 @@ static int readOHDRHeaderMessageDatatype(struct READER *reader,
 
         mylog("  COMPOUND %s %d %d %lX\n", name, c, dimension,
               mysofa_tell(reader));
+        cydsp_sofa_enter();
         err = readOHDRHeaderMessageDatatype(reader, &dt2);
+        cydsp_sofa_leave();
         if (err)
           return err; // LCOV_EXCL_LINE
       }
@@ -355,7 +362,9 @@ static int readOHDRHeaderMessageDatatype(struct READER *reader,
   case 9: /* list */
     dt->list = dt->size;
     mylog("  LIST %d\n", dt->size);
+    cydsp_sofa_enter();
     err = readOHDRHeaderMessageDatatype(reader, dt);
+    cydsp_sofa_leave();
     if (err)
       return err; // LCOV_EXCL_LINE
     break;
@@ -539,17 +548,23 @@ static int readOHDRHeaderMessageDataLayout(struct READER *reader,
       mylog(" %d:%d\n", i, data->datalayout_chunk[i]);
     }
     /* TODO last entry? error in spec: ?*/
+    /* treeRead addresses the decoded bytes with int offsets, and size_t has
+     * 32 bits on some targets: refuse every larger dataset before allocating. */
+    if (data->datalayout_chunk[data->ds.dimensionality] < 0)
+      return MYSOFA_INVALID_FORMAT; // LCOV_EXCL_LINE
     size = data->datalayout_chunk[data->ds.dimensionality];
-    for (i = 0; i < data->ds.dimensionality; i++)
+    for (i = 0; i < data->ds.dimensionality; i++) {
+      if (data->ds.dimension_size[i] &&
+          size > INT_MAX / data->ds.dimension_size[i])
+        return MYSOFA_INVALID_FORMAT; // LCOV_EXCL_LINE
       size *= data->ds.dimension_size[i];
+    }
 
     if (validAddress(reader, data_address)) {
       store = mysofa_tell(reader);
       if (mysofa_seek(reader, data_address, SEEK_SET) < 0)
         return errno; // LCOV_EXCL_LINE
       if (!data->data) {
-        if (size > 0x100000000)
-          return MYSOFA_INVALID_FORMAT; // LCOV_EXCL_LINE
         data->data_len = size;
         data->data = calloc(1, size);
         if (!data->data)
@@ -778,7 +793,7 @@ int readDataVar(struct READER *reader, struct DATAOBJECT *data,
     break;
 
   case 3:
-    buffer = malloc(dt->size + 1);
+    buffer = malloc((size_t)dt->size + 1);
     if (buffer == NULL) {
       return MYSOFA_NO_MEMORY; // LCOV_EXCL_LINE
     }
@@ -789,6 +804,8 @@ int readDataVar(struct READER *reader, struct DATAOBJECT *data,
     buffer[dt->size] = 0;
     mylog("STRING %s\n", buffer);
     data->string = buffer;
+    data->string_length = strlen(buffer);
+    data->string_capacity = (size_t)dt->size + 1;
     break;
 
     /*
@@ -826,17 +843,26 @@ int readDataVar(struct READER *reader, struct DATAOBJECT *data,
       return MYSOFA_INVALID_FORMAT;
     }
     if (data->string) {
-      size_t newlen = strlen(data->string) + strlen(buffer) + 2;
-      char *new_string = realloc(data->string, newlen);
-      if (!new_string)
-        return MYSOFA_NO_MEMORY;
-      data->string = new_string;
-      strcat(data->string, ",");
-      strcat(data->string, buffer);
+      /* Append at the known end and grow geometrically: linear in the output. */
+      const size_t added = strlen(buffer);
+      const size_t needed = data->string_length + added + 2;
+      if (needed > data->string_capacity) {
+        const size_t capacity = needed + needed / 2;
+        char *new_string = realloc(data->string, capacity);
+        if (!new_string)
+          return MYSOFA_NO_MEMORY;
+        data->string = new_string;
+        data->string_capacity = capacity;
+      }
+      data->string[data->string_length] = ',';
+      memcpy(data->string + data->string_length + 1, buffer, added + 1);
+      data->string_length += added + 1;
     } else {
       data->string = mysofa_strdup(buffer);
       if (!data->string)
         return MYSOFA_NO_MEMORY;
+      data->string_length = strlen(data->string);
+      data->string_capacity = data->string_length + 1;
     }
     break;
 
@@ -857,6 +883,7 @@ int readDataDim(struct READER *reader, struct DATAOBJECT *da,
     return MYSOFA_UNSUPPORTED_FORMAT; // LCOV_EXCL_LINE
 
   for (i = 0; i < ds->dimension_size[dim]; i++) {
+    cydsp_sofa_step(1); /* An empty inner dimension must not make this loop free. */
     if (dim + 1 < ds->dimensionality) {
       if (!!(err = readDataDim(reader, da, dt, ds, dim + 1))) {
         return err; // LCOV_EXCL_LINE

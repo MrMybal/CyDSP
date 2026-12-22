@@ -1,6 +1,7 @@
 #include "cydsp/synthesis/Granulator.h"
 #include "cydsp/math/VectorOps.h"
 #include "cydsp/math/Window.h"
+#include "detail/SampleLoop.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -86,21 +87,14 @@ template <Sample T> struct Granulator<T>::State {
                       (double(window[index + 1]) - window[index]) * (pos - double(index)));
             }
             double endPosition = g.position;
-            const auto first = source->loopEnd() ? source->loopStart() : 0;
-            const auto end = source->loopEnd() ? source->loopEnd() : sourceFrames;
-            const auto span = double(end - first);
+            const detail::SampleLoop loop(*source);
             // Mono grains share their sampled/enveloped signal across both outputs.
             const auto reads = sourceChannels == 1 ? std::size_t{1} : spec.channels;
             for (std::size_t ch = 0; ch < reads; ++ch) {
                 double position = g.position;
                 for (std::size_t i = 0; i < count; ++i) {
-                    if (g.parameters.wrap && (position < double(first) || position >= double(end)))
-                        position = double(first) + (position - double(first)) -
-                                   std::floor((position - double(first)) / span) * span;
-                    // Rounding at very large wrapped offsets can land on the endpoint.
                     if (g.parameters.wrap)
-                        position = std::clamp(position, double(first),
-                                              std::nextafter(double(end), double(first)));
+                        position = loop.wrap(position, g.step < 0);
                     if (spec.channels == 1 && sourceChannels == 2)
                         scratch[i] = T((double(source->value(0, position, std::abs(g.step),
                                                              g.parameters.interpolation)) +

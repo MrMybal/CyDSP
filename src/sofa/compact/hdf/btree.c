@@ -299,6 +299,12 @@ int treeRead(struct READER *reader, struct DATAOBJECT *data) {
         break;
       }
 
+      for (j = 0; j < data->ds.dimensionality; j++)
+        if (start[j] > (uint64_t)(INT_MAX - data->datalayout_chunk[j])) {
+          free(output);
+          return MYSOFA_INVALID_FORMAT;
+        }
+
       child_pointer = readValue(reader, reader->superblock.size_of_offsets);
       mylog(" data at %" PRIX64 " len %u\n", child_pointer, size_of_chunk);
 
@@ -320,6 +326,9 @@ int treeRead(struct READER *reader, struct DATAOBJECT *data) {
       }
 
       olen = elements * size;
+      /* Many entries may share one compressed chunk. Deflate expands at most
+       * 1032:1, so distinct chunks always stay inside the per-byte budget. */
+      cydsp_sofa_step((size_t)olen / 16);
       err = gunzip(size_of_chunk, input, &olen, output);
       free(input);
 

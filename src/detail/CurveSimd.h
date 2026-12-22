@@ -47,7 +47,7 @@ CYDSP_SIMD_INLINE void simdMap2(const double* a, const double* b, double* out, s
             V::store(out + i, value);
         else {
             V::store(result, value);
-            std::copy_n(result, n - i, out + i);
+            copyBlock(result, n - i, out + i);
         }
     }
 }
@@ -160,14 +160,13 @@ CYDSP_SIMD_INLINE void simdCompressorGain(const double* envelope, double* gains,
                 V::store(gains + offset + i, value);
             else {
                 V::store(result, value);
-                std::copy_n(result, count - i, gains + offset + i);
+                copyBlock(result, count - i, gains + offset + i);
             }
         };
         for (std::size_t i = 0; i < count; i += w) {
             const double* source = envelope + offset + i;
             if (count - i < w) {
-                std::fill(std::copy_n(source, count - i, padded), padded + w,
-                          source[count - i - 1]);
+                fillBlock(copyBlock(source, count - i, padded), padded + w, source[count - i - 1]);
                 source = padded;
             }
             const auto env = V::max(V::load(source), V::set(1e-12));

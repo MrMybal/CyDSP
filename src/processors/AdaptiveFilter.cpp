@@ -3,7 +3,9 @@
 #include "detail/Analysis.h"
 #include "detail/VectorTable.h"
 #include <algorithm>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 namespace cydsp {
 template <Sample T> struct AdaptiveFilter<T>::State {
@@ -80,6 +82,7 @@ Status AdaptiveFilter<T>::process(AudioBlock<const T> reference, AudioBlock<cons
     if (status != Status::ok)
         return status;
     const auto& kernels = detail::VectorAccess::kernels<double>(s.ops);
+    const auto limit = std::bit_cast<std::uint64_t>(s.p.coefficientLimit);
     for (std::size_t i = 0; i < reference.frames(); ++i) {
         for (std::size_t ch = 0; ch < s.spec.channels; ++ch) {
             auto* h = s.history.data() + ch * 2 * s.taps;
@@ -97,9 +100,15 @@ Status AdaptiveFilter<T>::process(AudioBlock<const T> reference, AudioBlock<cons
                                         : s.p.step;
                 // The same SIMD table used for prediction also updates the path.
                 // Separate passes preserve strict non-fused multiply/add semantics.
-                kernels.scale(w, w, s.taps, 1 - s.p.leak);
+                if (s.p.leak != 0)
+                    kernels.scale(w, w, s.taps, 1 - s.p.leak);
                 kernels.addScaled(x, w, s.taps, step * error);
-                for (std::size_t k = 0; k < s.taps; ++k) {
+                // Magnitude bits are ordered like the magnitudes: above the limit, or for
+                // NaN, the subtraction borrows into the sign bit. No branch per tap.
+                std::uint64_t outside = 0;
+                for (std::size_t k = 0; k < s.taps; ++k)
+                    outside |= limit - (std::bit_cast<std::uint64_t>(w[k]) & 0x7fffffffffffffffull);
+                for (std::size_t k = 0; (outside >> 63) && k < s.taps; ++k) {
                     const double update = w[k];
                     const double bounded =
                         std::clamp(update, -s.p.coefficientLimit, s.p.coefficientLimit);

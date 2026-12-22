@@ -18,10 +18,10 @@ template <Sample T> struct LevelMeter<T>::State {
     std::size_t window = 0, head = 0, filled = 0;
     std::uint64_t clock = 0;
     std::vector<double> history, held, peaks;
-    std::vector<detail::CompensatedSum> sum, squares;
+    std::vector<detail::SlidingSum> sum, squares;
     std::vector<std::uint64_t> times;
     std::vector<std::size_t> read, count;
-    detail::CompensatedSum cross;
+    detail::SlidingSum cross;
 };
 template <Sample T> LevelMeter<T>::LevelMeter() = default;
 template <Sample T> LevelMeter<T>::~LevelMeter() = default;
@@ -56,37 +56,66 @@ template <Sample T> Status LevelMeter<T>::process(AudioBlock<const T> in) noexce
     auto status = detail::validateAnalysis(s.spec, in);
     if (status != Status::ok)
         return status;
-    for (std::size_t i = 0; i < in.frames(); ++i) {
+    // Queue indices stay below twice the window: wrap by comparison.
+    const auto wrap = [window = s.window](std::size_t at) noexcept {
+        return at >= window ? at - window : at;
+    };
+    for (std::size_t at = 0; at < in.frames();) {
+        // Up to the end of the ring, with the running state of each channel in registers.
+        const auto frames = std::min(in.frames() - at, s.window - s.head);
         if (in.channels() >= 2) {
-            s.cross.add(double(in.channel(0)[i]) * double(in.channel(1)[i]));
-            s.cross.add(-s.history[s.head] * s.history[s.window + s.head]);
+            const T *left = in.channel(0).data() + at, *right = in.channel(1).data() + at;
+            const double *oldLeft = s.history.data() + s.head, *oldRight = oldLeft + s.window;
+            auto cross = s.cross;
+            for (std::size_t i = 0; i < frames; ++i)
+                cross.add(double(left[i]) * double(right[i]), oldLeft[i] * oldRight[i]);
+            s.cross = cross;
         }
         for (std::size_t ch = 0; ch < in.channels(); ++ch) {
-            const auto base = ch * s.window, index = base + s.head;
-            const double x = double(in.channel(ch)[i]), old = s.history[index];
-            s.sum[ch].add(x);
-            s.sum[ch].add(-old);
-            s.squares[ch].add(x * x);
-            s.squares[ch].add(-old * old);
-            s.history[index] = x;
-            const double magnitude = std::abs(x);
-            s.held[ch] = std::max(s.held[ch], magnitude);
-            auto& read = s.read[ch];
-            auto& count = s.count[ch];
-            while (count && s.clock - s.times[base + read] >= s.window) {
-                read = (read + 1) % s.window;
-                --count;
+            const auto base = ch * s.window;
+            const T* input = in.channel(ch).data() + at;
+            double *history = s.history.data() + base + s.head, *peaks = s.peaks.data() + base;
+            auto* times = s.times.data() + base;
+            auto sum = s.sum[ch], squares = s.squares[ch];
+            auto held = s.held[ch];
+            auto read = s.read[ch], count = s.count[ch];
+            for (std::size_t i = 0; i < frames; ++i) {
+                const double x = double(input[i]), old = history[i];
+                const auto clock = s.clock + i;
+                sum.add(x, old);
+                squares.add(x * x, old * old);
+                history[i] = x;
+                const double magnitude = std::abs(x);
+                held = std::max(held, magnitude);
+                while (count && clock - times[read] >= s.window) {
+                    read = wrap(read + 1);
+                    --count;
+                }
+                while (count && peaks[wrap(read + count - 1)] <= magnitude)
+                    --count;
+                const auto write = wrap(read + count);
+                peaks[write] = magnitude;
+                times[write] = clock;
+                ++count;
             }
-            while (count && s.peaks[base + (read + count - 1) % s.window] <= magnitude)
-                --count;
-            const auto write = (read + count) % s.window;
-            s.peaks[base + write] = magnitude;
-            s.times[base + write] = s.clock;
-            ++count;
+            s.sum[ch] = sum;
+            s.squares[ch] = squares;
+            s.held[ch] = held;
+            s.read[ch] = read;
+            s.count[ch] = count;
         }
-        s.head = (s.head + 1) % s.window;
-        s.filled = std::min(s.filled + 1, s.window);
-        ++s.clock;
+        at += frames;
+        s.clock += frames;
+        s.filled = std::min(s.filled + frames, s.window);
+        s.head += frames;
+        if (s.head == s.window) {
+            s.head = 0;
+            s.cross.restart();
+            for (std::size_t ch = 0; ch < in.channels(); ++ch) {
+                s.sum[ch].restart();
+                s.squares[ch].restart();
+            }
+        }
     }
     return Status::ok;
 }
@@ -99,8 +128,8 @@ template <Sample T> void LevelMeter<T>::reset() noexcept {
     s.cross = {};
     for (auto* data : {&s.history, &s.held})
         std::fill(data->begin(), data->end(), 0.);
-    std::fill(s.sum.begin(), s.sum.end(), detail::CompensatedSum{});
-    std::fill(s.squares.begin(), s.squares.end(), detail::CompensatedSum{});
+    std::fill(s.sum.begin(), s.sum.end(), detail::SlidingSum{});
+    std::fill(s.squares.begin(), s.squares.end(), detail::SlidingSum{});
     std::fill(s.read.begin(), s.read.end(), 0);
     std::fill(s.count.begin(), s.count.end(), 0);
 }

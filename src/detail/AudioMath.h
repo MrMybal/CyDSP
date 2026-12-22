@@ -4,7 +4,20 @@
 #include <cmath>
 #include <cstdint>
 #include <numbers>
+#if defined(_M_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#define CYDSP_SSE2_ROOT 1
+#include <emmintrin.h>
+#endif
 namespace cydsp::detail {
+// Correctly rounded square root. Under strict floating point MSVC calls the C library for
+// std::sqrt; the SSE2 instruction gives the same value without the call.
+inline double audioSqrt(double x) noexcept {
+#ifdef CYDSP_SSE2_ROOT
+    return _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(x)));
+#else
+    return std::sqrt(x);
+#endif
+}
 // Original range-reduced double arithmetic for audio transfer curves. These are
 // private numerical kernels, not a change to the application's FP environment.
 // Tables are rounded binary64 values of reciprocal/log bin centres and 2^(i/64).
@@ -112,7 +125,7 @@ inline double audioLog(double x) noexcept {
         return std::log(x); // Preserve subnormal, zero, infinity and domain behavior.
     const auto mantissa =
         std::bit_cast<double>((bits & 0x000fffffffffffffull) | 0x3ff0000000000000ull);
-    const auto index = (bits >> 45) & 127;
+    const auto index = std::size_t((bits >> 45) & 127);
     const auto& bin = audioLogBins[index];
     const double centre = 1 + (double(index) + .5) / 128;
     const double r = (mantissa - centre) * bin.reciprocal;

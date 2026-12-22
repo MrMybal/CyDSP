@@ -70,8 +70,8 @@ Status ComplexFft<T>::process(std::span<const std::complex<T>> input,
     detail::FftPlanAccess::transformPermutedUnscaled(*this, output, inverse, first);
     if (direction == FftDirection::inverse) {
         const auto scale = T{1} / static_cast<T>(input.size());
-        for (auto& value : output)
-            value *= scale;
+        auto* values = reinterpret_cast<T*>(output.data());
+        detail::FftPlanAccess::kernels(*this).scale(values, values, 2 * count, scale);
     }
     return Status::ok;
 }

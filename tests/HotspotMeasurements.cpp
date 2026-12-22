@@ -251,11 +251,11 @@ template <class T> void make() {
             continue;
         for (double ratio : {2., 4., 6., 12.})
             for (int level : {-40, -24, -8}) {
-                auto d = std::make_shared<Data<T>>(2);
+                auto source = std::make_shared<Data<T>>(2);
                 const auto amplitude = std::pow(10., level / 20.);
                 for (std::size_t c = 0; c < 2; ++c)
-                    std::fill(d->in.block().channel(c).begin(), d->in.block().channel(c).end(),
-                              T(amplitude * (c ? .7 : 1.)));
+                    std::fill(source->in.block().channel(c).begin(),
+                              source->in.block().channel(c).end(), T(amplitude * (c ? .7 : 1.)));
                 auto p = std::make_shared<Dynamics<T>>();
                 ok(p->prepare(spec, DynamicsMode::compressor, 0));
                 DynamicsParameters settings;
@@ -266,7 +266,7 @@ template <class T> void make() {
                 settings.releaseMs = 100;
                 ok(p->setParameters(settings));
                 add("compressor.r" + std::to_string(int(ratio)) + ".level" + std::to_string(level),
-                    p, d);
+                    p, source);
             }
         for (auto shape : {AdaaShape::tanh, AdaaShape::atan, AdaaShape::cubic, AdaaShape::hardClip,
                            AdaaShape::wavefolder, AdaaShape::hysteresis})
@@ -283,10 +283,10 @@ template <class T> void make() {
         for (auto shape : {AdaaShape::tanh, AdaaShape::atan, AdaaShape::cubic, AdaaShape::hardClip,
                            AdaaShape::wavefolder, AdaaShape::hysteresis})
             for (bool silence : {false, true}) {
-                auto d = std::make_shared<Data<T>>(2);
+                auto source = std::make_shared<Data<T>>(2);
                 for (std::size_t c = 0; c < 2; ++c)
                     for (std::size_t i = 0; i < 256; ++i)
-                        d->in.block().channel(c)[i] =
+                        source->in.block().channel(c)[i] =
                             silence ? T{} : T(.42 * std::sin(.0033 * double(i) + .2 * double(c)));
                 auto p = std::make_shared<AdaaSaturator<T>>();
                 ok(p->prepare(spec));
@@ -295,7 +295,7 @@ template <class T> void make() {
                 settings.drive = 3;
                 ok(p->setParameters(settings));
                 add("saturator." + std::to_string(int(shape)) + (silence ? ".silence" : ".slow"), p,
-                    d);
+                    source);
             }
         for (std::size_t bands : {4u, 8u}) {
             std::vector<BiquadCoefficients> coefficients(bands);

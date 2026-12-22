@@ -137,7 +137,8 @@ template <Sample T> struct SpectralPitchShifter<T>::State {
             for (std::size_t ch = 0; ch < c; ++ch) {
                 const auto a = input[ch * b + low], z = input[ch * b + high];
                 const double mag = (std::abs(a) + (std::abs(z) - std::abs(a)) * mix) * formant;
-                const double relative = wrapPhase(std::arg(a) - std::arg(input[g * b + low]));
+                const double relative =
+                    ch == g ? 0 : wrapPhase(std::arg(a) - std::arg(input[g * b + low]));
                 output[ch * b + k] = std::polar(T(mag), T(commonPhase + relative));
             }
         }
@@ -147,13 +148,21 @@ template <Sample T> struct SpectralPitchShifter<T>::State {
     }
     static void callback(void* ptr, std::size_t ch, std::span<std::complex<T>> x) noexcept {
         auto& s = *static_cast<State*>(ptr);
+        // The FFT refers phases to the first frame of the window. Alternating the sign of
+        // the bins moves the reference to its center, where a partial has one phase across
+        // its main lobe: interpolated and shifted bins then stay coherent.
+        const auto centered = [](std::complex<T> value, std::size_t bin) {
+            return bin & 1 ? -value : value;
+        };
         if (ch < s.spec.channels) {
-            std::copy(x.begin(), x.end(), s.input.begin() + ch * s.bins);
+            for (std::size_t k = 0; k < s.bins; ++k)
+                s.input[ch * s.bins + k] = centered(x[k], k);
             std::fill(x.begin(), x.end(), std::complex<T>{});
         } else {
             if (ch == s.spec.channels)
                 s.transform();
-            std::copy_n(s.output.begin() + (ch - s.spec.channels) * s.bins, s.bins, x.begin());
+            for (std::size_t k = 0; k < s.bins; ++k)
+                x[k] = centered(s.output[(ch - s.spec.channels) * s.bins + k], k);
         }
     }
 };

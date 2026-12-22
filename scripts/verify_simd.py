@@ -10,9 +10,14 @@ from reporting import source_digest
 ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--arm',action='store_true');p.add_argument('--ninja',action='store_true');a=p.parse_args()
 OBJDUMP=Path(r'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64\bin\llvm-objdump.exe')
+NM=OBJDUMP.with_name('llvm-nm.exe')
 report={'sourceSha256':source_digest(),'timeUtc':datetime.now(timezone.utc).isoformat(),'status':'running','executesProjectCode':False,'checks':[]}
 def require(value,message):
     if not value:raise RuntimeError(message)
+def shared_functions(path):
+    """External or weak code symbols that the linker may hand to callers in other objects."""
+    listing=subprocess.run([str(NM),'--defined-only',str(path)],cwd=ROOT,capture_output=True,text=True,check=True).stdout
+    return sorted(fields[-1] for line in listing.splitlines() if len(fields:=line.split())>=3 and fields[-2] in ('T','W'))
 def inspect(label,folder,arm=False,ninja=False):
     if ninja:
         text=(folder/'build.ninja').read_text(encoding='utf-8')
@@ -51,13 +56,17 @@ def inspect(label,folder,arm=False,ninja=False):
             if stem=='Avx512':require(wide,'AVX-512 object contains no ZMM instructions')
             else:require(not wide,'ZMM instructions leaked: '+str(path))
             if stem not in ['Avx512','Avx2']:require(not re.search(r'%ymm\d+\b|\bymm\d+\b',code),'YMM instructions leaked: '+str(path))
+        if stem in ['Sve','Avx512','Avx2']:
+            # A shared inline/template copy compiled here could replace the baseline one at link time.
+            leaked=[name for name in shared_functions(path) if stem.lower()+'Table' not in name]
+            require(not leaked,'Wide-ISA functions with shared linkage: '+str(path)+' '+str(leaked[:4]))
         if stem in ['Sve','Neon','Avx512','Avx2','Sse2']:
             kernels.append({'implementation':stem,'objectSha256':hashlib.sha256(path.read_bytes()).hexdigest()})
-    report['checks'].append({'target':label,'objectsInspected':len(objects),'fusedFpInstructions':0,'kernels':kernels,'isaIsolation':True})
+    report['checks'].append({'target':label,'objectsInspected':len(objects),'fusedFpInstructions':0,'kernels':kernels,'isaIsolation':True,'wideFunctionsWithSharedLinkage':0})
 try:
     inspect('arm64' if a.arm else 'x64',a.build_dir.resolve(),a.arm,a.ninja)
     report['status']='passed'
 except Exception as error:report.update(status='failed',error=str(error))
 (ROOT/'build/simd-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 if report['status']!='passed':raise SystemExit(report['error'])
-print('PASS: '+str(sum(c['objectsInspected'] for c in report['checks']))+' objects disassembled; wide ISA isolated; no fused FP instructions')
+print('PASS: '+str(sum(c['objectsInspected'] for c in report['checks']))+' objects disassembled; wide ISA isolated, no shared wide functions; no fused FP instructions')

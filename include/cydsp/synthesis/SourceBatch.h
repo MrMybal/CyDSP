@@ -17,6 +17,9 @@ struct BatchSource {
 // copies; the host retains them and serializes their destruction/preparation.
 // Sine recurrences use SoA vector kernels across voices; grains/tables use their
 // existing antialiased banks. Routing/mixing is SIMD across time. No voice stealing.
+// A forward grain that reaches the loop end of its sample re-enters the loop, as
+// SampleData::render() does. A grain started past the loop, or without one, falls silent
+// after the last sample.
 template <Sample T> class SourceBatch {
   public:
     SourceBatch();

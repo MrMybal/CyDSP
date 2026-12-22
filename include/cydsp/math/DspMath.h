@@ -2,6 +2,7 @@
 #include "cydsp/core/Types.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <span>
 #include <stdexcept>
@@ -40,7 +41,10 @@ class SmoothedValue {
         if (frames)
             step = (target - current_) / static_cast<double>(frames);
         if (frames && curve_ == SmoothingCurve::multiplicative)
-            step = (std::log(target) - std::log(current_)) / static_cast<double>(frames);
+            // Constant ratio per frame, bounded for the extreme ends of the number range.
+            step = std::min(
+                std::exp((std::log(target) - std::log(current_)) / static_cast<double>(frames)),
+                std::numeric_limits<double>::max());
         if (!isFinite(step))
             return Status::invalid_argument;
         target_ = target;
@@ -52,8 +56,7 @@ class SmoothedValue {
     }
     [[nodiscard]] double next() noexcept {
         if (remaining_) {
-            current_ = curve_ == SmoothingCurve::linear ? current_ + step_
-                                                        : std::exp(std::log(current_) + step_);
+            current_ = curve_ == SmoothingCurve::linear ? current_ + step_ : current_ * step_;
             if (!--remaining_)
                 current_ = target_;
         }

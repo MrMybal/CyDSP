@@ -1,3 +1,4 @@
+#define CYDSP_ISA_UNIT 1
 #include "detail/AdaaAvx.h"
 #include "detail/CurveSimd.h"
 #include "detail/FftAvx.h"

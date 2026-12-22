@@ -1,6 +1,5 @@
 #include "cydsp/core/CircularHistory.h"
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <utility>
 namespace cydsp {
@@ -67,20 +66,30 @@ template <Sample T> Status CircularHistory<T>::push(AudioBlock<const T> input) n
         for (T v : input.channel(ch))
             if (!isFinite(v))
                 return Status::invalid_argument;
-    std::array<T, 64> frame{};
-    for (std::size_t i = 0; i < input.frames(); ++i) {
-        for (std::size_t ch = 0; ch < channels_; ++ch)
-            frame[ch] = input.channel(ch)[i];
-        pushUnchecked(std::span<const T>(frame).first(channels_));
+    const auto frames = input.frames();
+    for (std::size_t ch = 0; ch < channels_; ++ch) {
+        const T* source = input.channel(ch).data();
+        T* line = storage_.data() + ch * capacity_;
+        auto position = head_;
+        for (std::size_t i = 0; i < frames; ++i) {
+            line[position] = source[i];
+            if (++position == capacity_)
+                position = 0;
+        }
     }
+    head_ = (head_ + frames % capacity_) % capacity_;
+    filled_ = frames >= capacity_ - filled_ ? capacity_ : filled_ + frames;
     return Status::ok;
 }
 template <Sample T>
 double CircularHistory<T>::integer(std::size_t ch, std::ptrdiff_t age) const noexcept {
     if (age < 0 || std::size_t(age) >= filled_)
         return 0;
-    return double(
-        storage_[ch * capacity_ + (head_ + capacity_ - 1 - std::size_t(age)) % capacity_]);
+    // age < filled_ <= capacity_: the index stays below twice the capacity.
+    auto position = head_ + capacity_ - 1 - std::size_t(age);
+    if (position >= capacity_)
+        position -= capacity_;
+    return double(storage_[ch * capacity_ + position]);
 }
 template <Sample T>
 T CircularHistory<T>::read(std::size_t ch, double age,

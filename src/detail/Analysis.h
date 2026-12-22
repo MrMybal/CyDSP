@@ -10,13 +10,32 @@ namespace cydsp::detail {
 struct CompensatedSum {
     double sum = 0, correction = 0;
     void add(double value) noexcept {
-        const double next = sum + value;
-        correction +=
-            std::abs(sum) >= std::abs(value) ? (sum - next) + value : (value - next) + sum;
+        // Exact rounding error of the addition for operands of any order, without a branch
+        // on their unpredictable magnitudes.
+        const double next = sum + value, added = next - sum;
+        correction += (sum - (next - added)) + (value - added);
         sum = next;
     }
     [[nodiscard]] double value() const noexcept {
         return sum + correction;
+    }
+};
+// Sum over a sliding window. Values are also accumulated separately from the start of each
+// window-long period: at its end that sum holds exactly the current window and replaces the
+// sliding one, which bounds the rounding left behind by an extreme sample.
+struct SlidingSum {
+    CompensatedSum window, period;
+    void add(double entering, double leaving) noexcept {
+        window.add(entering);
+        window.add(-leaving);
+        period.add(entering);
+    }
+    void restart() noexcept {
+        window = period;
+        period = {};
+    }
+    [[nodiscard]] double value() const noexcept {
+        return window.value();
     }
 };
 inline bool validAnalysisSpec(const ProcessSpec& spec) noexcept {

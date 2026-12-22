@@ -77,9 +77,9 @@ Status BallisticsFilter<T>::process(AudioBlock<const T> in, AudioBlock<T> out) n
             const double x = in.channel(ch)[i];
             const double detector = s.mode == DetectorMode::rms ? x * x : std::abs(x);
             s.values[ch] = advance(detector, s.values[ch], s.attack, s.release);
-            out.channel(ch)[i] =
-                static_cast<T>(s.mode == DetectorMode::rms ? std::sqrt(std::max(0.0, s.values[ch]))
-                                                           : s.values[ch]);
+            out.channel(ch)[i] = static_cast<T>(s.mode == DetectorMode::rms
+                                                    ? detail::audioSqrt(std::max(0.0, s.values[ch]))
+                                                    : s.values[ch]);
         }
     return Status::ok;
 }
@@ -100,6 +100,21 @@ template <Sample T> struct Dynamics<T>::State {
     std::vector<std::size_t> peakRead, peakCount;
     std::uint64_t clock = 0;
     std::size_t delayCapacity = 0, delayFrames = 0, head = 0;
+    // Linked look-ahead feeds every channel the same detector: while true, the queue of
+    // channel 0 stands for all channels and the others are not maintained.
+    bool sharedPeaks = true;
+    void separatePeaks() noexcept {
+        if (!sharedPeaks)
+            return;
+        sharedPeaks = false;
+        for (std::size_t ch = 1; ch < spec.channels; ++ch) {
+            const auto base = std::ptrdiff_t(ch * delayCapacity);
+            std::copy_n(peaks.begin(), delayCapacity, peaks.begin() + base);
+            std::copy_n(peakTimes.begin(), delayCapacity, peakTimes.begin() + base);
+            peakRead[ch] = peakRead[0];
+            peakCount[ch] = peakCount[0];
+        }
+    }
     double maximumLookAheadMs = 0;
     double attack = 0, release = 0, makeup = 1, reduction = 0, minimumGain = 1;
 };
@@ -167,6 +182,7 @@ template <Sample T> Status Dynamics<T>::setParameters(const DynamicsParameters& 
         std::fill(s.delay.begin(), s.delay.end(), T{});
         std::fill(s.peakRead.begin(), s.peakRead.end(), 0);
         std::fill(s.peakCount.begin(), s.peakCount.end(), 0);
+        s.sharedPeaks = true;
         s.clock = 0;
     }
     if (s.p.thresholdDb != p.thresholdDb || s.p.ratio != p.ratio || s.p.kneeDb != p.kneeDb)
@@ -190,6 +206,7 @@ template <Sample T> void Dynamics<T>::reset() noexcept {
         std::fill(state_->gateGain.begin(), state_->gateGain.end(), 0);
         std::fill(state_->peakRead.begin(), state_->peakRead.end(), 0);
         std::fill(state_->peakCount.begin(), state_->peakCount.end(), 0);
+        state_->sharedPeaks = true;
         state_->clock = 0;
         state_->head = 0;
         state_->reduction = 0;
@@ -304,10 +321,10 @@ Status Dynamics<T>::processImpl(AudioBlock<const T> in, AudioBlock<const T> side
             if (limiter)
                 gain = t;
             else if (s.p.ratio == 2)
-                gain = std::sqrt(t);
+                gain = detail::audioSqrt(t);
             else if (s.p.ratio == 4) {
-                const double root = std::sqrt(t);
-                gain = root * std::sqrt(root);
+                const double root = detail::audioSqrt(t);
+                gain = root * detail::audioSqrt(root);
             } else
                 gain = detail::audioExp(detail::audioLog(t) * (1 - 1 / s.p.ratio));
         } else
@@ -380,9 +397,10 @@ Status Dynamics<T>::processImpl(AudioBlock<const T> in, AudioBlock<const T> side
     // After unlinked operation the envelopes may differ: retain the general
     // path until reset (no state discontinuity when linking is automated).
     const bool compressing = s.mode == DynamicsMode::compressor || limiter;
-    const bool linkedCurve = s.p.linkedChannels && !s.delayFrames && compressing &&
-                             std::all_of(s.values.begin(), s.values.end(),
-                                         [&](double v) { return v == s.values.front(); });
+    const bool linkedState =
+        s.p.linkedChannels && std::all_of(s.values.begin(), s.values.end(),
+                                          [&](double v) { return v == s.values.front(); });
+    const bool linkedCurve = linkedState && !s.delayFrames && compressing;
     if (linkedCurve) {
         double envelopeState = s.values.front(), lastEnvelope = 0;
         for (std::size_t offset = 0; offset < frames;) {
@@ -392,7 +410,8 @@ Status Dynamics<T>::processImpl(AudioBlock<const T> in, AudioBlock<const T> side
                 const double magnitude = s.magnitude[i];
                 envelopeState = advance(rms ? magnitude * magnitude : magnitude, envelopeState,
                                         s.attack, s.release);
-                s.curveInput[i] = rms ? std::sqrt(std::max(0., envelopeState)) : envelopeState;
+                s.curveInput[i] =
+                    rms ? detail::audioSqrt(std::max(0., envelopeState)) : envelopeState;
             }
             lastEnvelope = s.curveInput[count - 1];
             compressorGains(count);
@@ -417,85 +436,97 @@ Status Dynamics<T>::processImpl(AudioBlock<const T> in, AudioBlock<const T> side
                : envelope < linear * (1 - 1e-9) ? false
                                                 : 20 * std::log10(envelope) >= decibels;
     };
+    // The gate keeps decisions per channel; the other laws depend on the envelope alone.
+    const bool once = linkedState && !gate && s.sharedPeaks;
+    if (!once && s.delayFrames)
+        s.separatePeaks();
     double lastEnvelope = 0;
+    const auto envelopeAndGain = [&](std::size_t ch, std::size_t offset,
+                                     std::size_t count) noexcept {
+        const auto* detectorSamples = side.channel(side.channels() == 1 ? 0 : ch).data() + offset;
+        double value = s.values[ch];
+        const bool linked = s.p.linkedChannels, squared = rms;
+        const auto lookAhead = s.delayFrames;
+        const double attack = s.attack, release = s.release;
+        const double* magnitudes = s.magnitude.data();
+        double* envelopes = s.curveInput.data();
+        for (std::size_t i = 0; i < count; ++i) {
+            const double magnitude = linked ? magnitudes[i] : std::abs(double(detectorSamples[i]));
+            const double detector = squared ? magnitude * magnitude : magnitude;
+            double ahead = detector;
+            if (lookAhead) {
+                const auto base = ch * s.delayCapacity;
+                const auto clock = s.clock + i;
+                auto& first = s.peakRead[ch];
+                auto& pending = s.peakCount[ch];
+                // Indices stay below twice the capacity: wrap by comparison
+                // instead of a hardware division per queue step.
+                const auto wrap = [capacity = s.delayCapacity](std::size_t index) noexcept {
+                    return index >= capacity ? index - capacity : index;
+                };
+                while (pending && clock - s.peakTimes[base + first] > lookAhead) {
+                    first = wrap(first + 1);
+                    --pending;
+                }
+                while (pending) {
+                    const auto back = wrap(first + pending - 1);
+                    if (s.peaks[base + back] > detector)
+                        break;
+                    --pending;
+                }
+                const auto write = wrap(first + pending);
+                s.peaks[base + write] = detector;
+                s.peakTimes[base + write] = clock;
+                ++pending;
+                ahead = s.peaks[base + first];
+            }
+            value = advance(ahead, value, attack, release);
+            envelopes[i] = squared ? detail::audioSqrt(std::max(0.0, value)) : value;
+        }
+        s.values[ch] = value;
+        lastEnvelope = s.curveInput[count - 1];
+        if (compressing)
+            compressorGains(count);
+        else if (gate)
+            for (std::size_t i = 0; i < count; ++i) {
+                const double envelope = std::max(1e-12, s.curveInput[i]);
+                if (atLeast(envelope, openLevel, s.p.thresholdDb)) {
+                    s.gateOpen[ch] = 1;
+                    s.hold[ch] = holdFrames;
+                } else if (s.gateOpen[ch] &&
+                           !atLeast(envelope, closeLevel, s.p.thresholdDb - s.p.hysteresisDb)) {
+                    if (s.hold[ch])
+                        --s.hold[ch];
+                    else
+                        s.gateOpen[ch] = 0;
+                } else if (s.gateOpen[ch])
+                    s.hold[ch] = holdFrames;
+                s.gateGain[ch] =
+                    advance(s.gateOpen[ch] ? 1.0 : 0.0, s.gateGain[ch], s.attack, s.release);
+                // The gate envelope already is a linear gain; keep the -160 dB floor.
+                s.curveOutput[i] = std::max(1e-8, s.gateGain[ch]);
+            }
+        else if (table.expanderGain)
+            table.expanderGain(s.curveInput.data(), s.curveOutput.data(), count, s.p.thresholdDb,
+                               s.p.ratio);
+        else
+            for (std::size_t i = 0; i < count; ++i) {
+                const double over =
+                    20 * std::log10(std::max(1e-12, s.curveInput[i])) - s.p.thresholdDb;
+                s.curveOutput[i] =
+                    std::pow(10.0, (over < 0 ? std::max(-160.0, (s.p.ratio - 1) * over) : 0.) / 20);
+            }
+        tileMinimum(count);
+    };
     for (std::size_t offset = 0; offset < frames;) {
         const auto count = std::min(s.curveInput.size(), frames - offset);
         if (s.p.linkedChannels)
             linkedMagnitude(offset, count);
         for (std::size_t ch = 0; ch < in.channels(); ++ch) {
-            const auto* detectorSamples =
-                side.channel(side.channels() == 1 ? 0 : ch).data() + offset;
-            double value = s.values[ch];
-            for (std::size_t i = 0; i < count; ++i) {
-                const double magnitude = s.p.linkedChannels
-                                             ? s.magnitude[i]
-                                             : std::abs(double(detectorSamples[i]));
-                const double detector = rms ? magnitude * magnitude : magnitude;
-                double ahead = detector;
-                if (s.delayFrames) {
-                    const auto base = ch * s.delayCapacity;
-                    const auto clock = s.clock + i;
-                    auto& first = s.peakRead[ch];
-                    auto& pending = s.peakCount[ch];
-                    // Indices stay below twice the capacity: wrap by comparison
-                    // instead of a hardware division per queue step.
-                    const auto wrap = [capacity = s.delayCapacity](std::size_t index) noexcept {
-                        return index >= capacity ? index - capacity : index;
-                    };
-                    while (pending && clock - s.peakTimes[base + first] > s.delayFrames) {
-                        first = wrap(first + 1);
-                        --pending;
-                    }
-                    while (pending) {
-                        const auto back = wrap(first + pending - 1);
-                        if (s.peaks[base + back] > detector)
-                            break;
-                        --pending;
-                    }
-                    const auto write = wrap(first + pending);
-                    s.peaks[base + write] = detector;
-                    s.peakTimes[base + write] = clock;
-                    ++pending;
-                    ahead = s.peaks[base + first];
-                }
-                value = advance(ahead, value, s.attack, s.release);
-                s.curveInput[i] = rms ? std::sqrt(std::max(0.0, value)) : value;
-            }
-            s.values[ch] = value;
-            lastEnvelope = s.curveInput[count - 1];
-            if (compressing)
-                compressorGains(count);
-            else if (gate)
-                for (std::size_t i = 0; i < count; ++i) {
-                    const double envelope = std::max(1e-12, s.curveInput[i]);
-                    if (atLeast(envelope, openLevel, s.p.thresholdDb)) {
-                        s.gateOpen[ch] = 1;
-                        s.hold[ch] = holdFrames;
-                    } else if (s.gateOpen[ch] &&
-                               !atLeast(envelope, closeLevel,
-                                        s.p.thresholdDb - s.p.hysteresisDb)) {
-                        if (s.hold[ch])
-                            --s.hold[ch];
-                        else
-                            s.gateOpen[ch] = 0;
-                    } else if (s.gateOpen[ch])
-                        s.hold[ch] = holdFrames;
-                    s.gateGain[ch] =
-                        advance(s.gateOpen[ch] ? 1.0 : 0.0, s.gateGain[ch], s.attack, s.release);
-                    // The gate envelope already is a linear gain; keep the -160 dB floor.
-                    s.curveOutput[i] = std::max(1e-8, s.gateGain[ch]);
-                }
-            else if (table.expanderGain)
-                table.expanderGain(s.curveInput.data(), s.curveOutput.data(), count,
-                                   s.p.thresholdDb, s.p.ratio);
+            if (ch == 0 || !once)
+                envelopeAndGain(ch, offset, count);
             else
-                for (std::size_t i = 0; i < count; ++i) {
-                    const double over =
-                        20 * std::log10(std::max(1e-12, s.curveInput[i])) - s.p.thresholdDb;
-                    s.curveOutput[i] = std::pow(
-                        10.0, (over < 0 ? std::max(-160.0, (s.p.ratio - 1) * over) : 0.) / 20);
-                }
-            tileMinimum(count);
+                s.values[ch] = s.values[0];
             const T* source = in.channel(ch).data() + offset;
             if (s.delayFrames) {
                 auto* line = s.delay.data() + ch * s.delayCapacity;

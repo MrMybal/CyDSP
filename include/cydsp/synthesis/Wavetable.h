@@ -6,6 +6,8 @@ namespace cydsp {
 // Prepared immutable harmonic mip bank; cycle must have a power-of-two length.
 // Processing borrows the table; serialize preparation/move/destruction with readers.
 template <Sample T> class WavetableOscillator;
+template <Sample T> class ModulatedOscillator;
+template <Sample T> class SourceBatch;
 template <Sample T> class Wavetable {
   public:
     Wavetable();
@@ -19,6 +21,8 @@ template <Sample T> class Wavetable {
 
   private:
     friend class WavetableOscillator<T>;
+    friend class ModulatedOscillator<T>;
+    friend class SourceBatch<T>;
     struct ReadView {
         const T* first = nullptr;
         const T* second = nullptr;

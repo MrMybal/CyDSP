@@ -41,13 +41,14 @@ void dehumCoefficientTransaction() {
     float* ref[]{expected.data()};
     ok(filter.process({in, 1, 64}, {out, 1, 64}));
     ok(reference.process({in, 1, 64}, {ref, 1, 64}));
-    // At this rate, the first notch is stable in float and the second rounds to a unit pole.
-    require(filter.setParameters({10.5, 1, 60, 2}) == Status::invalid_argument,
-            "dehum rejects an unrepresentable harmonic");
+    require(filter.setParameters({10.5, 1, 60, 3}) == Status::invalid_argument,
+            "dehum rejects more harmonics than prepared");
     ok(filter.process({in, 1, 64}, {out, 1, 64}));
     ok(reference.process({in, 1, 64}, {ref, 1, 64}));
     require(actual == expected, "dehum failed edit preserves all sections and histories");
-    ok(filter.setParameters({10.5, 1, 60, 1}));
+    // Coefficients keep double precision: rounded to float, the second notch of this setting
+    // would reach the unit circle.
+    ok(filter.setParameters({10.5, 1, 60, 2}));
     Dehum<double> precise;
     ok(precise.prepare(spec, 2));
     ok(precise.setParameters({10.5, 1, 60, 2}));

@@ -1,3 +1,4 @@
+#define CYDSP_ISA_UNIT 1
 #if defined(__aarch64__) || defined(_M_ARM64)
 #include "detail/CurveSimd.h"
 #endif

@@ -27,6 +27,7 @@ template <Sample T> class EchoCanceller {
     [[nodiscard]] Status prepare(const ProcessSpec& microphones, const EchoCancellationConfig& = {},
                                  CpuBackend = CpuBackend::automatic) noexcept;
     [[nodiscard]] Status setParameters(const EchoCancellationParameters&) noexcept;
+    // The residual may exactly replace the microphones; it never overlaps the far end.
     [[nodiscard]] Status process(AudioBlock<const T> farEnd, AudioBlock<const T> microphones,
                                  AudioBlock<T> residual) noexcept;
     [[nodiscard]] EchoCancellationMetrics metrics() const noexcept;

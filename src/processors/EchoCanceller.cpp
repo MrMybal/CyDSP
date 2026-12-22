@@ -87,11 +87,9 @@ Status EchoCanceller<T>::process(AudioBlock<const T> far, AudioBlock<const T> mi
         return status;
     if (far.frames() != mic.frames())
         return Status::invalid_argument;
-    for (auto input : {far, mic}) {
-        status = validateDisjointBlocks(input, out);
-        if (status != Status::ok)
-            return status;
-    }
+    status = validateDisjointBlocks(far, out);
+    if (status != Status::ok)
+        return status;
     const double a = 1 - s.pole;
     for (std::size_t i = 0; i < mic.frames(); ++i) {
         const T f = far.channel(0)[i];

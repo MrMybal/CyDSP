@@ -1,3 +1,30 @@
+# Corrections après CyDSP 0.4.7 — 2026-12-22
+
+Corrections, optimisations et une suite de régression dédiée
+(`tests/CorrectionsRegression.cpp`, 33 cas). Sur le code de la version 0.4.7, 22 de ces
+cas échouent ; tous réussissent sur le nouveau code. Les autres vérifient l’équivalence
+des chemins optimisés ou ne se voient que sous AddressSanitizer. Poste Windows 10 x64,
+Ryzen 9 7900X.
+
+| Configuration | Résultat |
+| --- | --- |
+| MSVC 19.40 x64, Release | Suite DSP réussie, jusqu’à AVX-512. |
+| MSVC x64, AddressSanitizer | Suite DSP réussie. |
+| MSVC x86 (Win32) | Suite DSP réussie. |
+| MSVC, backend scalaire seul | Suite DSP réussie. |
+| clang-cl x64 | Suite DSP réussie. |
+| Lecteur SOFA compact, x64 et Win32 | Suite réussie, fichiers malformés compris. |
+| Isolation des instructions | 88 objets désassemblés : aucune fonction AVX partagée avec le code générique, aucune FMA flottante. |
+| Windows ARM64 (NEON) | Compilation statique seulement, sans exécution. |
+| Android arm64-v8a (NEON, SVE) | Compilation et édition de liens seulement, sans exécution. |
+
+Non exécutés pour ces modifications : Quest 3, Linux, NEON et SVE sur matériel ou sous
+QEMU, ARM32 et macOS. Les noyaux NEON et SVE ont changé de portée de liaison et doivent
+être rejoués sur Quest 3 avant une publication. Les gains et la comparaison des sorties
+avec la version 0.4.7 sont dans les [mesures](Measurements.md).
+
+---
+
 # CyDSP 0.4.7 — 2026-12-04
 
 L’intégration optionnelle CyInsightLib 0.1.1 est validée sous Windows x64 MSVC

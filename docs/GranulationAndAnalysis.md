@@ -54,7 +54,8 @@ pending voices are never stolen. `activeGrains()` includes pending grains.
 | `interpolation` | Existing linear or harmonic-mip `SampleData` reader. Band-limited mode reduces aliasing when speeding up. |
 | `wrap` | Wraps the playhead through the source's configured loop or otherwise through the whole sample. Without wrapping, out-of-range reads become zero until the grain ends. |
 
-Interpolation, mip padding and loop crossfades retain `SampleData` semantics.
+Interpolation, mip padding and loop crossfades retain `SampleData` semantics: a wrapped
+playhead re-enters the loop after its crossfade, as `SampleData::render` does.
 Playhead wrapping alone does not guarantee a seamless waveform: configure a source
 loop/crossfade as needed. Without an explicit source loop, the fractional final
 sample interpolates toward zero. `SampleData` loop interpolation also applies when

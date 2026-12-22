@@ -247,7 +247,21 @@ Status ModulatedOscillator<T>::process(AudioBlock<const T> fm, AudioBlock<const 
     if (status != Status::ok)
         return status;
     const auto& p = s.p;
-    const double rate = s.spec.sampleRate * 4;
+    const double rate = s.spec.sampleRate * 4, syncStep = p.syncHz / rate;
+    // Without FM the pitch of a voice, hence its table bank, is constant for the block.
+    using View = typename Wavetable<T>::ReadView;
+    std::array<std::array<View, 2>, 16> views{};
+    const double at = p.morph * double(std::max<std::size_t>(1, s.tables.size()) - 1);
+    const auto first = std::size_t(at), second = std::min(first + 1, s.tables.size() - 1);
+    const double blend = at - double(first);
+    const auto selectTables = [&](std::size_t v, double hz) noexcept {
+        views[v][0] = s.tables[first]->readView(hz, rate);
+        if (blend != 0)
+            views[v][1] = s.tables[second]->readView(hz, rate);
+    };
+    if (!s.tables.empty() && !fm.channels())
+        for (std::size_t v = 0; v < p.unison; ++v)
+            selectTables(v, std::clamp(p.frequencyHz, 0., s.spec.sampleRate * .45) * s.tuning[v]);
     for (std::size_t i = 0; i < high.frames(); ++i) {
         const auto base = i / 4;
         const double frequency = std::clamp(
@@ -256,22 +270,28 @@ Status ModulatedOscillator<T>::process(AudioBlock<const T> fm, AudioBlock<const 
                          0., s.spec.sampleRate * .45),
                      phaseMod = pm.channels() ? double(pm.channel(0)[base]) * p.pmDepthCycles : 0;
         std::array<double, 2> sum{};
-        s.master += p.syncHz / rate;
-        if (s.master >= 1) {
+        s.master += syncStep;
+        const bool synced = s.master >= 1;
+        double late = 0;
+        if (synced) {
+            // The master cycle ended between two frames: every voice restarts at that
+            // instant and has already advanced by the elapsed fraction of a frame.
             s.master -= 1;
-            for (auto& phase : s.phase)
-                phase = 0;
+            late = syncStep > 0 ? std::min(1., s.master / syncStep) : 0;
+            s.phase.fill(0);
         }
         for (std::size_t v = 0; v < p.unison; ++v) {
             const double hz = frequency * s.tuning[v], step = std::min(.45, hz / rate);
+            if (synced)
+                s.phase[v] = late * step;
             const double raw = s.phase[v] + phaseMod, phase = raw - std::floor(raw);
             double value = 0;
             if (!s.tables.empty()) {
-                const double at = p.morph * double(s.tables.size() - 1);
-                const auto first = std::size_t(at),
-                           second = std::min(first + 1, s.tables.size() - 1);
-                value = double(s.tables[first]->value(phase, hz, rate)) * (1 - (at - first)) +
-                        double(s.tables[second]->value(phase, hz, rate)) * (at - first);
+                if (fm.channels())
+                    selectTables(v, hz);
+                value = double(Wavetable<T>::read(views[v][0], phase)) * (1 - blend);
+                if (blend != 0)
+                    value += double(Wavetable<T>::read(views[v][1], phase)) * blend;
             } else
                 switch (p.waveform) {
                 case Waveform::sine:

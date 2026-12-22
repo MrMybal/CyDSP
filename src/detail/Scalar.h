@@ -1,35 +1,42 @@
 #pragma once
 #include "cydsp/core/Types.h"
 #include "detail/BiquadAlgorithm.h"
+#include "detail/KernelLinkage.h"
 #include <complex>
 #include <span>
 namespace cydsp::detail {
-template <Sample T> constexpr void scalarCopy(const T* s, T* d, std::size_t n) noexcept {
+template <Sample T>
+CYDSP_KERNEL_LINKAGE constexpr void scalarCopy(const T* s, T* d, std::size_t n) noexcept {
     for (std::size_t i = 0; i < n; ++i)
         d[i] = s[i];
 }
-template <Sample T> constexpr void scalarScale(const T* s, T* d, std::size_t n, T gain) noexcept {
+template <Sample T>
+CYDSP_KERNEL_LINKAGE constexpr void scalarScale(const T* s, T* d, std::size_t n, T gain) noexcept {
     for (std::size_t i = 0; i < n; ++i)
         d[i] = s[i] * gain;
 }
 template <Sample T>
-constexpr void scalarAddScaled(const T* s, T* d, std::size_t n, T gain) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarAddScaled(const T* s, T* d, std::size_t n,
+                                                    T gain) noexcept {
     for (std::size_t i = 0; i < n; ++i)
         d[i] = d[i] + s[i] * gain;
 }
-template <Sample T> constexpr void scalarFill(T* d, std::size_t n, T value) noexcept {
+template <Sample T>
+CYDSP_KERNEL_LINKAGE constexpr void scalarFill(T* d, std::size_t n, T value) noexcept {
     for (std::size_t i = 0; i < n; ++i)
         d[i] = value;
 }
 
-constexpr double scalarDotMixed(const float* a, const double* b, std::size_t n) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr double scalarDotMixed(const float* a, const double* b,
+                                                     std::size_t n) noexcept {
     double sum{};
     for (std::size_t i = 0; i < n; ++i)
         sum = sum + static_cast<double>(a[i]) * b[i];
     return sum;
 }
 
-template <Sample T> constexpr T scalarDot(const T* a, const T* b, std::size_t n) noexcept {
+template <Sample T>
+CYDSP_KERNEL_LINKAGE constexpr T scalarDot(const T* a, const T* b, std::size_t n) noexcept {
     T sum{};
     for (std::size_t i = 0; i < n; ++i)
         sum = sum + a[i] * b[i];
@@ -37,12 +44,14 @@ template <Sample T> constexpr T scalarDot(const T* a, const T* b, std::size_t n)
 }
 
 template <Sample T>
-constexpr void scalarMultiply(const T* a, const T* b, T* d, std::size_t n) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarMultiply(const T* a, const T* b, T* d,
+                                                   std::size_t n) noexcept {
     for (std::size_t i = 0; i < n; ++i)
         d[i] = a[i] * b[i];
 }
 template <Sample T>
-constexpr void scalarComplexMac(const T* a, const T* b, T* d, std::size_t n) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarComplexMac(const T* a, const T* b, T* d,
+                                                     std::size_t n) noexcept {
     for (std::size_t i = 0; i < n; ++i) {
         const auto ar = a[2 * i], ai = a[2 * i + 1], br = b[2 * i], bi = b[2 * i + 1];
         const auto real = d[2 * i] + (ar * br - ai * bi), imag = d[2 * i + 1] + (ar * bi + ai * br);
@@ -58,14 +67,15 @@ template <class T> struct ButterflyPair {
     ComplexPair<T> even, odd;
 };
 template <class T>
-constexpr ButterflyPair<T> butterflyPair(ComplexPair<T> even, ComplexPair<T> odd, ComplexPair<T> w,
-                                         bool inverse) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr ButterflyPair<T>
+butterflyPair(ComplexPair<T> even, ComplexPair<T> odd, ComplexPair<T> w, bool inverse) noexcept {
     const auto wi = inverse ? -w.imag : w.imag;
     const auto real = odd.real * w.real - odd.imag * wi, imag = odd.real * wi + odd.imag * w.real;
     return {{even.real + real, even.imag + imag}, {even.real - real, even.imag - imag}};
 }
 template <Sample T>
-constexpr void scalarButterfly(T* even, T* odd, const T* w, std::size_t n, bool inverse) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarButterfly(T* even, T* odd, const T* w, std::size_t n,
+                                                    bool inverse) noexcept {
     for (std::size_t i = 0; i < n; ++i) {
         const auto value = butterflyPair(ComplexPair<T>{even[2 * i], even[2 * i + 1]},
                                          ComplexPair<T>{odd[2 * i], odd[2 * i + 1]},
@@ -77,9 +87,9 @@ constexpr void scalarButterfly(T* even, T* odd, const T* w, std::size_t n, bool 
     }
 }
 template <class T>
-constexpr void scalarComplexButterfly(std::span<std::complex<T>> even,
-                                      std::span<std::complex<T>> odd,
-                                      std::span<const std::complex<T>> w, bool inverse) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void
+scalarComplexButterfly(std::span<std::complex<T>> even, std::span<std::complex<T>> odd,
+                       std::span<const std::complex<T>> w, bool inverse) noexcept {
     for (std::size_t i = 0; i < even.size(); ++i) {
         const auto value = butterflyPair(ComplexPair<T>{even[i].real(), even[i].imag()},
                                          ComplexPair<T>{odd[i].real(), odd[i].imag()},
@@ -89,8 +99,8 @@ constexpr void scalarComplexButterfly(std::span<std::complex<T>> even,
     }
 }
 template <Sample T>
-constexpr void scalarGainChain(const T* source, T* target, std::size_t count, const T* gains,
-                               std::size_t stages) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarGainChain(const T* source, T* target, std::size_t count,
+                                                    const T* gains, std::size_t stages) noexcept {
     std::size_t i = 0;
     for (; count - i >= 4; i += 4) {
         auto v0 = source[i], v1 = source[i + 1], v2 = source[i + 2], v3 = source[i + 3];
@@ -118,8 +128,8 @@ constexpr void scalarGainChain(const T* source, T* target, std::size_t count, co
     }
 }
 template <Sample T>
-constexpr void scalarFftStage(T* data, const T* twiddles, std::size_t count, std::size_t half,
-                              bool inverse) noexcept {
+CYDSP_KERNEL_LINKAGE constexpr void scalarFftStage(T* data, const T* twiddles, std::size_t count,
+                                                   std::size_t half, bool inverse) noexcept {
     for (std::size_t base = 0; base < count; base += 2 * half)
         scalarButterfly(data + 2 * base, data + 2 * (base + half), twiddles, half, inverse);
 }

@@ -263,15 +263,15 @@ MaterialBandResponse evaluateMaterialBand(const AcousticMaterialBand& m,
     const double remaining = scale == 0    ? 1
                              : scale == 1  ? base
                              : scale == 2  ? base * base
-                             : scale == .5 ? std::sqrt(base)
+                             : scale == .5 ? detail::audioSqrt(base)
                                            : std::pow(base, scale);
     // Retain the cancellation/rounding policy of the existing energy model.
     const double absorption = 1 - remaining;
     const double transmission =
         std::min(1 - absorption,
                  detail::audioExp(-m.transmissionLossDb * scale * (std::numbers::ln10 / 10)));
-    return {std::sqrt(transmission),
-            std::sqrt(std::max(0., 1 - absorption - transmission) * (1 - m.scattering))};
+    return {detail::audioSqrt(transmission),
+            detail::audioSqrt(std::max(0., 1 - absorption - transmission) * (1 - m.scattering))};
 }
 AcousticMaterialBand materialBand(const AcousticMaterial& m, std::size_t b) noexcept {
     return {m.absorption[b], m.transmissionLossDb[b], m.referenceThicknessMetres, m.scattering};
@@ -359,15 +359,15 @@ Status materialResponse(const AcousticMaterial& material, double thickness,
             const auto remaining = scale == 0    ? 1
                                    : scale == 1  ? base
                                    : scale == 2  ? base * base
-                                   : scale == .5 ? std::sqrt(base)
+                                   : scale == .5 ? detail::audioSqrt(base)
                                                  : std::pow(base, scale);
             const double absorption = 1 - remaining;
             const double transmission =
                 std::min(1 - absorption, detail::audioExp(-material.transmissionLossDb[b] * scale *
                                                           (std::numbers::ln10 / 10)));
-            result.transmission[b] = std::sqrt(transmission);
-            result.reflection[b] =
-                std::sqrt(std::max(0., 1 - absorption - transmission) * (1 - material.scattering));
+            result.transmission[b] = detail::audioSqrt(transmission);
+            result.reflection[b] = detail::audioSqrt(std::max(0., 1 - absorption - transmission) *
+                                                     (1 - material.scattering));
         }
     }
     output = result;

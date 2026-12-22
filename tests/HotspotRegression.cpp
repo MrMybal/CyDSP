@@ -693,12 +693,11 @@ void curveKernels() {
                     for (std::size_t i = 0; i < count; ++i) {
                         const auto attack = std::clamp(
                             (envelope[i] - slow[i]) / std::max(1e-12, envelope[i]), 0., 1.);
-                        const auto sustain =
+                        const auto held =
                             std::clamp(slow[i] / std::max(1e-12, envelope[i]), 0., 1.) *
                             (1 - attack);
                         const auto expected =
-                            24 * std::clamp(amount * attack + sustain * parameters[1], -1., 1.) /
-                            20;
+                            24 * std::clamp(amount * attack + held * parameters[1], -1., 1.) / 20;
                         require(output[i] == expected,
                                 "precise transient scalar pow argument unchanged");
                     }
@@ -748,6 +747,11 @@ template <class T> void pairedDynamicEq() {
                 bands[1].attackMs = 0;
             }
             const auto active = block % 4;
+            // Removed bands come back with a clear history.
+            for (std::size_t id = active * channels; id < 3 * channels; ++id) {
+                audio[id] = detector[id] = {};
+                envelope[id] = 0;
+            }
             ok(whole.setBands(std::span(bands).first(active)));
             ok(cut.setBands(std::span(bands).first(active)));
             if (block % 7 == 0) {

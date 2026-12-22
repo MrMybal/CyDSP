@@ -89,6 +89,7 @@ int gcolRead(struct READER *reader, uint64_t gcol, int reference,
   struct GCOL *p = reader->gcol;
 
   while (p && p->address != gcol && p->heap_object_index != reference) {
+    cydsp_sofa_step(1);
     p = p->next;
   }
   if (!p) {
@@ -103,6 +104,7 @@ int gcolRead(struct READER *reader, uint64_t gcol, int reference,
 
     p = reader->gcol;
     while (p && p->address != gcol && p->heap_object_index != reference) {
+      cydsp_sofa_step(1);
       p = p->next;
     }
     if (!p) {
@@ -138,8 +140,9 @@ for (;;) {
 #endif
 
 void gcolFree(struct GCOL *gcol) {
-  if (gcol) {
-    gcolFree(gcol->next);
+  while (gcol) {
+    struct GCOL *next = gcol->next;
     free(gcol);
+    gcol = next;
   }
 }

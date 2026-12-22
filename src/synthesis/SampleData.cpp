@@ -99,7 +99,8 @@ template <class T> struct SampleReader {
         t.valid = true;
         t.fraction = pos - double(t.a);
         t.b = t.a + 1;
-        if (loop && double(t.b) * scale >= loopEnd)
+        // Only the tap that crosses the loop end wraps: a read past it stays linear.
+        if (loop && double(t.a) * scale < loopEnd && double(t.b) * scale >= loopEnd)
             t.b = loopNext;
         t.next = t.b < frames;
         return t;

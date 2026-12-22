@@ -20,6 +20,7 @@ template <Sample T> struct LiveGranulator<T>::State {
     CircularHistory<T> history;
     detail::HistorySinc sinc;
     std::vector<Voice> voices;
+    std::size_t used = 0; // No active grain at or beyond this index.
     LiveCloudParameters cloud;
     bool frozen = false;
     double since = 0;
@@ -44,8 +45,9 @@ template <Sample T> struct LiveGranulator<T>::State {
         return true;
     }
     Status trigger(const LiveGrainParameters& p, std::size_t offset) noexcept {
-        for (auto& v : voices)
-            if (!v.active) {
+        for (std::size_t slot = 0; slot < voices.size(); ++slot)
+            if (auto& v = voices[slot]; !v.active) {
+                used = std::max(used, slot + 1);
                 v = {};
                 v.p = p;
                 v.age = p.ageSeconds * spec.sampleRate + 16;
@@ -155,7 +157,9 @@ Status LiveGranulator<T>::process(AudioBlock<const T> in, AudioBlock<T> out) noe
                 p.pitchRatio);
             (void)s.trigger(p, 0);
         }
-        for (auto& v : s.voices)
+        while (s.used && !s.voices[s.used - 1].active)
+            --s.used;
+        for (auto& v : std::span(s.voices).first(s.used))
             if (v.active) {
                 if (v.pending) {
                     --v.pending;
@@ -184,6 +188,7 @@ template <Sample T> void LiveGranulator<T>::reset(std::uint64_t seed) noexcept {
         s.history.reset();
         for (auto& v : s.voices)
             v.active = false;
+        s.used = 0;
         s.random = seed ? seed : 1;
         s.since = 0;
         s.dropped = 0;

@@ -1,6 +1,7 @@
 #include "cydsp/processors/Resampler.h"
 #include "detail/Alias.h"
 #include "detail/CheckedSize.h"
+#include "detail/PhaseRows.h"
 #include "detail/RateClock.h"
 #include "detail/WindowedSinc.h"
 #include <algorithm>
@@ -154,16 +155,10 @@ ResampleResult Resampler<T>::processInternal(AudioBlock<const T> input,
         const auto blend = spec_.maximumRatio
                                ? variableScaled - static_cast<double>(row)
                                : static_cast<double>(scaled % spec_.outputRate) / spec_.outputRate;
-        for (std::size_t i = 0; i < spec_.taps; ++i) {
-            const auto a = table_[row * spec_.taps + i], b = table_[(row + 1) * spec_.taps + i];
-            weights_[i] = a + (b - a) * blend;
-        }
-        for (std::size_t ch = 0; ch < spec_.channels; ++ch) {
-            const auto* source = history_.data() + ch * 2 * spec_.taps + write_;
-            double value = 0;
-            (void)ops_.dot(std::span<const T>{source, spec_.taps}, weights_, value);
-            output.channel(ch)[result.outputProduced] = static_cast<T>(value);
-        }
+        detail::readPhaseRows<T>(
+            ops_, table_.data() + row * spec_.taps, spec_.taps, blend, weights_, spec_.channels,
+            [this](std::size_t ch) { return history_.data() + ch * 2 * spec_.taps + write_; },
+            [&](std::size_t ch, T value) { output.channel(ch)[result.outputProduced] = value; });
         ++result.outputProduced;
         if (spec_.maximumRatio) {
             if (ratioRemaining_) {
@@ -233,8 +228,12 @@ Status Resampler<T>::setRates(std::uint32_t inputRate, std::uint32_t outputRate)
         return Status::invalid_argument;
     if (ending_)
         return Status::end_of_stream;
-    if (inputRate == spec_.inputRate && outputRate == spec_.outputRate)
+    if (inputRate == spec_.inputRate && outputRate == spec_.outputRate) {
+        // The table is unchanged, but setRatio() may have left the nominal ratio.
+        ratio_ = targetRatio_ = static_cast<double>(inputRate) / outputRate;
+        ratioRemaining_ = 0;
         return Status::ok;
+    }
     auto spec = spec_;
     spec.inputRate = inputRate;
     spec.outputRate = outputRate;

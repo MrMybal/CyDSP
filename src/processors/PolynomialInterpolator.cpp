@@ -48,7 +48,15 @@ Status PolynomialInterpolator<T>::process(AudioBlock<const T> source, double fir
             if (detail::overlaps(source.channel(a).data(), source.frames() * sizeof(T),
                                  output.channel(b).data(), output.frames() * sizeof(T)))
                 return Status::partial_overlap;
-    std::array<double, 9> weights{};
+    // Lagrange weights as running products; their denominators depend on the order only.
+    std::array<double, 9> weights{}, inverse{};
+    for (unsigned i = 0; i <= order_; ++i) {
+        double denominator = 1;
+        for (unsigned j = 0; j <= order_; ++j)
+            if (i != j)
+                denominator *= double(i) - j;
+        inverse[i] = 1 / denominator;
+    }
     for (std::size_t f = 0; f < output.frames(); ++f) {
         const auto pos = first + double(f) * ratio_, base = std::floor(pos), t = pos - base;
         if (type_ == PolynomialInterpolation::catmullRom) {
@@ -58,11 +66,14 @@ Status PolynomialInterpolator<T>::process(AudioBlock<const T> source, double fir
             weights[3] = -.5 * t * t + .5 * t * t * t;
         } else {
             const auto x = t + left;
+            double before = 1, after = 1;
             for (unsigned i = 0; i <= order_; ++i) {
-                weights[i] = 1;
-                for (unsigned j = 0; j <= order_; ++j)
-                    if (i != j)
-                        weights[i] *= (x - j) / (double(i) - j);
+                weights[i] = before * inverse[i];
+                before *= x - i;
+            }
+            for (unsigned i = order_ + 1; i-- > 0;) {
+                weights[i] *= after;
+                after *= x - i;
             }
         }
         const auto index = static_cast<std::size_t>(base) - left;

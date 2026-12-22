@@ -102,6 +102,9 @@ template <Sample T> struct MultiBusGraph<T>::State {
     std::vector<Node> nodes;
     std::vector<Route> routes;
     std::vector<std::size_t> order;
+    // Routes are grouped by destination: node i owns [firstRoute[i], firstRoute[i + 1]) and
+    // the graph outputs own the rest.
+    std::vector<std::size_t> firstRoute;
     VectorOps ops;
     DspTiming timing;
     std::size_t find(std::uint32_t id) const {
@@ -122,18 +125,55 @@ template <Sample T> struct MultiBusGraph<T>::State {
                 (void)ops.addScaled(source.channel(ch), dest.channel(ch), r.gain);
             return;
         }
+        // Each run reads delayed samples one slot ahead of the slots it then overwrites, so
+        // reading the whole run first gives the same result as alternating frame by frame.
         const auto capacity = r.delay + 1;
-        for (std::size_t i = 0; i < frames; ++i) {
-            const auto read = (r.head + 1) % capacity;
+        for (std::size_t i = 0; i < frames;) {
+            const auto read = r.head + 1 == capacity ? 0 : r.head + 1;
+            const auto count = std::min({frames - i, capacity - r.head, capacity - read, r.delay});
             for (std::size_t ch = 0; ch < r.channels; ++ch) {
                 auto* line = r.history.data() + ch * capacity;
-                line[r.head] = source.channel(ch)[i];
-                dest.channel(ch)[i] += line[read] * r.gain;
+                (void)ops.addScaled(std::span<const T>(line + read, count),
+                                    dest.channel(ch).subspan(i, count), r.gain);
+                (void)ops.copy(source.channel(ch).subspan(i, count),
+                               std::span<T>(line + r.head, count));
             }
-            r.head = read;
+            r.head += count;
+            if (r.head == capacity)
+                r.head = 0;
+            i += count;
         }
     }
+    // Keeps the aligned dry path of an active node ready for a later bypass.
+    void recordDry(Node& node, std::size_t frames) noexcept {
+        const auto capacity = node.timing.latencyFrames + 1;
+        const auto skipped = frames > capacity ? frames - capacity : 0;
+        std::size_t channel = 0;
+        for (auto& bus : node.output)
+            for (std::size_t ch = 0; ch < bus.block().channels(); ++ch, ++channel) {
+                auto* history = node.dryHistory.data() + channel * capacity;
+                const T* dry = !node.input.empty() && ch < node.input[0].block().channels()
+                                   ? node.input[0].block(frames).channel(ch).data()
+                                   : nullptr;
+                auto at = (node.dryHead + skipped) % capacity;
+                for (std::size_t i = skipped; i < frames;) {
+                    const auto count = std::min(frames - i, capacity - at);
+                    if (dry)
+                        std::copy_n(dry + i, count, history + at);
+                    else
+                        std::fill_n(history + at, count, T{});
+                    i += count;
+                    at = 0;
+                }
+            }
+        node.dryHead = (node.dryHead + frames) % capacity;
+    }
     void bypass(Node& node, std::size_t frames) noexcept {
+        if (!node.fade && node.bypass == 0) {
+            if (node.timing.latencyFrames)
+                recordDry(node, frames);
+            return;
+        }
         const auto capacity = node.timing.latencyFrames + 1;
         for (std::size_t i = 0; i < frames; ++i) {
             if (node.fade) {
@@ -325,6 +365,16 @@ MultiBusGraph<T>::prepare(const ProcessSpec& spec, std::span<const DspBus> ins,
                 route.history.resize(amount);
             }
         }
+        // Stable: the connections of one destination keep their summation order.
+        std::stable_sort(s->routes.begin(), s->routes.end(), [](const auto& a, const auto& b) {
+            return a.destination < b.destination;
+        });
+        s->firstRoute.resize(s->nodes.size() + 1);
+        for (const auto& route : s->routes)
+            if (route.destination < s->nodes.size())
+                ++s->firstRoute[route.destination + 1];
+        for (std::size_t i = 1; i < s->firstRoute.size(); ++i)
+            s->firstRoute[i] += s->firstRoute[i - 1];
         if (s->timing.tailFrames != std::numeric_limits<std::size_t>::max())
             s->timing.tailFrames += s->timing.latencyFrames;
         state_.swap(s);
@@ -356,9 +406,8 @@ Status MultiBusGraph<T>::process(std::span<const AudioBlock<const T>> input,
         for (auto& b : node.input)
             for (std::size_t ch = 0; ch < b.block().channels(); ++ch)
                 s.ops.fill(b.block(frames).channel(ch), T{});
-        for (auto& route : s.routes)
-            if (route.destination == index)
-                s.route(route, frames);
+        for (auto r = s.firstRoute[index]; r < s.firstRoute[index + 1]; ++r)
+            s.route(s.routes[r], frames);
         for (std::size_t b = 0; b < node.input.size(); ++b)
             node.inViews[b] = node.input[b].block(frames);
         for (std::size_t b = 0; b < node.output.size(); ++b) {
@@ -375,9 +424,8 @@ Status MultiBusGraph<T>::process(std::span<const AudioBlock<const T>> input,
         }
         s.bypass(node, frames);
     }
-    for (auto& route : s.routes)
-        if (route.destination == s.nodes.size())
-            s.route(route, frames);
+    for (auto r = s.firstRoute[s.nodes.size()]; r < s.routes.size(); ++r)
+        s.route(s.routes[r], frames);
     for (std::size_t b = 0; b < output.size(); ++b)
         for (std::size_t ch = 0; ch < output[b].channels(); ++ch)
             (void)s.ops.copy(s.results[b].block(frames).channel(ch), output[b].channel(ch));
@@ -392,6 +440,10 @@ Status MultiBusGraph<T>::setBypassed(std::uint32_t id, bool bypass, std::size_t 
     if (index == s.nodes.size() || frames > (1u << 30))
         return Status::invalid_argument;
     auto& node = s.nodes[index];
+    // Repeating the current request must not restart its fade: a host may send it on every
+    // block. Only a shorter transition replaces a running one.
+    if (frames && node.target == (bypass ? 1 : 0) && frames >= node.fade)
+        return Status::ok;
     node.target = bypass ? 1 : 0;
     node.fade = frames;
     if (!frames)
@@ -454,19 +506,24 @@ template <Sample T> struct GraphTransition<T>::State {
         const auto delay = budget - graphs[slot].timing().latencyFrames;
         if (!delay)
             return;
-        const auto capacity = budget + 1;
-        for (std::size_t i = 0; i < frames; ++i) {
-            const auto read = (head[slot] + capacity - delay) % capacity;
-            std::size_t channel = 0;
-            for (auto block : views[slot])
-                for (std::size_t ch = 0; ch < block.channels(); ++ch, ++channel) {
-                    auto* line = history[slot].data() + channel * capacity;
-                    line[head[slot]] = block.channel(ch)[i];
-                    block.channel(ch)[i] = line[read];
+        const auto capacity = budget + 1, first = head[slot];
+        std::size_t channel = 0;
+        for (auto block : views[slot])
+            for (std::size_t ch = 0; ch < block.channels(); ++ch, ++channel) {
+                auto* line = history[slot].data() + channel * capacity;
+                auto* samples = block.channel(ch).data();
+                auto write = first,
+                     read = first >= delay ? first - delay : first + capacity - delay;
+                for (std::size_t i = 0; i < frames; ++i) {
+                    line[write] = samples[i];
+                    samples[i] = line[read];
+                    if (++write == capacity)
+                        write = 0;
+                    if (++read == capacity)
+                        read = 0;
                 }
-            if (++head[slot] == capacity)
-                head[slot] = 0;
-        }
+            }
+        head[slot] = (first + frames) % capacity;
     }
 };
 template <Sample T> GraphTransition<T>::GraphTransition() = default;
@@ -579,6 +636,12 @@ Status GraphTransition<T>::process(std::span<const AudioBlock<const T>> input,
             return status;
         }
         s.align(slot, frames);
+    }
+    if (!s.running) {
+        for (std::size_t bus = 0; bus < output.size(); ++bus)
+            for (std::size_t ch = 0; ch < output[bus].channels(); ++ch)
+                (void)s.ops.copy(s.views[a][bus].channel(ch), output[bus].channel(ch));
+        return Status::ok;
     }
     for (std::size_t i = 0; i < frames; ++i) {
         double mix = 0;

@@ -51,6 +51,7 @@ struct DynamicEqBand {
 };
 // Parallel unity-peak bandpass correction, cascaded per band; detector bands are
 // independent and use the original sidechain. rangeDb spans cut or upward EQ.
+// Bands kept by setBands() keep their history; bands it removes return with a clear one.
 template <Sample T> class DynamicEqualizer {
   public:
     DynamicEqualizer();

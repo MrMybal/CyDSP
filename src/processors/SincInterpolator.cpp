@@ -1,6 +1,7 @@
 #include "cydsp/processors/SincInterpolator.h"
 #include "cydsp/math/VectorOps.h"
 #include "detail/Alias.h"
+#include "detail/PhaseRows.h"
 #include "detail/WindowedSinc.h"
 #include <algorithm>
 #include <cmath>
@@ -89,15 +90,11 @@ Status SincInterpolator<T>::process(AudioBlock<const T> source, double first,
                    phase = (position - base) * static_cast<double>(s.phases);
         const auto p = std::min(static_cast<std::size_t>(phase), s.phases - 1);
         const auto mix = phase - static_cast<double>(p);
-        for (std::size_t i = 0; i < s.taps; ++i)
-            s.weights[i] = s.table[p * s.taps + i] +
-                           (s.table[(p + 1) * s.taps + i] - s.table[p * s.taps + i]) * mix;
         const auto begin = static_cast<std::size_t>(base) - (s.taps / 2 - 1);
-        for (std::size_t ch = 0; ch < output.channels(); ++ch) {
-            double value = 0;
-            (void)s.ops.dot(source.channel(ch).subspan(begin, s.taps), s.weights, value);
-            output.channel(ch)[f] = static_cast<T>(value);
-        }
+        detail::readPhaseRows<T>(
+            s.ops, s.table.data() + p * s.taps, s.taps, mix, s.weights, output.channels(),
+            [&](std::size_t ch) { return source.channel(ch).data() + begin; },
+            [&](std::size_t ch, T value) { output.channel(ch)[f] = value; });
     }
     return Status::ok;
 }
@@ -132,15 +129,11 @@ Status SincInterpolator<T>::processPositions(AudioBlock<const T> source,
                    phase = (positions[f] - base) * double(s.phases);
         const auto p = std::min(std::size_t(phase), s.phases - 1);
         const auto mix = phase - double(p);
-        for (std::size_t i = 0; i < s.taps; ++i)
-            s.weights[i] = s.table[p * s.taps + i] +
-                           (s.table[(p + 1) * s.taps + i] - s.table[p * s.taps + i]) * mix;
         const auto begin = std::size_t(base) - (s.taps / 2 - 1);
-        for (std::size_t ch = 0; ch < output.channels(); ++ch) {
-            double value = 0;
-            (void)s.ops.dot(source.channel(ch).subspan(begin, s.taps), s.weights, value);
-            output.channel(ch)[f] = T(value);
-        }
+        detail::readPhaseRows<T>(
+            s.ops, s.table.data() + p * s.taps, s.taps, mix, s.weights, output.channels(),
+            [&](std::size_t ch) { return source.channel(ch).data() + begin; },
+            [&](std::size_t ch, T value) { output.channel(ch)[f] = value; });
     }
     return Status::ok;
 }
