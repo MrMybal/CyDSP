@@ -1,15 +1,15 @@
 <table width="100%">
   <tr>
     <td width="300" align="left" valign="top">
-      <a href="https://mrmybal.github.io/CyDSP/Documentation.html#/en/overview">Documentation</a><br>
-      <a href="https://github.com/MrMybal/CyDSP">Repository</a><br><br>
+      <a href="https://mrmybal.github.io/CyDSP/Documentation.html#/en/overview">Manual</a><br>
+      <a href="https://github.com/MrMybal/CyDSP">GitHub</a><br><br>
       <sub>README</sub><br>
       <a href="README.md">English</a> · <a href="README.fr.md">Français</a>
     </td>
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
-      <p><sub>Library license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.4.7</strong></a><br><strong>IN DEVELOPMENT</strong></p>
+      <p><sub>License</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.4.7</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
     </td>
   </tr>
 </table>
