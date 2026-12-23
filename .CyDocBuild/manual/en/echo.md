@@ -5,7 +5,7 @@ description: Align loudspeaker reference and microphone paths before NLMS adapta
 section: Analysis and restoration
 kind: guide
 order: 32
-revision: 1
+revision: 2
 previous: restoration
 next:
 parent: restoration
@@ -16,6 +16,8 @@ parent: restoration
 EchoCanceller receives a mono reference representing audio sent to loudspeakers and 1–8 microphones. Each microphone owns an independent FIR NLMS prediction/residual path, up to 4096 taps. Prepare the maximum reference delay; the host supplies alignment up to 0.5 s and must manage separate device clocks and drift.
 
 Use the actual loudspeaker feed after relevant output processing, not an unrelated pre-mix. Monitor reference activity, adaptation, residual power, ERLE and counters through owner-serialized metrics.
+
+To process in place, write each residual over exactly the corresponding microphone channel. Partial overlap is invalid. The output must always be disjoint from the loudspeaker reference.
 
 ## Double talk and limitations {#adaptation}
 

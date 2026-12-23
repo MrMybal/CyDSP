@@ -5,7 +5,7 @@ description: Choisir le transfert, l’antialiasing et le contrat du détecteur.
 section: Traitement audio / Filtres et niveaux
 kind: guide
 order: 13
-sourceRevision: 1
+sourceRevision: 2
 previous: dynamics
 next:
 parent: dynamics
@@ -20,6 +20,8 @@ L’hystérésis est un opérateur de jeu borné suivi de tanh, pas un solveur p
 ## Égaliseur dynamique et transitoires {#detectors}
 
 DynamicEqualizer utilise des corrections passe-bande à crête unitaire, en cascade par bande, et des détecteurs indépendants alimentés par le sidechain original. Il accepte jusqu’à 16 bandes ; rangeDb peut atténuer ou amplifier. Il n’est pas interchangeable avec toute topologie d’égaliseur dynamique en cloche. DeEsser réutilise une bande. MultibandDynamics emploie une séparation FIR complémentaire, jusqu’à 16 bandes, avec la latence du FIR et sans anticipation du compresseur.
+
+`DynamicEqualizer::setBands` conserve l’historique des bandes maintenues dans la liste. Une bande retirée puis ajoutée de nouveau repart avec un historique vide.
 
 TransientShaper compare des enveloppes rapides/lentes et applique les contrôles attaque/sustain avec un gain maximal. processGain émet les gains linéaires correspondants et avance les mêmes enveloppes que process ; n’appelez pas les deux pour le même événement si un double avancement n’est pas voulu. Le mode fast approxime l’exponentielle du gain ; le [choix de précision](doc:quality#accuracy) reste local.
 

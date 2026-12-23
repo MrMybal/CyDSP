@@ -32,8 +32,10 @@
   New nonzero-duration targets are queued during a fade; the latest target wins.
   Zero-duration edits cancel transitions. reset clears state and snaps to the
   latest target. Parameter commands remain serialized with processing.
-- FIR h[0] multiplies the current sample; history starts at zero. Convolution uses
-  the same causal impulse convention plus its announced partition latency.
+- FIR h[0] multiplies the current sample and history starts at zero. With AVX2
+  or AVX-512, changing block boundaries can change the last bits of `Fir` output.
+  Convolution uses the same causal impulse convention plus its announced
+  partition latency.
   HybridConvolver combines a direct head and FFT tail without added block latency.
 - ChannelMatrix coefficients are output-major, finite and rounded to T. Ramps
   share one frame progression, preserve progress for an identical target, and snap
@@ -57,7 +59,8 @@
   retained slots. prepare/reset/destruction require both sides quiescent. Queue
   pressure is reported; audio never destroys plans or waits for the producer.
 - Resampler finish supplies bounded zero input, reports no caller input consumed,
-  and becomes terminal until reset. setRates preserves history outside real time.
+  and becomes terminal until reset. Call setRates outside real time. It preserves
+  history and restores the nominal ratio even when both rates are unchanged.
   Prepared ratio envelopes allow allocation-free setRatio ramps counted in output frames.
 - AudioGraph borrows callback contexts, copies topology, rejects cycles and reuses
   buffers by last use and fuses linear null-callback gain chains while retaining

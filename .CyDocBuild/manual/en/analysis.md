@@ -5,7 +5,7 @@ description: Interpret FFT/PSD bands, constant-Q, pitch and musical estimates.
 section: Analysis and restoration
 kind: guide
 order: 29
-revision: 1
+revision: 2
 previous: metering
 next: diagnostics
 parent: metering
@@ -24,6 +24,8 @@ SpectralBands builds normalized Mel/log triangular averages. Supplying PSD gives
 ConstantQAnalyzer uses direct variable-length Hann-windowed complex projections. Lower frequencies require longer kernels; budget total kernel length, channel count and hop. Results share an end timestamp but have different effective center delays. Defaults are 55 Hz, 12 bins/octave, 96 bins and 512-frame hop.
 
 MusicalAnalyzer uses FFT-accelerated YIN for monophonic pitch/confidence, plus onset, tempo/beat, chroma, MFCC and key estimates. Choose N large enough for the minimum pitch; analysis starts after N samples. Key classes are 0=C through 11=B. Tempo, attacks and tonal key are heuristic and need confidence gating. A noexcept callback can receive completed features; it follows the same allocation-free owner contract as processing.
+
+Call `MusicalAnalyzer::setCallback` after each successful `prepare`. An unprepared analyzer ignores the call and a new preparation clears the previous callback.
 
 ## Public API {#api}
 

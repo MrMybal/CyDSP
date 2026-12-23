@@ -5,7 +5,7 @@ description: Choose biquads, cascades, FIR, TPT or ladder processing.
 section: Audio processing / Filters and levels
 kind: guide
 order: 10
-revision: 1
+revision: 2
 previous: mixing
 next: filter-design
 ---
@@ -32,7 +32,9 @@ Biquad shares coefficients across channels with independent histories. BiquadBan
 
 SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-duration target during a fade coalesces to the latest following target; zero-duration edits cancel transitions. Reset clears state and snaps to the latest target.
 
-FIR uses causal h[0] on the current sample. TptFilter and LadderFilter offer state-variable/ladder responses; LinkwitzRiley splits bands. Use [filter design](doc:filter-design) for high-order families and complementary FIR bands. IIR phase/group delay is frequency dependent; it is not generally one integer delay.
+`Fir` multiplies the current sample by `h[0]` without adding block latency. AVX2 and AVX-512 process groups of 16 frames together. Splitting the same stream into different blocks can change the last bits. Use a numerical tolerance when comparing renders across block sizes.
+
+`TptFilter` and `LadderFilter` offer state-variable and ladder responses. `LinkwitzRiley` splits bands using double precision even for `float` audio. See [filter design](doc:filter-design) for high-order families and complementary FIR bands. IIR group delay varies with frequency.
 
 ## Public API {#api}
 

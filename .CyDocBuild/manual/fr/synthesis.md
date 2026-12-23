@@ -5,7 +5,7 @@ description: Générer formes, FM/PM, morphing de tables et enveloppes.
 section: Génération sonore
 kind: guide
 order: 22
-sourceRevision: 1
+sourceRevision: 2
 previous:
 next: sampling
 ---
@@ -18,7 +18,9 @@ ModulatedOscillator propose FM/PM audio-rate, synchronisation, morphing de table
 
 ## Enveloppes et LFO {#envelopes}
 
-Les paramètres Adsr utilisent des secondes pour attaque/decay/release et une amplitude linéaire pour sustain. noteOn/noteOff changent d’étage. `process(span)` écrit la même séquence que des appels next successifs. L’application possède la précision des événements de fin ; consultez active/value depuis le propriétaire ou découpez aux événements.
+`Adsr` exprime les durées d’attaque, de décroissance et de relâchement en secondes et le niveau de maintien en amplitude linéaire. Déclenchez les étapes avec `noteOn` et `noteOff`. Vous pouvez appeler `setParameters` à chaque bloc. L’étape en cours conserve sa progression. Par exemple, à mi-parcours du relâchement, si vous réglez sa durée sur 200 ms, il reste 100 ms avant le silence.
+
+`process(span)` produit la même séquence que des appels successifs à `next`. Découpez les blocs aux événements de note et consultez `active()` et `value()` sur le thread de traitement.
 
 MultiSegmentEnvelope fournit une séquence préparée. ModulationLfo comprend sample-and-hold et comportement à graine ; ProceduralSource génère les textures bornées configurées. Reset utilise phase/aléatoire par instance, sans générateur global. L’hôte gère allocation MIDI, notes, niveaux et limiteur final.
 

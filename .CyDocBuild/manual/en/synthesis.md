@@ -5,7 +5,7 @@ description: Generate waveforms, FM/PM, wavetable morphs and control envelopes.
 section: Sound generation
 kind: guide
 order: 22
-revision: 1
+revision: 2
 previous:
 next: sampling
 ---
@@ -18,7 +18,9 @@ ModulatedOscillator supports audio-rate FM/PM, hard sync, table morphing and uni
 
 ## Envelopes and LFOs {#envelopes}
 
-Adsr parameters use attack/decay/release seconds and linear sustain. noteOn/noteOff change stages. `process(span)` writes the same sequence as successive next calls. The application owns exact completion-event timing; query active/value on the processing owner or split at event boundaries.
+`Adsr` uses seconds for attack, decay and release, and a linear sustain level. Use `noteOn` and `noteOff` to trigger stages. You can call `setParameters` every block. The active stage keeps its progress. For example, halfway through a release, changing its duration to 200 ms leaves 100 ms to reach silence.
+
+`process(span)` writes the same sequence as successive `next` calls. Split blocks at note events and read `active()` and `value()` on the processing thread.
 
 MultiSegmentEnvelope supplies a prepared segment sequence. ModulationLfo includes sample-and-hold and seeded behavior; ProceduralSource generates bounded configured textures. Resets use per-instance phase/random state rather than global random generators. The host owns MIDI allocation, note scheduling, gain staging and the final output limiter.
 

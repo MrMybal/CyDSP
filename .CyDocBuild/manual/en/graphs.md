@@ -5,7 +5,7 @@ description: Connect prepared processors, explicit sidechains and retained trans
 section: Realtime integration
 kind: guide
 order: 33
-revision: 2
+revision: 3
 previous: integration
 next: troubleshooting
 parent: contracts
@@ -20,6 +20,8 @@ MultiBusGraph supports at most 256 nodes, 4096 connections and 32 buses per layo
 ## Alignment, errors and transitions {#timing}
 
 Branches entering a node and external outputs align to the greatest declared latency. Bypass keeps the processor warm and uses main bus 0 delayed to its declared latency. Unbounded tail uses SIZE_MAX; finite path tails are bounded by the graph's accepted limits. A callback error silences external output but cannot undo states of earlier nodes.
+
+You can repeat `MultiBusGraph::setBypassed` with the same target and duration every block. The fade keeps running. Request fewer frames than remain to shorten it, or zero to switch immediately.
 
 GraphTransition retains two prepared graphs under a fixed latency budget: stage outside processing, prewarm with live input, then crossfade. Use independent mutable contexts for the two graphs. No graph is destroyed at fade completion; later replacement/destruction occurs outside the callback. Latency stays fixed until new preparation/staging. Frequency-dependent IIR delay and creative pitch effects need an application timing policy beyond integer PDC.
 

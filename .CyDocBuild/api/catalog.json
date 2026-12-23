@@ -1590,7 +1590,7 @@
     },
     {
       "header": "cydsp/analysis/MusicalAnalyzer.h",
-      "sha256": "f4a5042cbc40c0e0e618aff71791d7d3ebc21a1c6eaa7138d424e3679bcc726e",
+      "sha256": "a8ef5acb1facca63c41facc0732f7f9f495b7c08c0208b777c3445ab62952a1f",
       "symbols": [
         {
           "name": "cydsp::MusicalAnalysisConfig",
@@ -1872,7 +1872,7 @@
             {
               "name": "cydsp::MusicalAnalyzer::setCallback",
               "kind": "CXXMethodDecl",
-              "line": 34,
+              "line": 36,
               "signature": "void setCallback(Callback, void* context = nullptr) noexcept;",
               "parameters": [
                 {
@@ -1892,7 +1892,7 @@
             {
               "name": "cydsp::MusicalAnalyzer::process",
               "kind": "CXXMethodDecl",
-              "line": 35,
+              "line": 37,
               "signature": "Status process(AudioBlock<const T>) noexcept;",
               "parameters": [
                 {
@@ -1907,7 +1907,7 @@
             {
               "name": "cydsp::MusicalAnalyzer::features",
               "kind": "CXXMethodDecl",
-              "line": 36,
+              "line": 38,
               "signature": "MusicalFeatures features() const noexcept;",
               "parameters": [],
               "returnType": "MusicalFeatures",
@@ -1916,7 +1916,7 @@
             {
               "name": "cydsp::MusicalAnalyzer::reset",
               "kind": "CXXMethodDecl",
-              "line": 37,
+              "line": 39,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -4297,12 +4297,12 @@
     },
     {
       "header": "cydsp/math/DspMath.h",
-      "sha256": "315525578eb408b4c5bdd666eff9a7c177c4cc641f55bd6188755561cd8e3ac5",
+      "sha256": "b03e0d20b7917c72ac5d49cbb421f1bfadf93285728647bac16dab630f064f3f",
       "symbols": [
         {
           "name": "cydsp::decibelsToGain",
           "kind": "FunctionDecl",
-          "line": 10,
+          "line": 11,
           "signature": "template <Sample T> [[nodiscard]] T decibelsToGain(T db, T floorDb = T{-160}) noexcept;",
           "parameters": [
             {
@@ -4322,7 +4322,7 @@
         {
           "name": "cydsp::gainToDecibels",
           "kind": "FunctionDecl",
-          "line": 13,
+          "line": 14,
           "signature": "template <Sample T> [[nodiscard]] T gainToDecibels(T gain, T floorDb = T{-160}) noexcept;",
           "parameters": [
             {
@@ -4342,7 +4342,7 @@
         {
           "name": "cydsp::evaluatePolynomial",
           "kind": "FunctionDecl",
-          "line": 18,
+          "line": 19,
           "signature": "template <Sample T> [[nodiscard]] T evaluatePolynomial(std::span<const T> coefficients, T x) noexcept;",
           "parameters": [
             {
@@ -4362,19 +4362,19 @@
         {
           "name": "cydsp::SmoothingCurve",
           "kind": "EnumDecl",
-          "line": 24,
+          "line": 25,
           "signature": "enum class SmoothingCurve { linear, multiplicative };"
         },
         {
           "name": "cydsp::SmoothedValue",
           "kind": "CXXRecordDecl",
-          "line": 25,
+          "line": 26,
           "signature": "class SmoothedValue;",
           "members": [
             {
               "name": "cydsp::SmoothedValue::reset",
               "kind": "CXXMethodDecl",
-              "line": 27,
+              "line": 28,
               "signature": "Status reset(double initial, SmoothingCurve curve = SmoothingCurve::linear) noexcept;",
               "parameters": [
                 {
@@ -4394,7 +4394,7 @@
             {
               "name": "cydsp::SmoothedValue::setTarget",
               "kind": "CXXMethodDecl",
-              "line": 36,
+              "line": 37,
               "signature": "Status setTarget(double target, std::size_t frames) noexcept;",
               "parameters": [
                 {
@@ -4414,7 +4414,7 @@
             {
               "name": "cydsp::SmoothedValue::next",
               "kind": "CXXMethodDecl",
-              "line": 53,
+              "line": 57,
               "signature": "double next() noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -4423,7 +4423,7 @@
             {
               "name": "cydsp::SmoothedValue::current",
               "kind": "CXXMethodDecl",
-              "line": 62,
+              "line": 65,
               "signature": "double current() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -4432,7 +4432,7 @@
             {
               "name": "cydsp::SmoothedValue::target",
               "kind": "CXXMethodDecl",
-              "line": 65,
+              "line": 68,
               "signature": "double target() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -4441,7 +4441,7 @@
             {
               "name": "cydsp::SmoothedValue::smoothing",
               "kind": "CXXMethodDecl",
-              "line": 68,
+              "line": 71,
               "signature": "bool smoothing() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -4452,19 +4452,19 @@
         {
           "name": "cydsp::LookupTable",
           "kind": "CXXRecordDecl",
-          "line": 78,
+          "line": 81,
           "signature": "template <Sample T> class LookupTable;",
           "members": [
             {
               "name": "cydsp::LookupTable::Function",
               "kind": "TypeAliasDecl",
-              "line": 80,
+              "line": 83,
               "signature": "using Function = T (*)(T, void*) noexcept;"
             },
             {
               "name": "cydsp::LookupTable::prepare",
               "kind": "CXXMethodDecl",
-              "line": 81,
+              "line": 84,
               "signature": "Status prepare(T minimum, T maximum, std::size_t points, Function function, void* context = nullptr) noexcept;",
               "parameters": [
                 {
@@ -4499,7 +4499,7 @@
             {
               "name": "cydsp::LookupTable::lookup",
               "kind": "CXXMethodDecl",
-              "line": 107,
+              "line": 110,
               "signature": "T lookup(T x) const noexcept;",
               "parameters": [
                 {
@@ -5362,7 +5362,7 @@
     },
     {
       "header": "cydsp/processors/AdvancedDynamics.h",
-      "sha256": "0a4ee06b024385c544b55bd3e963d7a43c8a55ff1e913017f716d9c6b64152e4",
+      "sha256": "f060c5572d39822451b44e180d7648ed988fa0139034a06affc8e880625a1114",
       "symbols": [
         {
           "name": "cydsp::AdaaShape",
@@ -5691,13 +5691,13 @@
         {
           "name": "cydsp::DynamicEqualizer",
           "kind": "CXXRecordDecl",
-          "line": 54,
+          "line": 55,
           "signature": "template <Sample T> class DynamicEqualizer;",
           "members": [
             {
               "name": "cydsp::DynamicEqualizer::DynamicEqualizer<T>",
               "kind": "CXXConstructorDecl",
-              "line": 56,
+              "line": 57,
               "signature": "DynamicEqualizer();",
               "parameters": [],
               "returnType": "",
@@ -5706,7 +5706,7 @@
             {
               "name": "cydsp::DynamicEqualizer::~DynamicEqualizer<T>",
               "kind": "CXXDestructorDecl",
-              "line": 57,
+              "line": 58,
               "signature": "~DynamicEqualizer();",
               "parameters": [],
               "returnType": "",
@@ -5715,7 +5715,7 @@
             {
               "name": "cydsp::DynamicEqualizer::DynamicEqualizer<T>",
               "kind": "CXXConstructorDecl",
-              "line": 58,
+              "line": 59,
               "signature": "DynamicEqualizer(DynamicEqualizer&&) noexcept;",
               "parameters": [
                 {
@@ -5730,7 +5730,7 @@
             {
               "name": "cydsp::DynamicEqualizer::operator=",
               "kind": "CXXMethodDecl",
-              "line": 59,
+              "line": 60,
               "signature": "DynamicEqualizer& operator=(DynamicEqualizer&&) noexcept;",
               "parameters": [
                 {
@@ -5745,7 +5745,7 @@
             {
               "name": "cydsp::DynamicEqualizer::prepare",
               "kind": "CXXMethodDecl",
-              "line": 60,
+              "line": 61,
               "signature": "Status prepare(const ProcessSpec&, std::size_t maximumBands = 8) noexcept;",
               "parameters": [
                 {
@@ -5765,7 +5765,7 @@
             {
               "name": "cydsp::DynamicEqualizer::setBands",
               "kind": "CXXMethodDecl",
-              "line": 61,
+              "line": 62,
               "signature": "Status setBands(std::span<const DynamicEqBand>) noexcept;",
               "parameters": [
                 {
@@ -5780,7 +5780,7 @@
             {
               "name": "cydsp::DynamicEqualizer::process",
               "kind": "CXXMethodDecl",
-              "line": 62,
+              "line": 63,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -5800,7 +5800,7 @@
             {
               "name": "cydsp::DynamicEqualizer::process",
               "kind": "CXXMethodDecl",
-              "line": 63,
+              "line": 64,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<const T> sidechain, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -5825,7 +5825,7 @@
             {
               "name": "cydsp::DynamicEqualizer::reset",
               "kind": "CXXMethodDecl",
-              "line": 65,
+              "line": 66,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -5836,13 +5836,13 @@
         {
           "name": "cydsp::DeEsser",
           "kind": "CXXRecordDecl",
-          "line": 72,
+          "line": 73,
           "signature": "template <Sample T> class DeEsser;",
           "members": [
             {
               "name": "cydsp::DeEsser::prepare",
               "kind": "CXXMethodDecl",
-              "line": 74,
+              "line": 75,
               "signature": "Status prepare(const ProcessSpec& spec) noexcept;",
               "parameters": [
                 {
@@ -5857,7 +5857,7 @@
             {
               "name": "cydsp::DeEsser::setParameters",
               "kind": "CXXMethodDecl",
-              "line": 77,
+              "line": 78,
               "signature": "Status setParameters(double frequencyHz = 6500, double q = .7, double thresholdDb = -24, double maximumCutDb = 12) noexcept;",
               "parameters": [
                 {
@@ -5887,7 +5887,7 @@
             {
               "name": "cydsp::DeEsser::process",
               "kind": "CXXMethodDecl",
-              "line": 85,
+              "line": 86,
               "signature": "Status process(AudioBlock<const T> in, AudioBlock<T> out) noexcept;",
               "parameters": [
                 {
@@ -5907,7 +5907,7 @@
             {
               "name": "cydsp::DeEsser::reset",
               "kind": "CXXMethodDecl",
-              "line": 88,
+              "line": 89,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -5918,13 +5918,13 @@
         {
           "name": "cydsp::TransientParameters",
           "kind": "CXXRecordDecl",
-          "line": 95,
+          "line": 96,
           "signature": "struct TransientParameters;",
           "members": [
             {
               "name": "cydsp::TransientParameters::attack",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double attack = 0;",
               "type": "double",
               "default": "0"
@@ -5932,7 +5932,7 @@
             {
               "name": "cydsp::TransientParameters::sustain",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double sustain = 0;",
               "type": "double",
               "default": "0"
@@ -5940,7 +5940,7 @@
             {
               "name": "cydsp::TransientParameters::fastMs",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double fastMs = 1;",
               "type": "double",
               "default": "1"
@@ -5948,7 +5948,7 @@
             {
               "name": "cydsp::TransientParameters::slowMs",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double slowMs = 30;",
               "type": "double",
               "default": "30"
@@ -5956,7 +5956,7 @@
             {
               "name": "cydsp::TransientParameters::releaseMs",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double releaseMs = 150;",
               "type": "double",
               "default": "150"
@@ -5964,7 +5964,7 @@
             {
               "name": "cydsp::TransientParameters::maximumGainDb",
               "kind": "FieldDecl",
-              "line": 96,
+              "line": 97,
               "signature": "double maximumGainDb = 24;",
               "type": "double",
               "default": "24"
@@ -5972,7 +5972,7 @@
             {
               "name": "cydsp::TransientParameters::math",
               "kind": "FieldDecl",
-              "line": 98,
+              "line": 99,
               "signature": "MathAccuracy math = MathAccuracy::precise;",
               "type": "MathAccuracy",
               "default": "MathAccuracy::precise"
@@ -5982,13 +5982,13 @@
         {
           "name": "cydsp::TransientShaper",
           "kind": "CXXRecordDecl",
-          "line": 100,
+          "line": 101,
           "signature": "template <Sample T> class TransientShaper;",
           "members": [
             {
               "name": "cydsp::TransientShaper::TransientShaper<T>",
               "kind": "CXXConstructorDecl",
-              "line": 102,
+              "line": 103,
               "signature": "TransientShaper();",
               "parameters": [],
               "returnType": "",
@@ -5997,7 +5997,7 @@
             {
               "name": "cydsp::TransientShaper::~TransientShaper<T>",
               "kind": "CXXDestructorDecl",
-              "line": 103,
+              "line": 104,
               "signature": "~TransientShaper();",
               "parameters": [],
               "returnType": "",
@@ -6006,7 +6006,7 @@
             {
               "name": "cydsp::TransientShaper::TransientShaper<T>",
               "kind": "CXXConstructorDecl",
-              "line": 104,
+              "line": 105,
               "signature": "TransientShaper(TransientShaper&&) noexcept;",
               "parameters": [
                 {
@@ -6021,7 +6021,7 @@
             {
               "name": "cydsp::TransientShaper::operator=",
               "kind": "CXXMethodDecl",
-              "line": 105,
+              "line": 106,
               "signature": "TransientShaper& operator=(TransientShaper&&) noexcept;",
               "parameters": [
                 {
@@ -6036,7 +6036,7 @@
             {
               "name": "cydsp::TransientShaper::prepare",
               "kind": "CXXMethodDecl",
-              "line": 106,
+              "line": 107,
               "signature": "Status prepare(const ProcessSpec&) noexcept;",
               "parameters": [
                 {
@@ -6051,7 +6051,7 @@
             {
               "name": "cydsp::TransientShaper::setParameters",
               "kind": "CXXMethodDecl",
-              "line": 107,
+              "line": 108,
               "signature": "Status setParameters(const TransientParameters&) noexcept;",
               "parameters": [
                 {
@@ -6066,7 +6066,7 @@
             {
               "name": "cydsp::TransientShaper::process",
               "kind": "CXXMethodDecl",
-              "line": 108,
+              "line": 109,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -6086,7 +6086,7 @@
             {
               "name": "cydsp::TransientShaper::processGain",
               "kind": "CXXMethodDecl",
-              "line": 111,
+              "line": 112,
               "signature": "Status processGain(AudioBlock<const T> detector, AudioBlock<T> gains) noexcept;",
               "parameters": [
                 {
@@ -6106,7 +6106,7 @@
             {
               "name": "cydsp::TransientShaper::reset",
               "kind": "CXXMethodDecl",
-              "line": 112,
+              "line": 113,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -6117,19 +6117,19 @@
         {
           "name": "cydsp::MultibandMode",
           "kind": "EnumDecl",
-          "line": 119,
+          "line": 120,
           "signature": "enum class MultibandMode { bypass, compressor, saturator };"
         },
         {
           "name": "cydsp::MultibandDynamics",
           "kind": "CXXRecordDecl",
-          "line": 120,
+          "line": 121,
           "signature": "template <Sample T> class MultibandDynamics;",
           "members": [
             {
               "name": "cydsp::MultibandDynamics::MultibandDynamics<T>",
               "kind": "CXXConstructorDecl",
-              "line": 122,
+              "line": 123,
               "signature": "MultibandDynamics();",
               "parameters": [],
               "returnType": "",
@@ -6138,7 +6138,7 @@
             {
               "name": "cydsp::MultibandDynamics::~MultibandDynamics<T>",
               "kind": "CXXDestructorDecl",
-              "line": 123,
+              "line": 124,
               "signature": "~MultibandDynamics();",
               "parameters": [],
               "returnType": "",
@@ -6147,7 +6147,7 @@
             {
               "name": "cydsp::MultibandDynamics::MultibandDynamics<T>",
               "kind": "CXXConstructorDecl",
-              "line": 124,
+              "line": 125,
               "signature": "MultibandDynamics(MultibandDynamics&&) noexcept;",
               "parameters": [
                 {
@@ -6162,7 +6162,7 @@
             {
               "name": "cydsp::MultibandDynamics::operator=",
               "kind": "CXXMethodDecl",
-              "line": 125,
+              "line": 126,
               "signature": "MultibandDynamics& operator=(MultibandDynamics&&) noexcept;",
               "parameters": [
                 {
@@ -6177,7 +6177,7 @@
             {
               "name": "cydsp::MultibandDynamics::prepare",
               "kind": "CXXMethodDecl",
-              "line": 126,
+              "line": 127,
               "signature": "Status prepare(const ProcessSpec&, std::span<const double> crossoversHz, std::size_t taps = 129, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -6207,7 +6207,7 @@
             {
               "name": "cydsp::MultibandDynamics::setBand",
               "kind": "CXXMethodDecl",
-              "line": 129,
+              "line": 130,
               "signature": "Status setBand(std::size_t, MultibandMode, const DynamicsParameters& = {}, const SaturationParameters& = {}) noexcept;",
               "parameters": [
                 {
@@ -6237,7 +6237,7 @@
             {
               "name": "cydsp::MultibandDynamics::process",
               "kind": "CXXMethodDecl",
-              "line": 131,
+              "line": 132,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -6257,7 +6257,7 @@
             {
               "name": "cydsp::MultibandDynamics::reset",
               "kind": "CXXMethodDecl",
-              "line": 132,
+              "line": 133,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -6266,7 +6266,7 @@
             {
               "name": "cydsp::MultibandDynamics::latencyFrames",
               "kind": "CXXMethodDecl",
-              "line": 133,
+              "line": 134,
               "signature": "std::size_t latencyFrames() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -6277,13 +6277,13 @@
         {
           "name": "cydsp::TruePeakLimiter",
           "kind": "CXXRecordDecl",
-          "line": 143,
+          "line": 144,
           "signature": "template <Sample T> class TruePeakLimiter;",
           "members": [
             {
               "name": "cydsp::TruePeakLimiter::TruePeakLimiter<T>",
               "kind": "CXXConstructorDecl",
-              "line": 145,
+              "line": 146,
               "signature": "TruePeakLimiter();",
               "parameters": [],
               "returnType": "",
@@ -6292,7 +6292,7 @@
             {
               "name": "cydsp::TruePeakLimiter::~TruePeakLimiter<T>",
               "kind": "CXXDestructorDecl",
-              "line": 146,
+              "line": 147,
               "signature": "~TruePeakLimiter();",
               "parameters": [],
               "returnType": "",
@@ -6301,7 +6301,7 @@
             {
               "name": "cydsp::TruePeakLimiter::TruePeakLimiter<T>",
               "kind": "CXXConstructorDecl",
-              "line": 147,
+              "line": 148,
               "signature": "TruePeakLimiter(TruePeakLimiter&&) noexcept;",
               "parameters": [
                 {
@@ -6316,7 +6316,7 @@
             {
               "name": "cydsp::TruePeakLimiter::operator=",
               "kind": "CXXMethodDecl",
-              "line": 148,
+              "line": 149,
               "signature": "TruePeakLimiter& operator=(TruePeakLimiter&&) noexcept;",
               "parameters": [
                 {
@@ -6331,7 +6331,7 @@
             {
               "name": "cydsp::TruePeakLimiter::prepare",
               "kind": "CXXMethodDecl",
-              "line": 149,
+              "line": 150,
               "signature": "Status prepare(const ProcessSpec&, unsigned oversampling = 4, double lookAheadMs = 5, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -6361,7 +6361,7 @@
             {
               "name": "cydsp::TruePeakLimiter::setParameters",
               "kind": "CXXMethodDecl",
-              "line": 152,
+              "line": 153,
               "signature": "Status setParameters(double ceilingDbtp = -1, double releaseMs = 100, double marginDb = .5) noexcept;",
               "parameters": [
                 {
@@ -6386,7 +6386,7 @@
             {
               "name": "cydsp::TruePeakLimiter::process",
               "kind": "CXXMethodDecl",
-              "line": 154,
+              "line": 155,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -6406,7 +6406,7 @@
             {
               "name": "cydsp::TruePeakLimiter::reset",
               "kind": "CXXMethodDecl",
-              "line": 155,
+              "line": 156,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -6415,7 +6415,7 @@
             {
               "name": "cydsp::TruePeakLimiter::latencyFrames",
               "kind": "CXXMethodDecl",
-              "line": 156,
+              "line": 157,
               "signature": "double latencyFrames() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -10111,7 +10111,7 @@
     },
     {
       "header": "cydsp/processors/EchoCanceller.h",
-      "sha256": "405f6ba17780984d6011d751ed789023e4b29b3b6909b717a2ea0997635132f6",
+      "sha256": "6197904539062d137c26709b6d742b1451cacfd894dd93d04f9f2a026d77b8e1",
       "symbols": [
         {
           "name": "cydsp::EchoCancellationConfig",
@@ -10362,7 +10362,7 @@
             {
               "name": "cydsp::EchoCanceller::process",
               "kind": "CXXMethodDecl",
-              "line": 30,
+              "line": 31,
               "signature": "Status process(AudioBlock<const T> farEnd, AudioBlock<const T> microphones, AudioBlock<T> residual) noexcept;",
               "parameters": [
                 {
@@ -10387,7 +10387,7 @@
             {
               "name": "cydsp::EchoCanceller::metrics",
               "kind": "CXXMethodDecl",
-              "line": 32,
+              "line": 33,
               "signature": "EchoCancellationMetrics metrics() const noexcept;",
               "parameters": [],
               "returnType": "EchoCancellationMetrics",
@@ -10396,7 +10396,7 @@
             {
               "name": "cydsp::EchoCanceller::coefficients",
               "kind": "CXXMethodDecl",
-              "line": 33,
+              "line": 34,
               "signature": "std::span<const double> coefficients(std::size_t channel) const noexcept;",
               "parameters": [
                 {
@@ -10411,7 +10411,7 @@
             {
               "name": "cydsp::EchoCanceller::reset",
               "kind": "CXXMethodDecl",
-              "line": 34,
+              "line": 35,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11192,18 +11192,18 @@
     },
     {
       "header": "cydsp/processors/Fir.h",
-      "sha256": "7ffcdde94277c1a4385201e34aa46c77af31daf4378340f34abcf7a15c260fac",
+      "sha256": "798c067359237a549e743f07e2b345ae949adda3a356c95a79214880470eacac",
       "symbols": [
         {
           "name": "cydsp::Fir",
           "kind": "CXXRecordDecl",
-          "line": 11,
+          "line": 12,
           "signature": "template <Sample T> requires(!std::is_const_v<T>) class Fir;",
           "members": [
             {
               "name": "cydsp::Fir::Fir<T>",
               "kind": "CXXConstructorDecl",
-              "line": 13,
+              "line": 14,
               "signature": "Fir() = default;",
               "parameters": [],
               "returnType": "",
@@ -11212,7 +11212,7 @@
             {
               "name": "cydsp::Fir::Fir<T>",
               "kind": "CXXConstructorDecl",
-              "line": 14,
+              "line": 15,
               "signature": "Fir(const Fir&) = delete;",
               "parameters": [
                 {
@@ -11227,7 +11227,7 @@
             {
               "name": "cydsp::Fir::operator=",
               "kind": "CXXMethodDecl",
-              "line": 15,
+              "line": 16,
               "signature": "Fir& operator=(const Fir&) = delete;",
               "parameters": [
                 {
@@ -11242,7 +11242,7 @@
             {
               "name": "cydsp::Fir::Fir<T>",
               "kind": "CXXConstructorDecl",
-              "line": 16,
+              "line": 17,
               "signature": "Fir(Fir&& other) noexcept;",
               "parameters": [
                 {
@@ -11257,7 +11257,7 @@
             {
               "name": "cydsp::Fir::operator=",
               "kind": "CXXMethodDecl",
-              "line": 19,
+              "line": 20,
               "signature": "Fir& operator=(Fir&& other) noexcept;",
               "parameters": [
                 {
@@ -11272,7 +11272,7 @@
             {
               "name": "cydsp::Fir::prepare",
               "kind": "CXXMethodDecl",
-              "line": 26,
+              "line": 27,
               "signature": "Status prepare(const ProcessSpec&, std::span<const T> coefficients, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -11297,7 +11297,7 @@
             {
               "name": "cydsp::Fir::reset",
               "kind": "CXXMethodDecl",
-              "line": 28,
+              "line": 29,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11306,7 +11306,7 @@
             {
               "name": "cydsp::Fir::process",
               "kind": "CXXMethodDecl",
-              "line": 29,
+              "line": 30,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -11326,7 +11326,7 @@
             {
               "name": "cydsp::Fir::taps",
               "kind": "CXXMethodDecl",
-              "line": 30,
+              "line": 31,
               "signature": "std::size_t taps() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -11335,7 +11335,7 @@
             {
               "name": "cydsp::Fir::backend",
               "kind": "CXXMethodDecl",
-              "line": 33,
+              "line": 34,
               "signature": "CpuBackend backend() const noexcept;",
               "parameters": [],
               "returnType": "CpuBackend",
@@ -11448,7 +11448,7 @@
     },
     {
       "header": "cydsp/processors/Generators.h",
-      "sha256": "b620f18130d07b472dc1bebf046d8fdbf20ca22b5f5cc9018a9387f94e9da858",
+      "sha256": "649ae7868a50fc2d13d4f685a584a3856d1d353ec72f4c9d17da0b00f355a33c",
       "symbols": [
         {
           "name": "cydsp::AdsrParameters",
@@ -11514,7 +11514,7 @@
             {
               "name": "cydsp::Adsr::setParameters",
               "kind": "CXXMethodDecl",
-              "line": 12,
+              "line": 14,
               "signature": "Status setParameters(const AdsrParameters&) noexcept;",
               "parameters": [
                 {
@@ -11529,7 +11529,7 @@
             {
               "name": "cydsp::Adsr::reset",
               "kind": "CXXMethodDecl",
-              "line": 13,
+              "line": 15,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11538,7 +11538,7 @@
             {
               "name": "cydsp::Adsr::noteOn",
               "kind": "CXXMethodDecl",
-              "line": 14,
+              "line": 16,
               "signature": "void noteOn() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11547,7 +11547,7 @@
             {
               "name": "cydsp::Adsr::noteOff",
               "kind": "CXXMethodDecl",
-              "line": 15,
+              "line": 17,
               "signature": "void noteOff() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11556,7 +11556,7 @@
             {
               "name": "cydsp::Adsr::next",
               "kind": "CXXMethodDecl",
-              "line": 16,
+              "line": 18,
               "signature": "double next() noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -11565,7 +11565,7 @@
             {
               "name": "cydsp::Adsr::process",
               "kind": "CXXMethodDecl",
-              "line": 18,
+              "line": 20,
               "signature": "void process(std::span<float> output) noexcept;",
               "parameters": [
                 {
@@ -11580,7 +11580,7 @@
             {
               "name": "cydsp::Adsr::process",
               "kind": "CXXMethodDecl",
-              "line": 19,
+              "line": 21,
               "signature": "void process(std::span<double> output) noexcept;",
               "parameters": [
                 {
@@ -11595,7 +11595,7 @@
             {
               "name": "cydsp::Adsr::active",
               "kind": "CXXMethodDecl",
-              "line": 20,
+              "line": 22,
               "signature": "bool active() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -11604,7 +11604,7 @@
             {
               "name": "cydsp::Adsr::value",
               "kind": "CXXMethodDecl",
-              "line": 23,
+              "line": 25,
               "signature": "double value() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -11615,19 +11615,19 @@
         {
           "name": "cydsp::Waveform",
           "kind": "EnumDecl",
-          "line": 36,
+          "line": 42,
           "signature": "enum class Waveform { sine, triangle, saw, square, whiteNoise };"
         },
         {
           "name": "cydsp::Oscillator",
           "kind": "CXXRecordDecl",
-          "line": 37,
+          "line": 43,
           "signature": "template <Sample T> class Oscillator;",
           "members": [
             {
               "name": "cydsp::Oscillator::prepare",
               "kind": "CXXMethodDecl",
-              "line": 39,
+              "line": 45,
               "signature": "Status prepare(const ProcessSpec&) noexcept;",
               "parameters": [
                 {
@@ -11642,7 +11642,7 @@
             {
               "name": "cydsp::Oscillator::setFrequency",
               "kind": "CXXMethodDecl",
-              "line": 40,
+              "line": 46,
               "signature": "Status setFrequency(double hz) noexcept;",
               "parameters": [
                 {
@@ -11657,7 +11657,7 @@
             {
               "name": "cydsp::Oscillator::setWaveform",
               "kind": "CXXMethodDecl",
-              "line": 41,
+              "line": 47,
               "signature": "void setWaveform(Waveform value) noexcept;",
               "parameters": [
                 {
@@ -11672,7 +11672,7 @@
             {
               "name": "cydsp::Oscillator::reset",
               "kind": "CXXMethodDecl",
-              "line": 44,
+              "line": 50,
               "signature": "void reset(double phase = 0) noexcept;",
               "parameters": [
                 {
@@ -11687,7 +11687,7 @@
             {
               "name": "cydsp::Oscillator::next",
               "kind": "CXXMethodDecl",
-              "line": 45,
+              "line": 51,
               "signature": "T next() noexcept;",
               "parameters": [],
               "returnType": "T",
@@ -11696,7 +11696,7 @@
             {
               "name": "cydsp::Oscillator::process",
               "kind": "CXXMethodDecl",
-              "line": 46,
+              "line": 52,
               "signature": "Status process(AudioBlock<T> output, bool add = false) noexcept;",
               "parameters": [
                 {
@@ -14055,7 +14055,7 @@
     },
     {
       "header": "cydsp/processors/Oversampler.h",
-      "sha256": "807f561d9f61a7082952951735690b32290ba4cca8cd3efa3dbc75894a4ad8ed",
+      "sha256": "808e6140923dfb14e78ef98a68e15254d5864439441155e8623e442d4d3d6218",
       "symbols": [
         {
           "name": "cydsp::OversamplingMode",
@@ -14066,13 +14066,13 @@
         {
           "name": "cydsp::Oversampler",
           "kind": "CXXRecordDecl",
-          "line": 10,
+          "line": 12,
           "signature": "template <Sample T> class Oversampler;",
           "members": [
             {
               "name": "cydsp::Oversampler::Oversampler<T>",
               "kind": "CXXConstructorDecl",
-              "line": 12,
+              "line": 14,
               "signature": "Oversampler();",
               "parameters": [],
               "returnType": "",
@@ -14081,7 +14081,7 @@
             {
               "name": "cydsp::Oversampler::~Oversampler<T>",
               "kind": "CXXDestructorDecl",
-              "line": 13,
+              "line": 15,
               "signature": "~Oversampler();",
               "parameters": [],
               "returnType": "",
@@ -14090,7 +14090,7 @@
             {
               "name": "cydsp::Oversampler::Oversampler<T>",
               "kind": "CXXConstructorDecl",
-              "line": 14,
+              "line": 16,
               "signature": "Oversampler(Oversampler&&) noexcept;",
               "parameters": [
                 {
@@ -14105,7 +14105,7 @@
             {
               "name": "cydsp::Oversampler::operator=",
               "kind": "CXXMethodDecl",
-              "line": 15,
+              "line": 17,
               "signature": "Oversampler& operator=(Oversampler&&) noexcept;",
               "parameters": [
                 {
@@ -14120,7 +14120,7 @@
             {
               "name": "cydsp::Oversampler::prepare",
               "kind": "CXXMethodDecl",
-              "line": 16,
+              "line": 18,
               "signature": "Status prepare(const ProcessSpec&, unsigned factor = 2, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -14145,7 +14145,7 @@
             {
               "name": "cydsp::Oversampler::prepare",
               "kind": "CXXMethodDecl",
-              "line": 18,
+              "line": 20,
               "signature": "Status prepare(const ProcessSpec&, unsigned factor, OversamplingMode, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -14175,7 +14175,7 @@
             {
               "name": "cydsp::Oversampler::linearPhase",
               "kind": "CXXMethodDecl",
-              "line": 20,
+              "line": 22,
               "signature": "bool linearPhase() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -14184,7 +14184,7 @@
             {
               "name": "cydsp::Oversampler::latencyAtDcFrames",
               "kind": "CXXMethodDecl",
-              "line": 21,
+              "line": 23,
               "signature": "double latencyAtDcFrames() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -14193,7 +14193,7 @@
             {
               "name": "cydsp::Oversampler::processUp",
               "kind": "CXXMethodDecl",
-              "line": 22,
+              "line": 24,
               "signature": "Status processUp(AudioBlock<const T>, AudioBlock<T>& highRateBlock) noexcept;",
               "parameters": [
                 {
@@ -14213,7 +14213,7 @@
             {
               "name": "cydsp::Oversampler::processDown",
               "kind": "CXXMethodDecl",
-              "line": 23,
+              "line": 25,
               "signature": "Status processDown(AudioBlock<T> output) noexcept;",
               "parameters": [
                 {
@@ -14228,7 +14228,7 @@
             {
               "name": "cydsp::Oversampler::reset",
               "kind": "CXXMethodDecl",
-              "line": 24,
+              "line": 26,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -14237,7 +14237,7 @@
             {
               "name": "cydsp::Oversampler::factor",
               "kind": "CXXMethodDecl",
-              "line": 25,
+              "line": 27,
               "signature": "unsigned factor() const noexcept;",
               "parameters": [],
               "returnType": "unsigned int",
@@ -14246,7 +14246,7 @@
             {
               "name": "cydsp::Oversampler::latencyFrames",
               "kind": "CXXMethodDecl",
-              "line": 26,
+              "line": 28,
               "signature": "std::size_t latencyFrames() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -26614,7 +26614,7 @@
     },
     {
       "header": "cydsp/synthesis/SourceBatch.h",
-      "sha256": "8443b7179233181bd2226635684d1c9041984593f22c0c31f1218dcd49b68652",
+      "sha256": "a9b8f1d42b59525392df289827fd23b86f99356f152ad65e2a02a69a193df363",
       "symbols": [
         {
           "name": "cydsp::BatchSourceKind",
@@ -26713,13 +26713,13 @@
         {
           "name": "cydsp::SourceBatch",
           "kind": "CXXRecordDecl",
-          "line": 20,
+          "line": 23,
           "signature": "template <Sample T> class SourceBatch;",
           "members": [
             {
               "name": "cydsp::SourceBatch::SourceBatch<T>",
               "kind": "CXXConstructorDecl",
-              "line": 22,
+              "line": 25,
               "signature": "SourceBatch();",
               "parameters": [],
               "returnType": "",
@@ -26728,7 +26728,7 @@
             {
               "name": "cydsp::SourceBatch::~SourceBatch<T>",
               "kind": "CXXDestructorDecl",
-              "line": 23,
+              "line": 26,
               "signature": "~SourceBatch();",
               "parameters": [],
               "returnType": "",
@@ -26737,7 +26737,7 @@
             {
               "name": "cydsp::SourceBatch::SourceBatch<T>",
               "kind": "CXXConstructorDecl",
-              "line": 24,
+              "line": 27,
               "signature": "SourceBatch(SourceBatch&&) noexcept;",
               "parameters": [
                 {
@@ -26752,7 +26752,7 @@
             {
               "name": "cydsp::SourceBatch::operator=",
               "kind": "CXXMethodDecl",
-              "line": 25,
+              "line": 28,
               "signature": "SourceBatch& operator=(SourceBatch&&) noexcept;",
               "parameters": [
                 {
@@ -26767,7 +26767,7 @@
             {
               "name": "cydsp::SourceBatch::prepare",
               "kind": "CXXMethodDecl",
-              "line": 26,
+              "line": 29,
               "signature": "Status prepare(const ProcessSpec& output, std::size_t maximumVoices, std::span<const Wavetable<T>* const> tables = {}, std::span<const SampleData<T>* const> samples = {}, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -26802,7 +26802,7 @@
             {
               "name": "cydsp::SourceBatch::start",
               "kind": "CXXMethodDecl",
-              "line": 30,
+              "line": 33,
               "signature": "Status start(std::size_t slot, const BatchSource&) noexcept;",
               "parameters": [
                 {
@@ -26822,7 +26822,7 @@
             {
               "name": "cydsp::SourceBatch::stop",
               "kind": "CXXMethodDecl",
-              "line": 31,
+              "line": 34,
               "signature": "Status stop(std::size_t slot) noexcept;",
               "parameters": [
                 {
@@ -26837,7 +26837,7 @@
             {
               "name": "cydsp::SourceBatch::setPosition",
               "kind": "CXXMethodDecl",
-              "line": 34,
+              "line": 37,
               "signature": "Status setPosition(std::size_t slot, Vec3, int ambisonicOrder = -1) noexcept;",
               "parameters": [
                 {
@@ -26862,7 +26862,7 @@
             {
               "name": "cydsp::SourceBatch::process",
               "kind": "CXXMethodDecl",
-              "line": 35,
+              "line": 38,
               "signature": "Status process(AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -26877,7 +26877,7 @@
             {
               "name": "cydsp::SourceBatch::reset",
               "kind": "CXXMethodDecl",
-              "line": 36,
+              "line": 39,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -26886,7 +26886,7 @@
             {
               "name": "cydsp::SourceBatch::activeVoices",
               "kind": "CXXMethodDecl",
-              "line": 37,
+              "line": 40,
               "signature": "std::size_t activeVoices() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -26895,7 +26895,7 @@
             {
               "name": "cydsp::SourceBatch::backend",
               "kind": "CXXMethodDecl",
-              "line": 38,
+              "line": 41,
               "signature": "CpuBackend backend() const noexcept;",
               "parameters": [],
               "returnType": "CpuBackend",
@@ -26907,18 +26907,18 @@
     },
     {
       "header": "cydsp/synthesis/Wavetable.h",
-      "sha256": "3feb4f868ce1dcd20e8860ba5cc752bd76a7a504afe96666dfa381f24f07ced4",
+      "sha256": "40d0034b970e0d0d7d869ed8d92671e684214d6e6a23b12df4c404a8a9eff709",
       "symbols": [
         {
           "name": "cydsp::Wavetable",
           "kind": "CXXRecordDecl",
-          "line": 9,
+          "line": 11,
           "signature": "template <Sample T> class Wavetable;",
           "members": [
             {
               "name": "cydsp::Wavetable::Wavetable<T>",
               "kind": "CXXConstructorDecl",
-              "line": 11,
+              "line": 13,
               "signature": "Wavetable();",
               "parameters": [],
               "returnType": "",
@@ -26927,7 +26927,7 @@
             {
               "name": "cydsp::Wavetable::~Wavetable<T>",
               "kind": "CXXDestructorDecl",
-              "line": 12,
+              "line": 14,
               "signature": "~Wavetable();",
               "parameters": [],
               "returnType": "",
@@ -26936,7 +26936,7 @@
             {
               "name": "cydsp::Wavetable::Wavetable<T>",
               "kind": "CXXConstructorDecl",
-              "line": 13,
+              "line": 15,
               "signature": "Wavetable(Wavetable&&) noexcept;",
               "parameters": [
                 {
@@ -26951,7 +26951,7 @@
             {
               "name": "cydsp::Wavetable::operator=",
               "kind": "CXXMethodDecl",
-              "line": 14,
+              "line": 16,
               "signature": "Wavetable& operator=(Wavetable&&) noexcept;",
               "parameters": [
                 {
@@ -26966,7 +26966,7 @@
             {
               "name": "cydsp::Wavetable::prepare",
               "kind": "CXXMethodDecl",
-              "line": 15,
+              "line": 17,
               "signature": "Status prepare(std::span<const T> cycle, CpuBackend = CpuBackend::automatic) noexcept;",
               "parameters": [
                 {
@@ -26986,7 +26986,7 @@
             {
               "name": "cydsp::Wavetable::value",
               "kind": "CXXMethodDecl",
-              "line": 16,
+              "line": 18,
               "signature": "T value(double phase, double frequency, double sampleRate) const noexcept;",
               "parameters": [
                 {
@@ -27011,7 +27011,7 @@
             {
               "name": "cydsp::Wavetable::size",
               "kind": "CXXMethodDecl",
-              "line": 17,
+              "line": 19,
               "signature": "std::size_t size() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -27020,7 +27020,7 @@
             {
               "name": "cydsp::Wavetable::levels",
               "kind": "CXXMethodDecl",
-              "line": 18,
+              "line": 20,
               "signature": "std::size_t levels() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
@@ -27031,13 +27031,13 @@
         {
           "name": "cydsp::WavetableOscillator",
           "kind": "CXXRecordDecl",
-          "line": 34,
+          "line": 38,
           "signature": "template <Sample T> class WavetableOscillator;",
           "members": [
             {
               "name": "cydsp::WavetableOscillator::prepare",
               "kind": "CXXMethodDecl",
-              "line": 36,
+              "line": 40,
               "signature": "Status prepare(const ProcessSpec&, const Wavetable<T>&) noexcept;",
               "parameters": [
                 {
@@ -27057,7 +27057,7 @@
             {
               "name": "cydsp::WavetableOscillator::setFrequency",
               "kind": "CXXMethodDecl",
-              "line": 37,
+              "line": 41,
               "signature": "Status setFrequency(double) noexcept;",
               "parameters": [
                 {
@@ -27072,7 +27072,7 @@
             {
               "name": "cydsp::WavetableOscillator::reset",
               "kind": "CXXMethodDecl",
-              "line": 38,
+              "line": 42,
               "signature": "void reset(double phase = 0) noexcept;",
               "parameters": [
                 {
@@ -27087,7 +27087,7 @@
             {
               "name": "cydsp::WavetableOscillator::next",
               "kind": "CXXMethodDecl",
-              "line": 39,
+              "line": 43,
               "signature": "T next() noexcept;",
               "parameters": [],
               "returnType": "T",
@@ -27096,7 +27096,7 @@
             {
               "name": "cydsp::WavetableOscillator::process",
               "kind": "CXXMethodDecl",
-              "line": 40,
+              "line": 44,
               "signature": "Status process(AudioBlock<T>, bool add = false) noexcept;",
               "parameters": [
                 {

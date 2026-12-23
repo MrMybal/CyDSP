@@ -213,6 +213,10 @@ et 1 à 8 microphones. Chaque microphone utilise un chemin FIR NLMS indépendant
 (jusqu’à 4096 taps) avec prédiction/résidu. Les dots **et les mises à jour des
 coefficients** réutilisent maintenant les noyaux SIMD d’`AdaptiveFilter`.
 
+Le résidu peut remplacer les échantillons de chaque canal micro exactement
+au même emplacement. Évitez tout chevauchement partiel avec les entrées micro
+et gardez la sortie entièrement séparée du signal de référence.
+
 Le délai de référence, jusqu’à 0,5 s, est fourni par l’hôte. Il doit aligner les
 horloges et traiter les dérives. Après l’apprentissage initial, la puissance
 résiduelle et la cohérence prédiction/microphone commandent un gel lié des

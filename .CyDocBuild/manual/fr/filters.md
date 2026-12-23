@@ -5,7 +5,7 @@ description: Choisir biquads, cascades, FIR, TPT ou ladder.
 section: Traitement audio / Filtres et niveaux
 kind: guide
 order: 10
-sourceRevision: 1
+sourceRevision: 2
 previous: mixing
 next: filter-design
 ---
@@ -32,7 +32,9 @@ Biquad partage les coefficients entre canaux, avec historiques indépendants. Bi
 
 SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvelle cible de durée non nulle pendant le fondu remplace la cible suivante en attente ; une modification immédiate annule les transitions. Reset efface l’état et rejoint la dernière cible.
 
-FIR applique h[0] causalement à l’échantillon courant. TptFilter et LadderFilter proposent les réponses à variables d’état/ladder ; LinkwitzRiley sépare les bandes. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de phase/groupe d’un IIR dépend de la fréquence ; ce n’est généralement pas un retard entier unique.
+`Fir` multiplie l’échantillon courant par `h[0]` sans ajouter de latence de bloc. AVX2 et AVX-512 traitent des groupes de 16 échantillons par canal. Le découpage du flux en blocs peut modifier les derniers bits. Utilisez une tolérance numérique pour comparer les rendus obtenus avec différentes tailles de bloc.
+
+`TptFilter` et `LadderFilter` proposent des filtres à variables d’état et en échelle. `LinkwitzRiley` sépare les bandes en double précision même pour un signal `float`. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de groupe d’un IIR dépend de la fréquence.
 
 ## API publique {#api}
 

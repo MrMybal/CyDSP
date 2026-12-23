@@ -13,8 +13,10 @@ implementations selected inside that architecture, not interchangeable CPU ABIs.
 CMake uses the target compiler architecture on MSVC, including Visual Studio cross
 builds, before falling back to CMAKE_SYSTEM_PROCESSOR.
 
-ISA flags apply only to the matching implementation translation unit. Baseline
-CPU detection and processors have no AVX instruction-set option. x86 means a modern 32-bit SSE2
+ISA flags apply only to the matching implementation translation unit. Helpers
+compiled for AVX2, AVX-512 or SVE have internal linkage so the linker cannot
+select a wide instruction set for a baseline call. CPU detection and baseline
+processors have no AVX instruction-set option. x86 means a modern 32-bit SSE2
 platform; pre-SSE2 systems are outside the supported baseline. x64 uses its SSE2
 baseline. Disabling explicit SIMD does not remove compiler/ABI baseline instructions.
 
@@ -222,12 +224,19 @@ Convolution reuses real FFT and complex multiply-accumulate kernels. Each channe
 has independent input/history/overlap; one immutable IR spectrum is shared. A whole
 partition's older-history products are scheduled across its input frames with a
 bounded integer-debt recurrence. Only the current partition product and transforms
-remain at the boundary, so callback cost still has FFT peaks. Added latency stays P. Direct FIR instead uses duplicated
-ring history and vector dot kernels without added block buffering. HybridConvolver
-uses a direct P-tap head and a partitioned tail starting at IR offset P. The tail
-processor's existing P-frame buffering supplies exactly that offset, so the combined
-output has no added block latency. It computes the tail before an in-place head
-can overwrite caller input, using prepared planar scratch.
+remain at the boundary, so callback cost still has FFT peaks. Added latency stays P.
+
+`Fir` stores a contiguous window per channel and captures up to 64 input frames
+before writing output. When the next tile would exceed the buffer, it copies the
+last `taps() - 1` samples to the front. AVX2 and AVX-512 evaluate groups of 16
+frames together. The remaining frames use individual dot products. The different
+summation orders can change the last bits when the host changes block boundaries.
+Neither path adds buffering latency.
+
+HybridConvolver uses a direct P-tap head and a partitioned tail starting at
+IR offset P. The tail processor's existing P-frame buffering supplies exactly
+that offset, so the combined output has no added block latency. Prepared planar
+scratch lets it compute the tail before an in-place head overwrites caller input.
 
 The resampler uses a bounded rational phase remainder, a normalized sinc phase table,
 linear interpolation between adjacent table rows, and duplicated per-channel input

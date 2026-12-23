@@ -5,7 +5,7 @@ description: Separate algorithm availability from target and model assumptions.
 section: Reference / Help and limits
 kind: guide
 order: 41
-revision: 2
+revision: 3
 previous:
 next: licensing
 ---
@@ -15,14 +15,15 @@ next: licensing
 | Target | Current scope |
 | --- | --- |
 | Windows x64 | MSVC/clang-cl runtime coverage; supported compiled SSE2/AVX2/AVX-512 paths depend on CPU/OS. |
-| Android ARM64 | Runtime coverage on Quest 3 with NEON; it has no SVE. |
+| Android ARM64 | The current code compiles and links. Quest 3 execution with NEON covers an earlier revision. Quest 3 has no SVE. |
 | Windows ARM64 | Static compilation coverage; device execution remains to validate. |
 | Linux x64 | Ubuntu 24.04 VirtualBox runtime coverage with GCC 13 and Clang 18/libc++; SSE2/AVX2 and scalar, including address/undefined-behavior sanitizers. |
 | Linux ARM64 / SVE | QEMU user-mode execution inside the x64 VM, NEON and SVE at 128, 384 and 2048 bits. Native Linux ARM64/SVE hardware remains to validate. |
 | macOS | Source target; execution remains to validate for this version. |
-| x86 / ARM32 | Compatibility paths exist; they were not rerun for this snapshot. ARM32 double kernels can fall back to scalar. |
+| Windows x86 | MSVC runtime coverage with an SSE2 baseline. |
+| ARM32 | Compatibility path. Double-precision kernels can fall back to scalar. Execution remains to be checked for this revision. |
 
-No ABI is interchangeable with another. Version 0.4.7 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
+The Linux results above predate the changes after 0.4.7. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
 
 ## Prepared capacities {#capacities}
 

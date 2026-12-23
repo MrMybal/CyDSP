@@ -5,7 +5,7 @@ description: Import measurements optionally; prepare quality and portable caches
 section: Spatial audio
 kind: guide
 order: 43
-revision: 2
+revision: 3
 previous: hrtf
 next: ambisonics
 parent: hrtf
@@ -52,7 +52,9 @@ The complete SDK backend supports superblocks 0/2/3, object headers 1/2, compact
 
 The compact reader covers object header v2, layout v3, legacy chunk B-tree v1 with shuffle then deflate (other filter pipelines fail), contiguous arrays and supported compact/dense metadata. Use complete for old object header v1 or modern layout/index v4. Compact converts arrays to float32. SofaHrtf64 therefore requires complete or explicit allowPrecisionLoss=true. Reports disclose precision reduction; float output deliberately narrows float64 input. A noexcept inflate callback may use host zlib; it must return ok only for an exact output size and checksum-verified zlib stream.
 
-Default limits: 128 MiB file, 512 MiB decoded buffers, 64 KiB metadata, 100000 points, 32768 taps. Samples and output coordinate/delay arrays share a budget. The compact parser also bounds allocations, read iterations and recursion. These are CyDSP buffer bounds, not a process-wide cap on SDK caches, file-image copies and temporary FFT storage. Use the host worker/sandbox's overall resource limits for untrusted imports.
+By default, CyDSP accepts files up to 128 MiB, 512 MiB of decoded buffers, 64 KiB of metadata, 100000 points and 32768 taps. Samples, coordinates and delays share the decoded buffer budget. The compact reader limits allocations and read iterations and rejects excessive nesting, oversized objects and out-of-range chunk indices.
+
+SDK caches, file copies and temporary FFT storage can consume additional memory. Set resource limits on the host worker or sandbox when importing untrusted files.
 
 ## Preparation and quality {#prepare}
 

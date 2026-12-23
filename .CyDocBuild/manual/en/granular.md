@@ -5,7 +5,7 @@ description: Schedule bounded grains and reproducible clouds.
 section: Sound generation
 kind: guide
 order: 24
-revision: 1
+revision: 2
 previous: sampling
 next: sources
 parent: synthesis
@@ -16,6 +16,8 @@ parent: synthesis
 Granulator prepares mono/stereo output from a prepared mono/stereo SampleData source. maximumGrains is 1–4096, default 128. The source is borrowed: keep the object and sample data alive, stable and unchanged until processing stops and the granulator is reset/reprepared.
 
 GrainParameters specify positionSeconds, durationMs, signed pitchRatio, gain, pan, envelope, interpolation and wrap. Negative ratio reads backwards. Source/output sample-rate conversion is applied separately. Hann, triangular and rectangular envelopes have different click/spectrum behavior. Grain contributions sum without automatic limiting.
+
+With `wrap` enabled, a forward grain resumes at `loopStart() + loopCrossfade()` after crossing the loop end. The crossfade has already played those first frames. Without a [sample loop](doc:sampling#loops), `wrap` repeats the entire sample.
 
 trigger accepts an offset in output frames below maxBlockFrames. Shorter later calls carry remaining delay forward. A full pool returns update_queue_full rather than stealing voices. activeGrains includes pending grains; droppedGrains counts rejected automatic cloud events.
 

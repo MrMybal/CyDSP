@@ -96,7 +96,9 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
-Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Match headers and archive; rebuild consumers after object-layout changes. Package compatibility is limited to one minor version. Compile-time constants/macros are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
+Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
+
+**Upgrading from 0.4.7.** The development headers change the size of `Fir` and `Adsr` while the package still reports 0.4.7. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
 
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
 
@@ -135,11 +137,13 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
-Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. Faites correspondre en-têtes et archive ; recompilez les consommateurs après changement de disposition des objets. La compatibilité du package est limitée à une version mineure. Les constantes/macros de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
+Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
+
+**Mise à jour depuis la 0.4.7.** Les en-têtes de développement modifient la taille de `Fir` et d’`Adsr` alors que le paquet indique toujours 0.4.7. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=3)
+''',revision=4)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -498,7 +502,9 @@ Biquad shares coefficients across channels with independent histories. BiquadBan
 
 SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-duration target during a fade coalesces to the latest following target; zero-duration edits cancel transitions. Reset clears state and snaps to the latest target.
 
-FIR uses causal h[0] on the current sample. TptFilter and LadderFilter offer state-variable/ladder responses; LinkwitzRiley splits bands. Use [filter design](doc:filter-design) for high-order families and complementary FIR bands. IIR phase/group delay is frequency dependent; it is not generally one integer delay.
+`Fir` multiplies the current sample by `h[0]` without adding block latency. AVX2 and AVX-512 process groups of 16 frames together. Splitting the same stream into different blocks can change the last bits. Use a numerical tolerance when comparing renders across block sizes.
+
+`TptFilter` and `LadderFilter` offer state-variable and ladder responses. `LinkwitzRiley` splits bands using double precision even for `float` audio. See [filter design](doc:filter-design) for high-order families and complementary FIR bands. IIR group delay varies with frequency.
 ''',r'''
 ## Coefficients et état {#biquad}
 
@@ -522,8 +528,10 @@ Biquad partage les coefficients entre canaux, avec historiques indépendants. Bi
 
 SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvelle cible de durée non nulle pendant le fondu remplace la cible suivante en attente ; une modification immédiate annule les transitions. Reset efface l’état et rejoint la dernière cible.
 
-FIR applique h[0] causalement à l’échantillon courant. TptFilter et LadderFilter proposent les réponses à variables d’état/ladder ; LinkwitzRiley sépare les bandes. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de phase/groupe d’un IIR dépend de la fréquence ; ce n’est généralement pas un retard entier unique.
-''')
+`Fir` multiplie l’échantillon courant par `h[0]` sans ajouter de latence de bloc. AVX2 et AVX-512 traitent des groupes de 16 échantillons par canal. Le découpage du flux en blocs peut modifier les derniers bits. Utilisez une tolérance numérique pour comparer les rendus obtenus avec différentes tailles de bloc.
+
+`TptFilter` et `LadderFilter` proposent des filtres à variables d’état et en échelle. `LinkwitzRiley` sépare les bandes en double précision même pour un signal `float`. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de groupe d’un IIR dépend de la fréquence.
+''',revision=2)
 
 add('filter-design','Filter design and multiband banks','Conception des filtres et banques multibandes','Prepare higher-order IIR, linear/minimum-phase FIR and splits.','Préparer IIR d’ordre élevé, FIR linéaires/minimales et séparations.','filters',r'''
 ## IIR families {#iir}
@@ -592,6 +600,8 @@ Hysteresis is a bounded play operator followed by tanh, not a physical magnetiza
 
 DynamicEqualizer uses unity-peak bandpass corrections cascaded per band, with independent detectors driven by the original sidechain. It supports up to 16 bands; rangeDb may cut or boost. This is not interchangeable with every dynamic bell topology. DeEsser reuses one such band. MultibandDynamics uses complementary FIR splitting, up to 16 bands, with the FIR latency and no compressor look-ahead.
 
+`DynamicEqualizer::setBands` preserves the history of bands that stay in the list. If you remove a band and add it back, it starts with an empty history.
+
 TransientShaper compares fast/slow envelopes and applies attack/sustain controls with a maximum gain. processGain emits the corresponding linear gains and advances the same envelopes as process; do not call both for the same input event unless two advancements are intended. Its fast policy approximates the gain exponential; [quality selection](doc:quality#accuracy) remains local.
 
 ## True-peak limiting {#limiting}
@@ -608,12 +618,14 @@ L’hystérésis est un opérateur de jeu borné suivi de tanh, pas un solveur p
 
 DynamicEqualizer utilise des corrections passe-bande à crête unitaire, en cascade par bande, et des détecteurs indépendants alimentés par le sidechain original. Il accepte jusqu’à 16 bandes ; rangeDb peut atténuer ou amplifier. Il n’est pas interchangeable avec toute topologie d’égaliseur dynamique en cloche. DeEsser réutilise une bande. MultibandDynamics emploie une séparation FIR complémentaire, jusqu’à 16 bandes, avec la latence du FIR et sans anticipation du compresseur.
 
+`DynamicEqualizer::setBands` conserve l’historique des bandes maintenues dans la liste. Une bande retirée puis ajoutée de nouveau repart avec un historique vide.
+
 TransientShaper compare des enveloppes rapides/lentes et applique les contrôles attaque/sustain avec un gain maximal. processGain émet les gains linéaires correspondants et avance les mêmes enveloppes que process ; n’appelez pas les deux pour le même événement si un double avancement n’est pas voulu. Le mode fast approxime l’exponentielle du gain ; le [choix de précision](doc:quality#accuracy) reste local.
 
 ## Limitation true peak {#limiting}
 
 TruePeakLimiter utilise un suréchantillonnage 4x/8x, une anticipation liée et un filtrage FIR de retour. La marge par défaut est 0,5 dB. La latence est un double fractionnaire. Le plafond dépend du modèle de reconstruction/filtrage : évaluez les crêtes interéchantillons sur les contenus réels. Il ne promet ni certification broadcast ni borne universelle de crête analogique.
-''')
+''',revision=2)
 
 add('delay','Delay, history and interpolation','Délai, historique et interpolation','Read fractional history and choose delay transitions.','Lire l’historique fractionnaire et choisir les transitions de délai.','overview',r'''
 ## Shared history {#history}
@@ -840,11 +852,15 @@ Resampler uses a prepared Blackman-windowed sinc phase table. ResampleSpec decla
 
 The application owns a FIFO and may call with empty input to drain available output. `finish` supplies bounded zeros for the FIR tail and reports zero caller input consumed; after completion reset before a new stream. `setRates` is non-realtime and retains history and the scheduled next output.
 
+A successful `setRates` cancels any `setRatio` ramp and restores `inputRate / outputRate`, even when you pass the same rates again.
+
 ## Variable ratio and quality {#ratio}
 
 To use allocation-free `setRatio`, prepare minimumRatio/maximumRatio enclosing the nominal inputRate/outputRate. Ratios mean input frames per output frame; ramps count produced output frames. Filter cutoff stays safe for the complete prepared envelope, which can cost quality at gentler ratios.
 
 resampleSpecForQuality selects taps/phases and increases support for downsampling within the accepted cap. Oversampler provides FIR, half-band FIR or IIR up/down paths. Match input/output block capacities and account for latency; IIR phase cannot always be represented by one exact integer delay. FirRateConverter and DyadicFilterBank cover specialized integer/dyadic multirate layouts. No engine silently owns the surrounding stream queue.
+
+For a 48 kHz host, an up/down round trip in `fir` mode attenuates 20 kHz by about 1.5 dB and 21 kHz by 4.8 dB. Choose `halfBandFir` to keep attenuation below 0.4 dB at 21 kHz.
 ''',r'''
 ## La consommation n’est pas la taille du bloc {#counts}
 
@@ -852,12 +868,16 @@ Resampler utilise une table de phases sinc à fenêtre Blackman préparée. Resa
 
 L’application possède la FIFO et peut appeler avec une entrée vide pour vider une sortie disponible. `finish` fournit les zéros bornés de la queue FIR et annonce zéro entrée de l’appelant consommée ; après la fin, reset précède un nouveau flux. `setRates` est hors temps réel et conserve historique et prochaine sortie planifiée.
 
+Un appel réussi à `setRates` annule la rampe de `setRatio` et rétablit `inputRate / outputRate`, même si les deux fréquences sont inchangées.
+
 ## Ratio variable et qualité {#ratio}
 
 Pour utiliser `setRatio` sans allocation, préparez minimumRatio/maximumRatio autour du ratio nominal inputRate/outputRate. Les ratios comptent les frames d’entrée par frame de sortie ; les rampes comptent les frames produites. La coupure reste sûre sur toute l’enveloppe préparée, ce qui peut coûter de la qualité aux ratios plus modérés.
 
 resampleSpecForQuality choisit taps/phases et augmente le support en réduction de fréquence dans la limite acceptée. Oversampler fournit des voies FIR, FIR demi-bande ou IIR. Faites correspondre les capacités de blocs et tenez compte de la latence ; la phase IIR n’est pas toujours représentable par un retard entier exact. FirRateConverter et DyadicFilterBank couvrent les dispositions entières/dyadiques spécialisées. Aucun moteur ne possède implicitement la file de flux qui l’entoure.
-''')
+
+À 48 kHz, un aller-retour en mode `fir` atténue le signal d’environ 1,5 dB à 20 kHz et de 4,8 dB à 21 kHz. Choisissez `halfBandFir` pour limiter l’atténuation à moins de 0,4 dB à 21 kHz.
+''',revision=2)
 
 add('synthesis','Oscillators and envelopes','Oscillateurs et enveloppes','Generate waveforms, FM/PM, wavetable morphs and control envelopes.','Générer formes, FM/PM, morphing de tables et enveloppes.','overview',r'''
 ## Oscillators and band limits {#oscillators}
@@ -868,7 +888,9 @@ ModulatedOscillator supports audio-rate FM/PM, hard sync, table morphing and uni
 
 ## Envelopes and LFOs {#envelopes}
 
-Adsr parameters use attack/decay/release seconds and linear sustain. noteOn/noteOff change stages. `process(span)` writes the same sequence as successive next calls. The application owns exact completion-event timing; query active/value on the processing owner or split at event boundaries.
+`Adsr` uses seconds for attack, decay and release, and a linear sustain level. Use `noteOn` and `noteOff` to trigger stages. You can call `setParameters` every block. The active stage keeps its progress. For example, halfway through a release, changing its duration to 200 ms leaves 100 ms to reach silence.
+
+`process(span)` writes the same sequence as successive `next` calls. Split blocks at note events and read `active()` and `value()` on the processing thread.
 
 MultiSegmentEnvelope supplies a prepared segment sequence. ModulationLfo includes sample-and-hold and seeded behavior; ProceduralSource generates bounded configured textures. Resets use per-instance phase/random state rather than global random generators. The host owns MIDI allocation, note scheduling, gain staging and the final output limiter.
 ''',r'''
@@ -880,10 +902,12 @@ ModulatedOscillator propose FM/PM audio-rate, synchronisation, morphing de table
 
 ## Enveloppes et LFO {#envelopes}
 
-Les paramètres Adsr utilisent des secondes pour attaque/decay/release et une amplitude linéaire pour sustain. noteOn/noteOff changent d’étage. `process(span)` écrit la même séquence que des appels next successifs. L’application possède la précision des événements de fin ; consultez active/value depuis le propriétaire ou découpez aux événements.
+`Adsr` exprime les durées d’attaque, de décroissance et de relâchement en secondes et le niveau de maintien en amplitude linéaire. Déclenchez les étapes avec `noteOn` et `noteOff`. Vous pouvez appeler `setParameters` à chaque bloc. L’étape en cours conserve sa progression. Par exemple, à mi-parcours du relâchement, si vous réglez sa durée sur 200 ms, il reste 100 ms avant le silence.
+
+`process(span)` produit la même séquence que des appels successifs à `next`. Découpez les blocs aux événements de note et consultez `active()` et `value()` sur le thread de traitement.
 
 MultiSegmentEnvelope fournit une séquence préparée. ModulationLfo comprend sample-and-hold et comportement à graine ; ProceduralSource génère les textures bornées configurées. Reset utilise phase/aléatoire par instance, sans générateur global. L’hôte gère allocation MIDI, notes, niveaux et limiteur final.
-''')
+''',revision=2)
 
 add('sampling','Prepared samples and loops','Samples préparés et boucles','Render sample blocks with interpolation and harmonic mips.','Lire des blocs avec interpolation et mips harmoniques.','synthesis',r'''
 ## Prepare and own sample data {#prepare}
@@ -918,6 +942,8 @@ Granulator prepares mono/stereo output from a prepared mono/stereo SampleData so
 
 GrainParameters specify positionSeconds, durationMs, signed pitchRatio, gain, pan, envelope, interpolation and wrap. Negative ratio reads backwards. Source/output sample-rate conversion is applied separately. Hann, triangular and rectangular envelopes have different click/spectrum behavior. Grain contributions sum without automatic limiting.
 
+With `wrap` enabled, a forward grain resumes at `loopStart() + loopCrossfade()` after crossing the loop end. The crossfade has already played those first frames. Without a [sample loop](doc:sampling#loops), `wrap` repeats the entire sample.
+
 trigger accepts an offset in output frames below maxBlockFrames. Shorter later calls carry remaining delay forward. A full pool returns update_queue_full rather than stealing voices. activeGrains includes pending grains; droppedGrains counts rejected automatic cloud events.
 
 ## Clouds and live history {#live}
@@ -932,6 +958,8 @@ Granulator prépare une sortie mono/stéréo depuis une source SampleData mono/s
 
 GrainParameters précise positionSeconds, durationMs, pitchRatio signé, gain, pan, enveloppe, interpolation et wrap. Un ratio négatif lit à l’envers. La conversion des taux source/sortie s’applique séparément. Les enveloppes Hann, triangulaire et rectangulaire ont des comportements de clic/spectre différents. Les grains s’ajoutent sans limitation automatique.
 
+Avec `wrap`, un grain lu en avant reprend à `loopStart() + loopCrossfade()` après avoir franchi la fin de boucle. Le fondu a déjà fait entendre les premiers échantillons. Sans [boucle définie](doc:sampling#loops), `wrap` répète le sample entier.
+
 trigger accepte un offset en frames de sortie inférieur à maxBlockFrames. Des appels suivants plus courts reportent le délai restant. Une réserve pleine retourne update_queue_full au lieu de voler des voix. activeGrains inclut les grains en attente ; droppedGrains compte les événements automatiques refusés.
 
 ## Nuages et historique live {#live}
@@ -939,7 +967,7 @@ trigger accepte un offset en frames de sortie inférieur à maxBlockFrames. Des 
 setCloud choisit densité et dispersions symétriques de position/hauteur/pan ; une densité nulle arrête les nouveaux événements sans arrêter les grains actifs. reset(seed) redémarre une planification reproductible par instance. process(add=false) efface la sortie ; add=true s’ajoute à l’audio présent.
 
 LiveGranulator utilise un historique circulaire d’entrée préparé au lieu d’un sample décodé. Configurez capacités d’historique/grains avant traitement. Freeze conserve l’historique capturé ; chaque grain possède vitesse signée et gains de canaux. Gardez les lectures dans l’historique disponible et réglez explicitement dry/wet. Un historique figé n’est pas un nouveau buffer d’enregistrement infini.
-''')
+''',revision=2)
 
 add('sources','Many sources and shared assets','Sources nombreuses et données partagées','Render fixed source slots with shared sample/wavetable banks.','Rendre des emplacements fixes avec banques de samples/tables partagées.','synthesis',r'''
 ## Capacity and lifetimes {#capacity}
@@ -951,6 +979,8 @@ Each BatchSource chooses sine, wavetable or grain, plus phase/frequency/gain, de
 ## Rendering and positioning {#render}
 
 Sine voices use complex recurrences vectorized across voices and periodic renormalization. Wavetables use harmonic mips; grains use SampleData interpolation/loops and a Hann envelope. Lookup/read positions remain partly scalar. Summation requires headroom.
+
+A forward grain that starts before `loopEnd()` follows the [sample loop](doc:sampling#loops). Starting at or beyond `loopEnd()` lets you play the tail once. Without a loop, the grain falls silent at the end of the sample.
 
 setPosition with order -1 supplies constant-power stereo pan and 1/max(1,distance) attenuation. Orders 0–7 require exactly `(order+1)^2` ACN/SN3D outputs. Stereo panning alone does not supply HRTF elevation cues. Use the [spatial coordinate convention](doc:spatial#coordinates) and [binaural/HOA rendering](doc:binaural) for those tasks.
 ''',r'''
@@ -964,8 +994,10 @@ Chaque BatchSource choisit sinus, table ou grain, puis phase/fréquence/gain, d�
 
 Les sinus utilisent des récurrences complexes vectorisées entre voix et une renormalisation périodique. Les tables emploient les mips harmoniques ; les grains réutilisent interpolation/boucles de SampleData avec une enveloppe Hann. Recherche et positions de lecture restent partiellement scalaires. La somme exige de la réserve de niveau.
 
+Un grain lu en avant et démarré avant `loopEnd()` suit la [boucle du sample](doc:sampling#loops). Démarrez à `loopEnd()` ou au-delà pour lire une seule fois la fin du son. Sans boucle, le grain devient silencieux à la fin du sample.
+
 setPosition à l’ordre -1 fournit un pan stéréo à puissance constante et une atténuation 1/max(1,distance). Les ordres 0–7 exigent exactement `(order+1)^2` sorties ACN/SN3D. Le pan stéréo seul ne donne pas les indices d’élévation HRTF. Utilisez la [convention spatiale](doc:spatial#coordinates) et le [rendu binaural/HOA](doc:binaural) pour ces usages.
-''')
+''',revision=2)
 
 add('physical','Physical and contact synthesis','Synthèse physique et contacts','Excite modal banks, strings and waveguides with explicit units.','Exciter banques modales, cordes et guides avec unités explicites.','synthesis',r'''
 ## Resonators and guides {#models}
@@ -1071,6 +1103,8 @@ SpectralBands builds normalized Mel/log triangular averages. Supplying PSD gives
 ConstantQAnalyzer uses direct variable-length Hann-windowed complex projections. Lower frequencies require longer kernels; budget total kernel length, channel count and hop. Results share an end timestamp but have different effective center delays. Defaults are 55 Hz, 12 bins/octave, 96 bins and 512-frame hop.
 
 MusicalAnalyzer uses FFT-accelerated YIN for monophonic pitch/confidence, plus onset, tempo/beat, chroma, MFCC and key estimates. Choose N large enough for the minimum pitch; analysis starts after N samples. Key classes are 0=C through 11=B. Tempo, attacks and tonal key are heuristic and need confidence gating. A noexcept callback can receive completed features; it follows the same allocation-free owner contract as processing.
+
+Call `MusicalAnalyzer::setCallback` after each successful `prepare`. An unprepared analyzer ignores the call and a new preparation clears the previous callback.
 ''',r'''
 ## Spectre et unités des bandes {#spectrum}
 
@@ -1085,7 +1119,9 @@ SpectralBands construit des moyennes triangulaires Mel/log normalisées. Fournir
 ConstantQAnalyzer utilise des projections complexes directes à fenêtres Hann de longueurs variables. Les graves exigent des noyaux plus longs ; budgétez longueur totale, canaux et hop. Les résultats partagent une date de fin mais des retards centraux différents. Les défauts sont 55 Hz, 12 bins/octave, 96 bins et un hop de 512 frames.
 
 MusicalAnalyzer utilise YIN accéléré par FFT pour hauteur/confiance monophoniques, puis attaques, tempo/battements, chroma, MFCC et tonalité. Choisissez N assez grand pour la hauteur minimale ; l’analyse commence après N échantillons. Les classes tonales vont de 0=do à 11=si. Tempo, attaques et tonalité sont heuristiques et exigent un contrôle de confiance. Un callback noexcept reçoit les caractéristiques complètes ; il suit le même contrat de propriétaire et d’absence d’allocation que le traitement.
-''')
+
+Appelez `MusicalAnalyzer::setCallback` après chaque `prepare` réussi. Un analyseur non préparé ignore cet appel et une nouvelle préparation efface le callback précédent.
+''',revision=2)
 
 add('diagnostics','Responses and measurement signals','Réponses et signaux de mesure','Measure phase, coherence, distortion, sweeps and IR decay.','Mesurer phase, cohérence, distorsion, sweeps et décroissance d’IR.','analysis',r'''
 ## Frequency and distortion measurements {#response}
@@ -1142,6 +1178,8 @@ EchoCanceller receives a mono reference representing audio sent to loudspeakers 
 
 Use the actual loudspeaker feed after relevant output processing, not an unrelated pre-mix. Monitor reference activity, adaptation, residual power, ERLE and counters through owner-serialized metrics.
 
+To process in place, write each residual over exactly the corresponding microphone channel. Partial overlap is invalid. The output must always be disjoint from the loudspeaker reference.
+
 ## Double talk and limitations {#adaptation}
 
 After initial learning, residual power and prediction/microphone coherence control linked adaptation freeze with configurable hangover. Silent reference or disabled adaptation also freezes learning. forceAdaptation requests deliberate relearning after a path change.
@@ -1154,12 +1192,14 @@ EchoCanceller reçoit une référence mono représentant l’audio envoyé aux h
 
 Utilisez le véritable flux haut-parleur après les traitements de sortie pertinents, pas un prémix sans rapport. Surveillez activité de référence, adaptation, puissance résiduelle, ERLE et compteurs via les métriques sérialisées par le propriétaire.
 
+Pour un traitement en place, écrivez chaque résidu exactement sur le canal micro correspondant. Tout chevauchement partiel est interdit. La sortie doit toujours rester séparée de la référence haut-parleur.
+
 ## Double parole et limites {#adaptation}
 
 Après l’apprentissage initial, puissance résiduelle et cohérence prédiction/microphone contrôlent le gel lié de l’adaptation avec maintien configurable. Référence silencieuse ou adaptation désactivée gèlent aussi l’apprentissage. forceAdaptation demande un réapprentissage volontaire après changement de chemin.
 
 Réglez les seuils sur la parole et les changements de pièce réels. Le FIR linéaire ne résout ni non-linéarités du haut-parleur, ni dérive d’horloge, ni une pile complète de communication. Alignez les blocs micro/référence et conservez le modèle de retard lors des découpages.
-''')
+''',revision=2)
 
 add('graphs','DSP graphs and latency compensation','Graphes DSP et compensation de latence','Connect prepared processors, explicit sidechains and retained transitions.','Connecter processeurs préparés, sidechains et transitions conservées.','overview',r'''
 ## Graph preparation {#topology}
@@ -1171,6 +1211,8 @@ MultiBusGraph supports at most 256 nodes, 4096 connections and 32 buses per layo
 ## Alignment, errors and transitions {#timing}
 
 Branches entering a node and external outputs align to the greatest declared latency. Bypass keeps the processor warm and uses main bus 0 delayed to its declared latency. Unbounded tail uses SIZE_MAX; finite path tails are bounded by the graph's accepted limits. A callback error silences external output but cannot undo states of earlier nodes.
+
+You can repeat `MultiBusGraph::setBypassed` with the same target and duration every block. The fade keeps running. Request fewer frames than remain to shorten it, or zero to switch immediately.
 
 GraphTransition retains two prepared graphs under a fixed latency budget: stage outside processing, prewarm with live input, then crossfade. Use independent mutable contexts for the two graphs. No graph is destroyed at fade completion; later replacement/destruction occurs outside the callback. Latency stays fixed until new preparation/staging. Frequency-dependent IIR delay and creative pitch effects need an application timing policy beyond integer PDC.
 
@@ -1195,6 +1237,8 @@ MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposit
 
 Les branches entrant dans un nœud et les sorties externes s’alignent sur la plus grande latence déclarée. Bypass garde le processeur chaud et utilise le bus principal 0 retardé à sa latence. Une queue infinie utilise SIZE_MAX ; les queues finies respectent les limites de chemin acceptées. Une erreur de callback réduit la sortie externe au silence sans annuler les états des nœuds antérieurs.
 
+Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement.
+
 GraphTransition conserve deux graphes préparés sous un budget de latence fixe : stage hors traitement, préchauffage par entrée vivante, puis fondu. Utilisez des contextes mutables indépendants entre graphes. Aucun graphe n’est détruit en fin de fondu ; remplacement/destruction ultérieurs se font hors callback. La latence reste fixe jusqu’à nouvelle préparation/staging. Le retard IIR dépendant de la fréquence et les effets créatifs de hauteur exigent une politique de temps au-delà d’une PDC entière.
 
 ## Explorer un routage dry/wet {#routing}
@@ -1207,7 +1251,7 @@ Sélectionnez un nœud pour lire son rôle et son guide. **Explorer le graphe** 
 {"id":"dry-wet-routing","title":"Explorer un routage dry/wet","controls":"minimal","nodes":[{"id":"input","title":"Entrée du graphe","x":0,"y":80,"description":"Le même programme stéréo alimente les branches sèche et traitée.","outputs":[{"id":"audio","label":"Stéréo","type":"float"}],"href":"doc:buffers#views"},{"id":"wet","title":"Effet : 128 frames","x":300,"y":0,"description":"Effet illustratif déclarant 128 frames de latence. L’hôte fournit son callback et son contexte.","inputs":[{"id":"main","label":"Principal","type":"float"}],"outputs":[{"id":"audio","label":"Traité","type":"float"}],"href":"doc:contracts#timing"},{"id":"mix","title":"Mixer les branches alignées","x":600,"y":80,"description":"MultiBusGraph retarde la branche sèche de 128 frames avant ce nœud. Le callback de mixage de l’hôte combine les entrées alignées avec les gains choisis.","inputs":[{"id":"dry","label":"Bus sec","type":"float"},{"id":"wet","label":"Bus traité","type":"float"}],"outputs":[{"id":"audio","label":"Mixage","type":"float"}],"href":"doc:mixing"},{"id":"output","title":"Sortie du graphe","x":900,"y":80,"description":"Cet exemple a 128 frames de latence déclarée totale si le mixeur n’en ajoute pas. Signalez-la à l’hôte.","inputs":[{"id":"main","label":"Stéréo","type":"float"}],"href":"doc:integration#callback"}],"links":[{"from":["input","audio"],"to":["wet","main"]},{"from":["input","audio"],"to":["mix","dry"]},{"from":["wet","audio"],"to":["mix","wet"]},{"from":["mix","audio"],"to":["output","main"]}]}
 ```
 
-''',revision=2)
+''',revision=3)
 
 add('spatial','3D coordinates and propagation','Coordonnées 3D et propagation','Use metres, radians, source/listener poses and acoustic media.','Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.','overview',r'''
 ## One coordinate convention {#coordinates}
@@ -1545,14 +1589,15 @@ add('limits','Platforms, capacities and model limits','Plateformes, capacités e
 | Target | Current scope |
 | --- | --- |
 | Windows x64 | MSVC/clang-cl runtime coverage; supported compiled SSE2/AVX2/AVX-512 paths depend on CPU/OS. |
-| Android ARM64 | Runtime coverage on Quest 3 with NEON; it has no SVE. |
+| Android ARM64 | The current code compiles and links. Quest 3 execution with NEON covers an earlier revision. Quest 3 has no SVE. |
 | Windows ARM64 | Static compilation coverage; device execution remains to validate. |
 | Linux x64 | Ubuntu 24.04 VirtualBox runtime coverage with GCC 13 and Clang 18/libc++; SSE2/AVX2 and scalar, including address/undefined-behavior sanitizers. |
 | Linux ARM64 / SVE | QEMU user-mode execution inside the x64 VM, NEON and SVE at 128, 384 and 2048 bits. Native Linux ARM64/SVE hardware remains to validate. |
 | macOS | Source target; execution remains to validate for this version. |
-| x86 / ARM32 | Compatibility paths exist; they were not rerun for this snapshot. ARM32 double kernels can fall back to scalar. |
+| Windows x86 | MSVC runtime coverage with an SSE2 baseline. |
+| ARM32 | Compatibility path. Double-precision kernels can fall back to scalar. Execution remains to be checked for this revision. |
 
-No ABI is interchangeable with another. Version 0.4.7 is in development; target deployment needs its own content/performance assessment. Performance depends on processor, dimensions, quality, backend and block boundaries.
+The Linux results above predate the changes after 0.4.7. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
 
 ## Prepared capacities {#capacities}
 
@@ -1575,14 +1620,15 @@ The optional [SADIE II selection](doc:sofa#bundled) carries its own Apache-2.0 d
 | Cible | Périmètre actuel |
 | --- | --- |
 | Windows x64 | Couverture en exécution MSVC/clang-cl ; chemins SSE2/AVX2/AVX-512 compilés selon CPU/OS. |
-| Android ARM64 | Couverture en exécution sur Quest 3 avec NEON ; il ne possède pas SVE. |
+| Android ARM64 | Compilation et édition de liens vérifiées. Les essais sur Quest 3 avec NEON concernent une révision antérieure. Le Quest 3 ne dispose pas de SVE. |
 | Windows ARM64 | Couverture de compilation statique ; exécution sur appareil à valider. |
 | Linux x64 | Exécution Ubuntu 24.04 sous VirtualBox avec GCC 13 et Clang 18/libc++ ; SSE2/AVX2 et scalaire, y compris les détecteurs mémoire et de comportements indéfinis. |
 | Linux ARM64 / SVE | Exécution QEMU en mode utilisateur dans la VM x64, NEON et SVE à 128, 384 et 2048 bits. Matériel Linux ARM64/SVE natif à valider. |
 | macOS | Cible de sources ; exécution à valider pour cette version. |
-| x86 / ARM32 | Chemins de compatibilité existants ; non réexécutés pour cet état. Les noyaux double ARM32 peuvent revenir au scalaire. |
+| Windows x86 | Exécution sous MSVC avec SSE2 comme minimum requis. |
+| ARM32 | Mode de compatibilité. Les noyaux en double précision peuvent utiliser le calcul scalaire. L’exécution reste à vérifier pour cette révision. |
 
-Les ABI ne sont pas interchangeables. La version 0.4.7 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.
+Les résultats Linux ci-dessus sont antérieurs aux changements qui ont suivi la 0.4.7. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
 
 ## Capacités préparées {#capacities}
 
@@ -1599,7 +1645,7 @@ Les ABI ne sont pas interchangeables. La version 0.4.7 est en développement ; u
 ## Interpréter les modèles {#models}
 
 La [sélection SADIE II optionnelle](doc:sofa#bundled) possède sa propre licence de données Apache-2.0. L’adaptation à l’auditeur et les droits des autres banques relèvent de l’application. Binaural analytique, diffraction sur écran mince, transferts de pièces, physique des contacts et estimations musicales sont des modèles réduits/heuristiques. True peak et sonie ne sont pas présentés comme des produits broadcast certifiés. L’annulation d’écho est linéaire et exige horloges/référence alignées. Choisissez les limites de chaque configuration et évaluez des contenus réalistes sans extrapoler depuis un signal synthétique unique.
-''',revision=2)
+''',revision=3)
 
 add('licensing','License and component notices','Licence et notices des composants','Retain CyDSP MIT and the notices for adapted numerical components.','Conserver la MIT CyDSP et les notices des composants numériques adaptés.','overview',r'''
 ## CyDSP {#license}
@@ -1691,7 +1737,9 @@ The complete SDK backend supports superblocks 0/2/3, object headers 1/2, compact
 
 The compact reader covers object header v2, layout v3, legacy chunk B-tree v1 with shuffle then deflate (other filter pipelines fail), contiguous arrays and supported compact/dense metadata. Use complete for old object header v1 or modern layout/index v4. Compact converts arrays to float32. SofaHrtf64 therefore requires complete or explicit allowPrecisionLoss=true. Reports disclose precision reduction; float output deliberately narrows float64 input. A noexcept inflate callback may use host zlib; it must return ok only for an exact output size and checksum-verified zlib stream.
 
-Default limits: 128 MiB file, 512 MiB decoded buffers, 64 KiB metadata, 100000 points, 32768 taps. Samples and output coordinate/delay arrays share a budget. The compact parser also bounds allocations, read iterations and recursion. These are CyDSP buffer bounds, not a process-wide cap on SDK caches, file-image copies and temporary FFT storage. Use the host worker/sandbox's overall resource limits for untrusted imports.
+By default, CyDSP accepts files up to 128 MiB, 512 MiB of decoded buffers, 64 KiB of metadata, 100000 points and 32768 taps. Samples, coordinates and delays share the decoded buffer budget. The compact reader limits allocations and read iterations and rejects excessive nesting, oversized objects and out-of-range chunk indices.
+
+SDK caches, file copies and temporary FFT storage can consume additional memory. Set resource limits on the host worker or sandbox when importing untrusted files.
 
 ## Preparation and quality {#prepare}
 
@@ -1846,7 +1894,9 @@ Le lecteur complet gère les superblocs 0/2/3, objets 1/2, liens/attributs compa
 
 Le lecteur compact couvre les objets v2, disposition v3, index de blocs B-tree v1 avec shuffle puis deflate (les autres pipelines échouent), tableaux contigus et métadonnées compactes/denses prises en charge. Utilisez le complet pour les anciens objets v1 ou disposition/index v4. Le compact convertit les tableaux en float32. SofaHrtf64 exige donc le complet ou allowPrecisionLoss=true explicitement. Les rapports exposent la perte de précision ; une sortie float réduit volontairement une entrée float64. Un callback inflate noexcept peut utiliser zlib de l’hôte ; il doit retourner ok uniquement pour une longueur exacte et un flux zlib dont le checksum a été vérifié.
 
-Limites par défaut : fichier 128 Mio, buffers décodés 512 Mio, métadonnées 64 Kio, 100000 points, 32768 taps. Échantillons et tableaux de coordonnées/délais partagent un budget. Le parseur compact borne aussi allocations, itérations de lecture et récursion. Ce sont des bornes de buffers CyDSP, pas de toute la mémoire du processus, des caches SDK, copies d’image de fichier et temporaires FFT. Utilisez les limites globales du worker/sandbox de l’hôte pour un import non fiable.
+Par défaut, CyDSP accepte des fichiers de 128 Mio au maximum, 512 Mio de données décodées, 64 Kio de métadonnées, 100 000 points et 32 768 coefficients par réponse. Les échantillons, les coordonnées et les délais partagent le budget de décodage. Le lecteur compact limite les allocations et les itérations de lecture. Il refuse les imbrications trop profondes, les objets trop volumineux et les indices de blocs hors limites.
+
+Les caches du SDK, les copies de fichiers et les buffers temporaires de la FFT peuvent consommer davantage de mémoire. Limitez les ressources du processus ou du bac à sable chargé d’importer des fichiers de provenance incertaine.
 
 ## Préparation et qualité {#prepare}
 
@@ -1959,7 +2009,7 @@ python scripts/make_hrtf_colab.py reconstruit le couple notebook/paquet source. 
 
 Ce sont des budgets de filtres expérimentaux, pas des modes de qualité publics du renderer C++ ni des ratios de vitesse audio CPU mesurés. Présenter les erreurs spectrales sur grilles logarithmique et linéaire, les bandes graves/aiguës et l’ITD. Une meilleure moyenne ne garantit pas une amélioration à chaque fréquence. Le renderer SOFA mesuré reste disponible ; cette procédure ne revendique pas de qualité d’écoute, de phase complète ou d’auditeur inconnu.
 
-''',revision=2)
+''',revision=3)
 
 # Original HOA/analytic-HRIR additions; paired public anchors.
 for page in PAGES:

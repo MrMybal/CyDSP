@@ -5,7 +5,7 @@ description: Distinguer algorithmes disponibles, cibles et hypothèses des modè
 section: Référence / Aide et limites
 kind: guide
 order: 41
-sourceRevision: 2
+sourceRevision: 3
 previous:
 next: licensing
 ---
@@ -15,14 +15,15 @@ next: licensing
 | Cible | Périmètre actuel |
 | --- | --- |
 | Windows x64 | Couverture en exécution MSVC/clang-cl ; chemins SSE2/AVX2/AVX-512 compilés selon CPU/OS. |
-| Android ARM64 | Couverture en exécution sur Quest 3 avec NEON ; il ne possède pas SVE. |
+| Android ARM64 | Compilation et édition de liens vérifiées. Les essais sur Quest 3 avec NEON concernent une révision antérieure. Le Quest 3 ne dispose pas de SVE. |
 | Windows ARM64 | Couverture de compilation statique ; exécution sur appareil à valider. |
 | Linux x64 | Exécution Ubuntu 24.04 sous VirtualBox avec GCC 13 et Clang 18/libc++ ; SSE2/AVX2 et scalaire, y compris les détecteurs mémoire et de comportements indéfinis. |
 | Linux ARM64 / SVE | Exécution QEMU en mode utilisateur dans la VM x64, NEON et SVE à 128, 384 et 2048 bits. Matériel Linux ARM64/SVE natif à valider. |
 | macOS | Cible de sources ; exécution à valider pour cette version. |
-| x86 / ARM32 | Chemins de compatibilité existants ; non réexécutés pour cet état. Les noyaux double ARM32 peuvent revenir au scalaire. |
+| Windows x86 | Exécution sous MSVC avec SSE2 comme minimum requis. |
+| ARM32 | Mode de compatibilité. Les noyaux en double précision peuvent utiliser le calcul scalaire. L’exécution reste à vérifier pour cette révision. |
 
-Les ABI ne sont pas interchangeables. La version 0.4.7 est en développement ; un déploiement exige son évaluation de contenu/performance. Le coût dépend du processeur, des dimensions, de la qualité, du backend et des frontières de blocs.
+Les résultats Linux ci-dessus sont antérieurs aux changements qui ont suivi la 0.4.7. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
 
 ## Capacités préparées {#capacities}
 

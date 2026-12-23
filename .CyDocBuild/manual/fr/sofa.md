@@ -5,7 +5,7 @@ description: Importer les mesures en option ; préparer la qualité et les cache
 section: Audio spatial
 kind: guide
 order: 43
-sourceRevision: 2
+sourceRevision: 3
 previous: hrtf
 next: ambisonics
 parent: hrtf
@@ -52,7 +52,9 @@ Le lecteur complet gère les superblocs 0/2/3, objets 1/2, liens/attributs compa
 
 Le lecteur compact couvre les objets v2, disposition v3, index de blocs B-tree v1 avec shuffle puis deflate (les autres pipelines échouent), tableaux contigus et métadonnées compactes/denses prises en charge. Utilisez le complet pour les anciens objets v1 ou disposition/index v4. Le compact convertit les tableaux en float32. SofaHrtf64 exige donc le complet ou allowPrecisionLoss=true explicitement. Les rapports exposent la perte de précision ; une sortie float réduit volontairement une entrée float64. Un callback inflate noexcept peut utiliser zlib de l’hôte ; il doit retourner ok uniquement pour une longueur exacte et un flux zlib dont le checksum a été vérifié.
 
-Limites par défaut : fichier 128 Mio, buffers décodés 512 Mio, métadonnées 64 Kio, 100000 points, 32768 taps. Échantillons et tableaux de coordonnées/délais partagent un budget. Le parseur compact borne aussi allocations, itérations de lecture et récursion. Ce sont des bornes de buffers CyDSP, pas de toute la mémoire du processus, des caches SDK, copies d’image de fichier et temporaires FFT. Utilisez les limites globales du worker/sandbox de l’hôte pour un import non fiable.
+Par défaut, CyDSP accepte des fichiers de 128 Mio au maximum, 512 Mio de données décodées, 64 Kio de métadonnées, 100 000 points et 32 768 coefficients par réponse. Les échantillons, les coordonnées et les délais partagent le budget de décodage. Le lecteur compact limite les allocations et les itérations de lecture. Il refuse les imbrications trop profondes, les objets trop volumineux et les indices de blocs hors limites.
+
+Les caches du SDK, les copies de fichiers et les buffers temporaires de la FFT peuvent consommer davantage de mémoire. Limitez les ressources du processus ou du bac à sable chargé d’importer des fichiers de provenance incertaine.
 
 ## Préparation et qualité {#prepare}
 

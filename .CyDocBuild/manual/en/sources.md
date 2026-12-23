@@ -5,7 +5,7 @@ description: Render fixed source slots with shared sample/wavetable banks.
 section: Sound generation
 kind: guide
 order: 25
-revision: 1
+revision: 2
 previous: granular
 next: physical
 parent: synthesis
@@ -20,6 +20,8 @@ Each BatchSource chooses sine, wavetable or grain, plus phase/frequency/gain, de
 ## Rendering and positioning {#render}
 
 Sine voices use complex recurrences vectorized across voices and periodic renormalization. Wavetables use harmonic mips; grains use SampleData interpolation/loops and a Hann envelope. Lookup/read positions remain partly scalar. Summation requires headroom.
+
+A forward grain that starts before `loopEnd()` follows the [sample loop](doc:sampling#loops). Starting at or beyond `loopEnd()` lets you play the tail once. Without a loop, the grain falls silent at the end of the sample.
 
 setPosition with order -1 supplies constant-power stereo pan and 1/max(1,distance) attenuation. Orders 0–7 require exactly `(order+1)^2` ACN/SN3D outputs. Stereo panning alone does not supply HRTF elevation cues. Use the [spatial coordinate convention](doc:spatial#coordinates) and [binaural/HOA rendering](doc:binaural) for those tasks.
 

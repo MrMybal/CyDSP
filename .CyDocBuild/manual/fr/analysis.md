@@ -5,7 +5,7 @@ description: Interpréter bandes FFT/PSD, constant-Q, hauteur et estimations mus
 section: Analyse et restauration
 kind: guide
 order: 29
-sourceRevision: 1
+sourceRevision: 2
 previous: metering
 next: diagnostics
 parent: metering
@@ -24,6 +24,8 @@ SpectralBands construit des moyennes triangulaires Mel/log normalisées. Fournir
 ConstantQAnalyzer utilise des projections complexes directes à fenêtres Hann de longueurs variables. Les graves exigent des noyaux plus longs ; budgétez longueur totale, canaux et hop. Les résultats partagent une date de fin mais des retards centraux différents. Les défauts sont 55 Hz, 12 bins/octave, 96 bins et un hop de 512 frames.
 
 MusicalAnalyzer utilise YIN accéléré par FFT pour hauteur/confiance monophoniques, puis attaques, tempo/battements, chroma, MFCC et tonalité. Choisissez N assez grand pour la hauteur minimale ; l’analyse commence après N échantillons. Les classes tonales vont de 0=do à 11=si. Tempo, attaques et tonalité sont heuristiques et exigent un contrôle de confiance. Un callback noexcept reçoit les caractéristiques complètes ; il suit le même contrat de propriétaire et d’absence d’allocation que le traitement.
+
+Appelez `MusicalAnalyzer::setCallback` après chaque `prepare` réussi. Un analyseur non préparé ignore cet appel et une nouvelle préparation efface le callback précédent.
 
 ## API publique {#api}
 

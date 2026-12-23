@@ -5,7 +5,7 @@ description: Choose the transfer, antialiasing and detector contract.
 section: Audio processing / Filters and levels
 kind: guide
 order: 13
-revision: 1
+revision: 2
 previous: dynamics
 next:
 parent: dynamics
@@ -20,6 +20,8 @@ Hysteresis is a bounded play operator followed by tanh, not a physical magnetiza
 ## Dynamic equalizer and transients {#detectors}
 
 DynamicEqualizer uses unity-peak bandpass corrections cascaded per band, with independent detectors driven by the original sidechain. It supports up to 16 bands; rangeDb may cut or boost. This is not interchangeable with every dynamic bell topology. DeEsser reuses one such band. MultibandDynamics uses complementary FIR splitting, up to 16 bands, with the FIR latency and no compressor look-ahead.
+
+`DynamicEqualizer::setBands` preserves the history of bands that stay in the list. If you remove a band and add it back, it starts with an empty history.
 
 TransientShaper compares fast/slow envelopes and applies attack/sustain controls with a maximum gain. processGain emits the corresponding linear gains and advances the same envelopes as process; do not call both for the same input event unless two advancements are intended. Its fast policy approximates the gain exponential; [quality selection](doc:quality#accuracy) remains local.
 

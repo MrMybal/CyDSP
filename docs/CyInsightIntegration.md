@@ -35,10 +35,11 @@ ne possèdent pas de session, ne lancent pas de thread et n'ouvrent pas de fichi
 Fermer les portées et rejoindre les producteurs avant d'arrêter la session ou
 de décharger un module instrumenté.
 
-Après installation d'un package CyInsightLib compatible :
+Cet exemple suppose que vous avez installé un paquet CyInsightLib compatible
+dans `build/cyinsight-install`. Adaptez `CMAKE_PREFIX_PATH` à votre installation.
 
 ```powershell
-cmake -S . -B build/insight-debug -G "Visual Studio 17 2022" -A x64 -DCYDSP_ENABLE_INSIGHT=ON -DCMAKE_PREFIX_PATH=D:/chemin/cyinsight-install
+cmake -S . -B build/insight-debug -G "Visual Studio 17 2022" -A x64 -DCYDSP_ENABLE_INSIGHT=ON "-DCMAKE_PREFIX_PATH=$PWD/build/cyinsight-install"
 cmake --build build/insight-debug --config RelWithDebInfo
 ```
 
@@ -85,10 +86,11 @@ audio. Les journaux détaillés sont dans `logs/`.
 
 ## Tester une mise à jour locale non publiée
 
-Pour utiliser directement le dossier de développement de CyInsightLib :
+Si les dossiers CyDSP et CyInsightLib ont le même dossier parent, lancez la
+commande suivante depuis CyDSP. Sinon, adaptez le chemin de `--source-dir`.
 
 ```powershell
-python scripts/validate_cyinsight.py --source-dir D:/_Plugins/CyInsightLib --offline
+python scripts/validate_cyinsight.py --source-dir ../CyInsightLib --offline
 ```
 
 Ce mode copie l'arbre de travail local, y compris les modifications non commitées

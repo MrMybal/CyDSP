@@ -5,7 +5,7 @@ description: Planifier des grains bornés et des nuages reproductibles.
 section: Génération sonore
 kind: guide
 order: 24
-sourceRevision: 1
+sourceRevision: 2
 previous: sampling
 next: sources
 parent: synthesis
@@ -16,6 +16,8 @@ parent: synthesis
 Granulator prépare une sortie mono/stéréo depuis une source SampleData mono/stéréo préparée. maximumGrains vaut 1–4096, 128 par défaut. La source est empruntée : conservez objet et données vivants, stables et inchangés jusqu’à l’arrêt du traitement et au reset/nouvelle préparation du granulateur.
 
 GrainParameters précise positionSeconds, durationMs, pitchRatio signé, gain, pan, enveloppe, interpolation et wrap. Un ratio négatif lit à l’envers. La conversion des taux source/sortie s’applique séparément. Les enveloppes Hann, triangulaire et rectangulaire ont des comportements de clic/spectre différents. Les grains s’ajoutent sans limitation automatique.
+
+Avec `wrap`, un grain lu en avant reprend à `loopStart() + loopCrossfade()` après avoir franchi la fin de boucle. Le fondu a déjà fait entendre les premiers échantillons. Sans [boucle définie](doc:sampling#loops), `wrap` répète le sample entier.
 
 trigger accepte un offset en frames de sortie inférieur à maxBlockFrames. Des appels suivants plus courts reportent le délai restant. Une réserve pleine retourne update_queue_full au lieu de voler des voix. activeGrains inclut les grains en attente ; droppedGrains compte les événements automatiques refusés.
 

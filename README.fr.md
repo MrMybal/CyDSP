@@ -20,7 +20,9 @@
 
 > **EN DÉVELOPPEMENT · 0.4.7**
 >
-> Le dépôt des sources est disponible sur GitHub. La bibliothèque se compile depuis une copie locale ; consulter les [notes de version et limites des plateformes](VERSION.fr.md).
+> **Vous utilisez déjà la 0.4.7 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements depuis la 0.4.7](VERSION.fr.md) modifient la disposition en mémoire de plusieurs classes C++ alors que le numéro de version du paquet reste identique.
+>
+> Ces changements corrigent l’automatisation des enveloppes ADSR, les boucles de samples et les fondus de bypass des graphes. Le lecteur SOFA compact détecte mieux les fichiers malformés. Les [mesures de performances](docs/Measurements.md) détaillent les gains pour le filtrage FIR, le suréchantillonnage et d’autres traitements.
 
 ## À propos de CyDSP
 
@@ -58,7 +60,7 @@ CyDSP se compile en bibliothèque statique pour l’architecture cible. Les noya
 
 Le SIMD s’applique aux opérations adaptées, tandis que les filtres récursifs et les enveloppes conservent l’ordre de leurs états de traitement. Les réglages de qualité et de précision appartiennent aux processeurs concernés ; la bibliothèque portable conserve une compilation flottante précise, sans fast-math ni option globale propre au CPU local.
 
-Windows x64, Android ARM64 et Linux x64 sous VirtualBox disposent d’une couverture en exécution. Les exécutables Linux ARM64 ont aussi été testés sous QEMU en mode utilisateur, avec NEON et SVE à 128, 384 et 2048 bits. Windows ARM64 dispose d’une couverture de compilation statique. macOS et le matériel Linux ARM64/SVE natif restent à valider. Les [notes de version](VERSION.fr.md) précisent les limites actuelles des plateformes.
+Les changements depuis la 0.4.7 ont été testés sous Windows x64 et x86. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
 
 ## Projets utilisant CyDSP
 
@@ -70,7 +72,7 @@ Le [manuel CyDoc](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/overvie
 
 ## Installation
 
-Utiliser CMake 3.24+ et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. La cible principale est `CyDSP::CyDSP` ; `CyDSP::Stretch` ajoute le module d’étirement optionnel. Windows x64, Android ARM64 et Linux x64 sous VirtualBox disposent d’une couverture en exécution. Les autres limites de cibles et d’exécution SVE figurent dans les [notes de version](VERSION.fr.md).
+Utilisez CMake 3.24 ou plus récent et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. Liez `CyDSP::CyDSP` pour le cœur et ajoutez `CyDSP::Stretch` pour le traitement optionnel de la durée et de la hauteur.
 
 Après installation du package CMake, le lier à l’application :
 

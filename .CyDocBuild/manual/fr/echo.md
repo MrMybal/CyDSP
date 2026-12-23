@@ -5,7 +5,7 @@ description: Aligner référence haut-parleur et microphones avant adaptation NL
 section: Analyse et restauration
 kind: guide
 order: 32
-sourceRevision: 1
+sourceRevision: 2
 previous: restoration
 next:
 parent: restoration
@@ -16,6 +16,8 @@ parent: restoration
 EchoCanceller reçoit une référence mono représentant l’audio envoyé aux haut-parleurs et 1–8 microphones. Chaque micro possède son chemin FIR NLMS indépendant de prédiction/résidu, jusqu’à 4096 taps. Préparez le retard maximal ; l’hôte fournit l’alignement jusqu’à 0,5 s et doit gérer horloges séparées et dérive.
 
 Utilisez le véritable flux haut-parleur après les traitements de sortie pertinents, pas un prémix sans rapport. Surveillez activité de référence, adaptation, puissance résiduelle, ERLE et compteurs via les métriques sérialisées par le propriétaire.
+
+Pour un traitement en place, écrivez chaque résidu exactement sur le canal micro correspondant. Tout chevauchement partiel est interdit. La sortie doit toujours rester séparée de la référence haut-parleur.
 
 ## Double parole et limites {#adaptation}
 

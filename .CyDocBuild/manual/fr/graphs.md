@@ -5,7 +5,7 @@ description: Connecter processeurs préparés, sidechains et transitions conserv
 section: Intégration temps réel
 kind: guide
 order: 33
-sourceRevision: 2
+sourceRevision: 3
 previous: integration
 next: troubleshooting
 parent: contracts
@@ -20,6 +20,8 @@ MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposit
 ## Alignement, erreurs et transitions {#timing}
 
 Les branches entrant dans un nœud et les sorties externes s’alignent sur la plus grande latence déclarée. Bypass garde le processeur chaud et utilise le bus principal 0 retardé à sa latence. Une queue infinie utilise SIZE_MAX ; les queues finies respectent les limites de chemin acceptées. Une erreur de callback réduit la sortie externe au silence sans annuler les états des nœuds antérieurs.
+
+Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement.
 
 GraphTransition conserve deux graphes préparés sous un budget de latence fixe : stage hors traitement, préchauffage par entrée vivante, puis fondu. Utilisez des contextes mutables indépendants entre graphes. Aucun graphe n’est détruit en fin de fondu ; remplacement/destruction ultérieurs se font hors callback. La latence reste fixe jusqu’à nouvelle préparation/staging. Le retard IIR dépendant de la fréquence et les effets créatifs de hauteur exigent une politique de temps au-delà d’une PDC entière.
 
