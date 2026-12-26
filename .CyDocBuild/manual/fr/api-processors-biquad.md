@@ -1,16 +1,16 @@
 ---
 id: api-processors-biquad
 title: Biquad
-description: Coefficients normalisés stables, conceptions paramétrique/shelving, biquad multicanal préparé et cellule pour boucles par échantillon.
+description: Biquad multicanal préparé et cellule pour boucles par échantillon.
 section: Référence API
 kind: api
-order: 1131
+order: 1132
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Biquad
 ---
 
-Coefficients normalisés stables, conceptions paramétrique/shelving, biquad multicanal préparé et cellule pour boucles par échantillon.
+Biquad multicanal préparé et cellule pour boucles par échantillon.
 
 ## Inclusion {#include}
 
@@ -20,142 +20,7 @@ Coefficients normalisés stables, conceptions paramétrique/shelving, biquad mul
 
 [Utilisation et contrats](doc:filters) · [Règles communes de traitement](doc:contracts)
 
-## `BiquadType` {#symbol-biquadtype}
-
-```cpp
-enum class BiquadType { lowPass, highPass, bandPass, notch, allPass };
-```
-
-## `BiquadCoefficients` {#symbol-biquadcoefficients}
-
-```cpp
-struct BiquadCoefficients;
-```
-
-| Champ | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `b0` | `double` | `1` | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `b1` | `double` | `0` | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `b2` | `double` | `0` | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `a1` | `double` | `0` | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `a2` | `double` | `0` | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-
-### `BiquadCoefficients::isStable` {#symbol-biquadcoefficients-isstable}
-
-```cpp
-constexpr bool isStable() const noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-Retour : `bool` — Valeur/vue retournée ; respecter la durée de vie empruntée et les unités indiquées par l’API.
-
-## `designBiquad` {#symbol-designbiquad}
-
-```cpp
-Status designBiquad(BiquadType, double sampleRate, double frequency, double q, BiquadCoefficients& result) noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `argument 1` | `BiquadType` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `frequency` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `q` | `double` | — | Facteur de qualité du filtre positif et fini. |
-| `result` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
-
-## `designPeakingBiquad` {#symbol-designpeakingbiquad}
-
-```cpp
-Status designPeakingBiquad(double sampleRate, double frequency, double q, double gainDb, BiquadCoefficients&) noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `frequency` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `q` | `double` | — | Facteur de qualité du filtre positif et fini. |
-| `gainDb` | `double` | — | Niveau logarithmique selon la référence dB indiquée. |
-| `argument 5` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
-
-## `designShelfBiquad` {#symbol-designshelfbiquad}
-
-```cpp
-Status designShelfBiquad(bool highShelf, double sampleRate, double frequency, double slope, double gainDb, BiquadCoefficients&) noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `highShelf` | `bool` | — | Option ou prédicat vrai/faux explicite. |
-| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `frequency` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `slope` | `double` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
-| `gainDb` | `double` | — | Niveau logarithmique selon la référence dB indiquée. |
-| `argument 6` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
-
-## `PeakingBiquadDesigner` {#symbol-peakingbiquaddesigner}
-
-```cpp
-class PeakingBiquadDesigner;
-```
-
-### `PeakingBiquadDesigner::prepare` {#symbol-peakingbiquaddesigner-prepare}
-
-```cpp
-Status prepare(double sampleRate, double frequencyHz, double q) noexcept;
-```
-
-Préparer hors callback audio ; vérifier Status avant d’utiliser la nouvelle configuration.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `frequencyHz` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
-| `q` | `double` | — | Facteur de qualité du filtre positif et fini. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
-
-### `PeakingBiquadDesigner::design` {#symbol-peakingbiquaddesigner-design}
-
-```cpp
-Status design(double gainDb, BiquadCoefficients&) const noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `gainDb` | `double` | — | Niveau logarithmique selon la référence dB indiquée. |
-| `argument 2` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
-
-### `PeakingBiquadDesigner::designFor` {#symbol-peakingbiquaddesigner-designfor}
-
-```cpp
-template <Sample T> [[nodiscard]] Status designFor(double gainDb, BiquadCoefficients& output) const noexcept;
-```
-
-Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
-
-| Paramètre | Type | Défaut | Sens |
-| --- | --- | --- | --- |
-| `gainDb` | `double` | — | Niveau logarithmique selon la référence dB indiquée. |
-| `output` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
-
-Retour : `Status` — Vérifier Status ; ok indique le succès.
+Conception des filtres et coefficients : [BiquadDesign](doc:api-processors-biquaddesign).
 
 ## `PreparedBiquad` {#symbol-preparedbiquad}
 

@@ -4,7 +4,7 @@ title: ScheduledConvolver
 description: Spread late FFT/MAC work across input frames while retaining an immediate onset.
 section: API reference
 kind: api
-order: 1163
+order: 1167
 revision: 1
 parent: api-processors
 symbol: cydsp::ScheduledConvolver

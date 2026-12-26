@@ -63,7 +63,7 @@
         }
       ],
       "adaptedFiles": [
-        "src/processors/BiquadDesign.cpp",
+        "include/cydsp/processors/BiquadDesign.h",
         "src/detail/FilterPrototypes.h",
         "src/processors/FilterDesign.cpp"
       ],

@@ -4,6 +4,7 @@
 namespace cydsp {
 // Preparation-time default for discrete channels: average to mono, replicate mono,
 // otherwise preserve matching channel indices and silence additional outputs.
+// Channels with a position, such as a 5.1 to hear in stereo, use layoutMatrix (ChannelLayout.h).
 Status defaultChannelMatrix(std::size_t inputChannels, std::size_t outputChannels,
                             std::span<double> coefficients) noexcept;
 

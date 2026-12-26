@@ -3,7 +3,7 @@ PAGES=[]
 def add(id,en_title,fr_title,en_desc,fr_desc,parent,en,fr,revision=1):
     PAGES.append(dict(id=id,title=(en_title,fr_title),description=(en_desc,fr_desc),parent=parent,body=(en.strip(),fr.strip()),revision=revision))
 
-add('overview','CyDSP 0.5.0','CyDSP 0.5.0','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
+add('overview','CyDSP 0.6.0','CyDSP 0.6.0','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
 ## What you can build {#purpose}
 
 CyDSP is a C++20 audio digital signal processing library. Use its float/double processors in an effect, synthesizer, DAW, game or audio engine. It supplies filters, dynamics, convolution, spectral processing, synthesis, sampling, analysis, restoration and 3D sound through prepared storage and a common planar API.
@@ -30,7 +30,7 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 
 CyDSP processes in-memory audio. Your application supplies the audio callback, stream ownership and surrounding services. CyAudioCore is one project using its public API. You can link CyDSP directly into another application.
 
-Version 0.5.0 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
+Version 0.6.0 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
 ''',r'''
 ## Ce que vous pouvez construire {#purpose}
 
@@ -58,8 +58,8 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
-La version 0.5.0 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
-''',revision=4)
+La version 0.6.0 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
+''',revision=5)
 
 add('installation','Build and link CyDSP','Compiler et lier CyDSP','Build the static libraries and use their CMake targets.','Compiler les bibliothèques statiques et utiliser leurs cibles CMake.','overview',r'''
 ## Requirements {#requirements}
@@ -91,14 +91,14 @@ Production builds create static libraries; native tests and measurements are opt
 Point `CMAKE_PREFIX_PATH` at the absolute install prefix. After defining the application's target:
 
 ```cmake
-find_package(CyDSP 0.5.0 CONFIG REQUIRED)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.4.7.** Version 0.5.0 changes the size of `Fir`, `Adsr` and `Biquad`. Request `CyDSP 0.5.0` in `find_package`: a request for 0.4 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
+**Upgrading from 0.5.0.** Version 0.6.0 moves the filter designs and the exponential envelope into the headers, and adds fields to `DspNode`. Request `CyDSP 0.6.0` in `find_package`: a request for 0.5 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
 
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
 
@@ -132,18 +132,18 @@ Les builds de production créent des bibliothèques statiques ; tests natifs et 
 Faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation absolu. Après définition de la cible de l’application :
 
 ```cmake
-find_package(CyDSP 0.5.0 CONFIG REQUIRED)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
 
-**Mise à jour depuis la 0.4.7.** La version 0.5.0 modifie la taille de `Fir`, d’`Adsr` et de `Biquad`. Demandez `CyDSP 0.5.0` dans `find_package` : une demande en 0.4 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
+**Mise à jour depuis la 0.5.0.** La version 0.6.0 déplace la conception des filtres et l’enveloppe exponentielle dans les en-têtes, et ajoute des champs à `DspNode`. Demandez `CyDSP 0.6.0` dans `find_package` : une demande en 0.5 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=6)
+''',revision=7)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -458,11 +458,39 @@ WaveShaper provides elementary static shapes; AdaaSaturator adds antialiasing/st
 
 ## Channel matrices {#matrix}
 
-ChannelMatrix coefficients are output-major: `coefficients[out * inputChannels + in]`. Each output is the sum of its weighted inputs. Coefficients round to the sample type. There is no implicit speaker mapping, loudness compensation, clipping or normalization.
+ChannelMatrix coefficients are output-major: `coefficients[out * inputChannels + in]`. Each output is the sum of its weighted inputs. Coefficients round to the sample type. The matrix itself applies no speaker mapping, loudness compensation, clipping or normalization.
 
 `setMatrix` preserves shape and can ramp gains once per frame. Repeated identical targets retain ramp progress. Reset snaps to target. Exact cross-channel aliases support permutations and rectangular in-place mixes through retained input snapshots; partial overlap and output/output overlap fail. Separate read-only input channels may alias.
 
-Use application-specific coefficients for mono/stereo/downmix and document their headroom. Muted coefficients omit their source contribution; unmuted extreme sums can overflow.
+Use application-specific coefficients, or those of the named layouts below, and document their headroom. Muted coefficients omit their source contribution; unmuted extreme sums can overflow.
+
+## Named channel layouts {#layouts}
+
+A `ChannelLayout` is an ordered list of speakers. Eight layouts have a name, found by `findLayout`:
+
+| Name | Channels, in order |
+| --- | --- |
+| `mono` | M |
+| `stereo` | L R |
+| `lcr` | L R C |
+| `quad` | L R Ls Rs |
+| `5.0` | L R C Ls Rs |
+| `5.1` | L R C LFE Ls Rs |
+| `7.0` | L R C Lb Rb Ls Rs |
+| `7.1` | L R C LFE Lb Rb Ls Rs |
+
+`layoutMatrix(from, to, coefficients)` writes the gains expected by `ChannelMatrix::setMatrix`:
+
+```cpp
+std::array<double, 12> gains; // 2 outputs, 6 inputs
+auto status = cydsp::layoutMatrix(cydsp::channelLayouts::surround51,
+                                  cydsp::channelLayouts::stereo, gains);
+if (status == cydsp::Status::ok) status = matrix.setMatrix(gains, 480);
+```
+
+A speaker found in both layouts is kept. A missing centre goes to left and right at −3 dB. A missing surround speaker goes to the other one of its side, or to the front of its side at −3 dB. The LFE is dropped when the target has none. Mono feeds left and right at full level; towards mono, the sound is reduced to stereo, then each side counts for half.
+
+`speakerDirections` gives the positions for VBAP and `loudnessWeights` the channel weights for LoudnessMeter. You can describe other layouts, with more than eight channels and height speakers. `defaultChannelMatrix` remains for channels without a position: from 5.1 to stereo, it keeps the first two channels only.
 ''',r'''
 ## Gain et panoramique {#gain}
 
@@ -472,12 +500,40 @@ WaveShaper fournit les formes statiques élémentaires ; AdaaSaturator ajoute le
 
 ## Matrices de canaux {#matrix}
 
-Les coefficients ChannelMatrix sont indexés par sortie : `coefficients[out * inputChannels + in]`. Chaque sortie somme ses entrées pondérées. Les coefficients sont arrondis au format d’échantillon. Aucun placement d’enceintes, compensation de sonie, écrêtage ou normalisation n’est implicite.
+Les coefficients ChannelMatrix sont indexés par sortie : `coefficients[out * inputChannels + in]`. Chaque sortie somme ses entrées pondérées. Les coefficients sont arrondis au format d’échantillon. La matrice n’applique d’elle-même aucun placement d’enceintes, aucune compensation de sonie, aucun écrêtage ni normalisation.
 
 `setMatrix` conserve la forme et peut ramper une fois par frame. Une cible identique répétée conserve la progression. Reset rejoint la cible. Les alias exacts entre canaux autorisent permutations et mixages rectangulaires en place grâce aux copies d’entrée conservées ; recouvrements partiels et entre sorties échouent. Des entrées en lecture seule peuvent s’aliaser.
 
-Utilisez les coefficients mono/stéréo/downmix adaptés à l’application et définissez leur réserve de niveau. Les coefficients nuls omettent leur entrée ; les grandes sommes non muettes peuvent déborder.
-''')
+Utilisez les coefficients adaptés à l’application, ou ceux des formats nommés ci-dessous, et définissez leur réserve de niveau. Les coefficients nuls omettent leur entrée ; les grandes sommes non muettes peuvent déborder.
+
+## Formats de canaux nommés {#layouts}
+
+Un `ChannelLayout` est une liste ordonnée d’enceintes. Huit formats ont un nom, que `findLayout` retrouve :
+
+| Nom | Canaux, dans l’ordre |
+| --- | --- |
+| `mono` | M |
+| `stereo` | L R |
+| `lcr` | L R C |
+| `quad` | L R Ls Rs |
+| `5.0` | L R C Ls Rs |
+| `5.1` | L R C LFE Ls Rs |
+| `7.0` | L R C Lb Rb Ls Rs |
+| `7.1` | L R C LFE Lb Rb Ls Rs |
+
+`layoutMatrix(from, to, coefficients)` écrit les gains attendus par `ChannelMatrix::setMatrix` :
+
+```cpp
+std::array<double, 12> gains; // 2 sorties, 6 entrées
+auto status = cydsp::layoutMatrix(cydsp::channelLayouts::surround51,
+                                  cydsp::channelLayouts::stereo, gains);
+if (status == cydsp::Status::ok) status = matrix.setMatrix(gains, 480);
+```
+
+Une enceinte présente dans les deux formats est conservée. Un centre absent va à gauche et à droite à −3 dB. Une enceinte arrière absente va à l’autre enceinte arrière du même côté, sinon à l’avant du même côté à −3 dB. Le LFE est abandonné si le format d’arrivée n’en a pas. Le mono va à gauche et à droite à plein niveau ; vers le mono, le son est réduit en stéréo, puis chaque côté compte pour moitié.
+
+`speakerDirections` donne les positions pour le VBAP et `loudnessWeights` les poids de canaux pour LoudnessMeter. Vous pouvez décrire d’autres formats, avec plus de huit canaux et des enceintes en hauteur. `defaultChannelMatrix` reste utile pour des canaux sans position : du 5.1 vers la stéréo, il ne garde que les deux premiers canaux.
+''',revision=2)
 
 add('filters','Filters and equalizers','Filtres et égaliseurs','Choose biquads, cascades, FIR, TPT or ladder processing.','Choisir biquads, cascades, FIR, TPT ou ladder.','overview',r'''
 ## Coefficients and state {#biquad}
@@ -516,6 +572,8 @@ float filterWithFeedback(const cydsp::PreparedBiquad<float>& settings,
 Call `PreparedBiquad::setCoefficients` when the design changes, not at every sample. It rejects unstable values and keeps the previous ones. The memory is kept when coefficients change. In a long loop, work on a local copy of the cell and write it back at the end.
 
 `saveState` and `restoreState` move a filter memory to another cell or `Biquad` channel of the same sample type. Call them between blocks on the processing thread. A refused state leaves the destination unchanged.
+
+`PreparedBiquad`, `BiquadCell` and the designs of `BiquadDesign.h` are complete in the headers. A program that uses only the sample-level primitives does not link the library.
 
 Avoid calling `Biquad::process` with one-frame blocks: each call validates the buffers again. Your program compiles the cell with its own options; fast-math or FMA contraction can change its last bits.
 
@@ -564,6 +622,8 @@ Appelez `PreparedBiquad::setCoefficients` quand le réglage change, pas à chaqu
 
 `saveState` et `restoreState` transfèrent la mémoire d’un filtre vers une autre cellule ou un canal de `Biquad` du même type d’échantillon. Appelez-les entre deux blocs, sur le thread de traitement. Un état refusé laisse la destination inchangée.
 
+`PreparedBiquad`, `BiquadCell` et les conceptions de `BiquadDesign.h` sont complets dans les en-têtes. Un programme qui n’utilise que les primitives par échantillon ne lie pas la bibliothèque.
+
 Évitez d’appeler `Biquad::process` avec des blocs d’une seule frame : chaque appel revalide les buffers. Votre programme compile la cellule avec ses propres options ; `fast-math` ou la contraction FMA peuvent changer ses derniers bits.
 
 ## Automation et autres filtres {#alternatives}
@@ -573,7 +633,7 @@ SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvell
 `Fir` multiplie l’échantillon courant par `h[0]` sans ajouter de latence de bloc. AVX2 et AVX-512 traitent des groupes de 16 échantillons par canal. Le découpage du flux en blocs peut modifier les derniers bits. Utilisez une tolérance numérique pour comparer les rendus obtenus avec différentes tailles de bloc.
 
 `TptFilter` et `LadderFilter` proposent des filtres à variables d’état et en échelle. `LinkwitzRiley` sépare les bandes en double précision même pour un signal `float`. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de groupe d’un IIR dépend de la fréquence.
-''',revision=3)
+''',revision=4)
 
 add('filter-design','Filter design and multiband banks','Conception des filtres et banques multibandes','Prepare higher-order IIR, linear/minimum-phase FIR and splits.','Préparer IIR d’ordre élevé, FIR linéaires/minimales et séparations.','filters',r'''
 ## IIR families {#iir}
@@ -1284,15 +1344,45 @@ add('graphs','DSP graphs and latency compensation','Graphes DSP et compensation 
 
 AudioGraph supplies a prepared single-bus DAG. MultiBusGraph adds DspNode, DspBus and DspConnection with explicit bus IDs local to each node. graphInputNode/graphOutputNode identify external boundaries. Preparation copies topology but borrows processor contexts/functions; keep them alive and serialized until the graph is replaced.
 
-MultiBusGraph supports at most 256 nodes, 4096 connections and 32 buses per layout. Cycles are rejected. Declare each node's fixed DspTiming and correct input/output shapes. Sidechains are real input buses rather than hidden main-channel conventions.
+By default, MultiBusGraph accepts at most 256 nodes, 4096 connections and 32 buses per layout. `GraphOptions::limits` sets other limits at preparation. Cycles are rejected. Declare each node's fixed DspTiming and correct input/output shapes. Sidechains are real input buses rather than hidden main-channel conventions.
 
 ## Alignment, errors and transitions {#timing}
 
 Branches entering a node and external outputs align to the greatest declared latency. Bypass keeps the processor warm and uses main bus 0 delayed to its declared latency. Unbounded tail uses SIZE_MAX; finite path tails are bounded by the graph's accepted limits. A callback error silences external output but cannot undo states of earlier nodes.
 
-You can repeat `MultiBusGraph::setBypassed` with the same target and duration every block. The fade keeps running. Request fewer frames than remain to shorten it, or zero to switch immediately.
+You can repeat `MultiBusGraph::setBypassed` with the same target and duration every block. The fade keeps running. Request fewer frames than remain to shorten it, or zero to switch immediately. `setGain` changes the gain of one connection with a ramp, under the same rule.
 
 GraphTransition retains two prepared graphs under a fixed latency budget: stage outside processing, prewarm with live input, then crossfade. Use independent mutable contexts for the two graphs. No graph is destroyed at fade completion; later replacement/destruction occurs outside the callback. Latency stays fixed until new preparation/staging. Frequency-dependent IIR delay and creative pitch effects need an application timing policy beyond integer PDC.
+
+## Change a graph while it plays {#live}
+
+GraphTransition runs two graphs side by side, so a processor present in both would be processed twice. `LiveGraph` keeps the processors and changes the wiring around them:
+
+```cpp
+cydsp::LiveGraph<float> graph;
+status = graph.prepare(spec);                                // Before playback
+status = graph.publish(inputs, outputs, nodes, connections); // Control thread, at any time
+status = graph.process(inputBlocks, outputBlocks);           // Audio thread
+```
+
+Each publication describes the whole graph. A node with the same id, context and buses goes on without a reset, with one call per block. Removed connections fade out, new ones fade in, and changed alignment delays crossfade. A new node first runs unheard until its signal has arrived. If the old and new wirings together would form a loop, the old one closes before the new one opens. External buses may change too; `process` receives them by id.
+
+You can publish again at any time: the newest version waits for the change in progress to end. `publish` allocates and belongs to one control thread. `process`, `setGain` and `setBypassed` belong to the audio thread and never allocate.
+
+**Destroying a removed processor.** Note `publishedRevision()` after the publication that removes it. Destroy it once `settledRevision()` has reached that number. This number advances only while blocks are processed, or on `reset`.
+
+## Use several cores {#threads}
+
+Supply your own threads through `GraphOptions::executor`. Its `run` function starts the given number of tasks, on the calling thread and on others, and returns when all have ended. CyDSP creates no thread.
+
+```cpp
+cydsp::GraphOptions options;
+options.limits.nodes = 1000;
+options.executor = {&pool, runOnPool, workers}; // workers includes the calling thread
+status = graph.prepare(spec, inputs, outputs, nodes, connections, options);
+```
+
+A node starts as soon as its inputs are ready, so a slow plugin delays only what depends on it. Each node sums its inputs in a fixed order: the samples are bit-identical with any number of threads, provided all threads use the same floating-point mode. Two nodes must not share a context. A thread without work spins instead of sleeping, so give at most one thread to each free core, and keep small graphs on a single thread.
 
 ## Explore a dry/wet route {#routing}
 
@@ -1309,15 +1399,45 @@ Select a node for its role and guide. **Explore graph** enables pan/zoom; Escape
 
 AudioGraph fournit un DAG monobus préparé. MultiBusGraph ajoute DspNode, DspBus et DspConnection avec ID de bus explicites locaux à chaque nœud. graphInputNode/graphOutputNode identifient les frontières externes. La préparation copie la topologie mais emprunte contextes/fonctions ; gardez-les vivants et sérialisés jusqu’au remplacement du graphe.
 
-MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposition. Les cycles sont rejetés. Déclarez le DspTiming fixe de chaque nœud et ses formes entrée/sortie. Les sidechains sont de vrais bus d’entrée, sans convention cachée sur les canaux principaux.
+Par défaut, MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposition. `GraphOptions::limits` fixe d’autres limites à la préparation. Les cycles sont rejetés. Déclarez le DspTiming fixe de chaque nœud et ses formes entrée/sortie. Les sidechains sont de vrais bus d’entrée, sans convention cachée sur les canaux principaux.
 
 ## Alignement, erreurs et transitions {#timing}
 
 Les branches entrant dans un nœud et les sorties externes s’alignent sur la plus grande latence déclarée. Bypass garde le processeur chaud et utilise le bus principal 0 retardé à sa latence. Une queue infinie utilise SIZE_MAX ; les queues finies respectent les limites de chemin acceptées. Une erreur de callback réduit la sortie externe au silence sans annuler les états des nœuds antérieurs.
 
-Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement.
+Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement. `setGain` change le gain d’une connexion avec une rampe, selon la même règle.
 
 GraphTransition conserve deux graphes préparés sous un budget de latence fixe : stage hors traitement, préchauffage par entrée vivante, puis fondu. Utilisez des contextes mutables indépendants entre graphes. Aucun graphe n’est détruit en fin de fondu ; remplacement/destruction ultérieurs se font hors callback. La latence reste fixe jusqu’à nouvelle préparation/staging. Le retard IIR dépendant de la fréquence et les effets créatifs de hauteur exigent une politique de temps au-delà d’une PDC entière.
+
+## Modifier un graphe pendant la lecture {#live}
+
+GraphTransition fait tourner deux graphes côte à côte : un processeur présent dans les deux serait traité deux fois. `LiveGraph` garde les processeurs et change le câblage autour d’eux :
+
+```cpp
+cydsp::LiveGraph<float> graph;
+status = graph.prepare(spec);                                // Avant la lecture
+status = graph.publish(inputs, outputs, nodes, connections); // Fil de contrôle, à tout moment
+status = graph.process(inputBlocks, outputBlocks);           // Fil audio
+```
+
+Chaque publication décrit le graphe entier. Un nœud de même identifiant, de même contexte et de mêmes bus continue sans remise à zéro, avec un appel par bloc. Les connexions retirées se ferment en fondu, les nouvelles s’ouvrent en fondu, et les retards d’alignement qui changent passent aussi par un fondu. Un nouveau nœud tourne d’abord sans être entendu, jusqu’à l’arrivée de son signal. Si l’ancien et le nouveau câblage forment ensemble une boucle, l’ancien se ferme avant que le nouveau s’ouvre. Les bus externes peuvent changer aussi ; `process` les reçoit par identifiant.
+
+Vous pouvez publier de nouveau à tout moment : la version la plus récente attend la fin du changement en cours. `publish` alloue et appartient à un seul fil de contrôle. `process`, `setGain` et `setBypassed` appartiennent au fil audio et n’allouent jamais.
+
+**Détruire un processeur retiré.** Notez `publishedRevision()` après la publication qui le retire. Détruisez-le une fois que `settledRevision()` a atteint ce nombre. Il n’avance que si des blocs sont traités, ou avec `reset`.
+
+## Utiliser plusieurs cœurs {#threads}
+
+Fournissez vos propres fils avec `GraphOptions::executor`. Sa fonction `run` lance le nombre de tâches demandé, sur le fil appelant et sur d’autres, et revient quand toutes sont finies. CyDSP ne crée aucun fil.
+
+```cpp
+cydsp::GraphOptions options;
+options.limits.nodes = 1000;
+options.executor = {&pool, runOnPool, workers}; // workers compte aussi le fil appelant
+status = graph.prepare(spec, inputs, outputs, nodes, connections, options);
+```
+
+Un nœud démarre dès que ses entrées sont prêtes : un plugin lent ne retarde que ce qui dépend de lui. Chaque nœud additionne ses entrées dans un ordre fixe : les échantillons sont identiques au bit près quel que soit le nombre de fils, si tous utilisent le même mode flottant. Deux nœuds ne doivent pas partager un contexte. Un fil sans travail attend activement au lieu de dormir : donnez au plus un fil par cœur libre, et gardez les petits graphes sur un seul fil.
 
 ## Explorer un routage dry/wet {#routing}
 
@@ -1329,7 +1449,7 @@ Sélectionnez un nœud pour lire son rôle et son guide. **Explorer le graphe** 
 {"id":"dry-wet-routing","title":"Explorer un routage dry/wet","controls":"minimal","nodes":[{"id":"input","title":"Entrée du graphe","x":0,"y":80,"description":"Le même programme stéréo alimente les branches sèche et traitée.","outputs":[{"id":"audio","label":"Stéréo","type":"float"}],"href":"doc:buffers#views"},{"id":"wet","title":"Effet : 128 frames","x":300,"y":0,"description":"Effet illustratif déclarant 128 frames de latence. L’hôte fournit son callback et son contexte.","inputs":[{"id":"main","label":"Principal","type":"float"}],"outputs":[{"id":"audio","label":"Traité","type":"float"}],"href":"doc:contracts#timing"},{"id":"mix","title":"Mixer les branches alignées","x":600,"y":80,"description":"MultiBusGraph retarde la branche sèche de 128 frames avant ce nœud. Le callback de mixage de l’hôte combine les entrées alignées avec les gains choisis.","inputs":[{"id":"dry","label":"Bus sec","type":"float"},{"id":"wet","label":"Bus traité","type":"float"}],"outputs":[{"id":"audio","label":"Mixage","type":"float"}],"href":"doc:mixing"},{"id":"output","title":"Sortie du graphe","x":900,"y":80,"description":"Cet exemple a 128 frames de latence déclarée totale si le mixeur n’en ajoute pas. Signalez-la à l’hôte.","inputs":[{"id":"main","label":"Stéréo","type":"float"}],"href":"doc:integration#callback"}],"links":[{"from":["input","audio"],"to":["wet","main"]},{"from":["input","audio"],"to":["mix","dry"]},{"from":["wet","audio"],"to":["mix","wet"]},{"from":["mix","audio"],"to":["output","main"]}]}
 ```
 
-''',revision=3)
+''',revision=4)
 
 add('spatial','3D coordinates and propagation','Coordonnées 3D et propagation','Use metres, radians, source/listener poses and acoustic media.','Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.','overview',r'''
 ## One coordinate convention {#coordinates}
@@ -1675,7 +1795,7 @@ add('limits','Platforms, capacities and model limits','Plateformes, capacités e
 | Windows x86 | MSVC runtime coverage with an SSE2 baseline. |
 | ARM32 | Compatibility path. Double-precision kernels can fall back to scalar. Execution remains to be checked for this revision. |
 
-The Linux results above predate version 0.5.0. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
+The Linux results above predate version 0.6.0, except for the graph and channel-layout tests, which also ran on Linux x64. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
 
 ## Prepared capacities {#capacities}
 
@@ -1706,7 +1826,7 @@ The optional [SADIE II selection](doc:sofa#bundled) carries its own Apache-2.0 d
 | Windows x86 | Exécution sous MSVC avec SSE2 comme minimum requis. |
 | ARM32 | Mode de compatibilité. Les noyaux en double précision peuvent utiliser le calcul scalaire. L’exécution reste à vérifier pour cette révision. |
 
-Les résultats Linux ci-dessus sont antérieurs à la version 0.5.0. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
+Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour les tests des graphes et des formats de canaux, exécutés aussi sous Linux x64. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
 
 ## Capacités préparées {#capacities}
 
@@ -1723,7 +1843,7 @@ Les résultats Linux ci-dessus sont antérieurs à la version 0.5.0. Compilez po
 ## Interpréter les modèles {#models}
 
 La [sélection SADIE II optionnelle](doc:sofa#bundled) possède sa propre licence de données Apache-2.0. L’adaptation à l’auditeur et les droits des autres banques relèvent de l’application. Binaural analytique, diffraction sur écran mince, transferts de pièces, physique des contacts et estimations musicales sont des modèles réduits/heuristiques. True peak et sonie ne sont pas présentés comme des produits broadcast certifiés. L’annulation d’écho est linéaire et exige horloges/référence alignées. Choisissez les limites de chaque configuration et évaluez des contenus réalistes sans extrapoler depuis un signal synthétique unique.
-''',revision=4)
+''',revision=5)
 
 add('licensing','License and component notices','Licence et notices des composants','Retain CyDSP MIT and the notices for adapted numerical components.','Conserver la MIT CyDSP et les notices des composants numériques adaptés.','overview',r'''
 ## CyDSP {#license}
@@ -1791,7 +1911,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Installed package:
-find_package(CyDSP 0.5.0 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 A separately configured game build may enable HrtfAssets alone and consume decoded caches without either file-format reader.
@@ -1948,7 +2068,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Depuis un paquet installé :
-find_package(CyDSP 0.5.0 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 Une compilation distincte pour le jeu peut activer seulement HrtfAssets et charger les caches décodés sans aucun lecteur de format.

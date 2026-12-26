@@ -1,49 +1,11 @@
 #pragma once
 #include "cydsp/core/AudioBlock.h"
 #include "cydsp/core/ProcessorState.h"
+#include "cydsp/processors/BiquadDesign.h"
 #include <limits>
 #include <utility>
 #include <vector>
 namespace cydsp {
-enum class BiquadType { lowPass, highPass, bandPass, notch, allPass };
-// a0 normalized to 1; feedback is -a1*y[n-1] - a2*y[n-2].
-struct BiquadCoefficients {
-    double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
-    [[nodiscard]] constexpr bool isStable() const noexcept {
-        return isFinite(b0) && isFinite(b1) && isFinite(b2) && isFinite(a1) && isFinite(a2) &&
-               a2 > -1 && a2 < 1 && 1 + a1 + a2 > 0 && 1 - a1 + a2 > 0;
-    }
-};
-[[nodiscard]] Status designBiquad(BiquadType, double sampleRate, double frequency, double q,
-                                  BiquadCoefficients& result) noexcept;
-// EQ designs: finite gain in [-120,120] dB. Shelf slope is in (0,1].
-[[nodiscard]] Status designPeakingBiquad(double sampleRate, double frequency, double q,
-                                         double gainDb, BiquadCoefficients&) noexcept;
-[[nodiscard]] Status designShelfBiquad(bool highShelf, double sampleRate, double frequency,
-                                       double slope, double gainDb, BiquadCoefficients&) noexcept;
-// Cache the frequency/Q part of a bell for gain automation and shared channel designs.
-class PeakingBiquadDesigner {
-  public:
-    [[nodiscard]] Status prepare(double sampleRate, double frequencyHz, double q) noexcept;
-    [[nodiscard]] Status design(double gainDb, BiquadCoefficients&) const noexcept;
-    template <Sample T>
-    [[nodiscard]] Status designFor(double gainDb, BiquadCoefficients& output) const noexcept {
-        BiquadCoefficients next;
-        const auto status = design(gainDb, next);
-        if (status != Status::ok)
-            return status;
-        const BiquadCoefficients rounded{T(next.b0), T(next.b1), T(next.b2), T(next.a1),
-                                         T(next.a2)};
-        if (!rounded.isStable())
-            return Status::invalid_argument;
-        output = rounded;
-        return Status::ok;
-    }
-
-  private:
-    double cosine_ = 1, alpha_ = 0;
-    bool prepared_ = false;
-};
 // Coefficients validated and rounded to T once, then shared by any number of cells. Starts as
 // the identity. A refused set leaves the previous one in place.
 template <Sample T>

@@ -4,7 +4,7 @@ title: Generators
 description: Oscillateurs, enveloppes ADSR linéaires et exponentielles, avec traitement par échantillon et par bloc.
 section: Référence API
 kind: api
-order: 1146
+order: 1149
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::AdsrParameters
@@ -348,6 +348,64 @@ Utiliser les entrées et le type retourné selon le contrat du module lié ; les
 | Paramètre | Type | Défaut | Sens |
 | --- | --- | --- | --- |
 | `argument 1` | `const ExponentialAdsrState &` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
+
+Retour : `Status` — Vérifier Status ; ok indique le succès.
+
+## `prepare` {#symbol-prepare}
+
+```cpp
+inline Status PreparedExponentialAdsr::prepare(double sampleRate, std::size_t stepFrames) noexcept;
+```
+
+Préparer hors callback audio ; vérifier Status avant d’utiliser la nouvelle configuration.
+
+| Paramètre | Type | Défaut | Sens |
+| --- | --- | --- | --- |
+| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
+| `stepFrames` | `std::size_t` | `1` | Compte ou offset de frames ; une frame contient un échantillon par canal. |
+
+Retour : `Status` — Vérifier Status ; ok indique le succès.
+
+## `setParameters` {#symbol-setparameters}
+
+```cpp
+inline Status PreparedExponentialAdsr::setParameters(const ExponentialAdsrParameters& p) noexcept;
+```
+
+Appliquer le contrôle sur le propriétaire entre appels, ou selon le contrat producteur explicite. Vérifier le Status éventuel.
+
+| Paramètre | Type | Défaut | Sens |
+| --- | --- | --- | --- |
+| `p` | `const ExponentialAdsrParameters &` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
+
+Retour : `Status` — Vérifier Status ; ok indique le succès.
+
+## `next` {#symbol-next}
+
+```cpp
+inline double ExponentialAdsr::next(const PreparedExponentialAdsr& prepared, double fraction) noexcept;
+```
+
+Avance l’état du signal pour les échantillons fournis. Respecter dimensions préparées, alias autorisés et sérialisation du propriétaire.
+
+| Paramètre | Type | Défaut | Sens |
+| --- | --- | --- | --- |
+| `prepared` | `const PreparedExponentialAdsr &` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
+| `fraction` | `double` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
+
+Retour : `double` — Valeur/vue retournée ; respecter la durée de vie empruntée et les unités indiquées par l’API.
+
+## `restoreState` {#symbol-restorestate}
+
+```cpp
+inline Status ExponentialAdsr::restoreState(const ExponentialAdsrState& state) noexcept;
+```
+
+Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
+
+| Paramètre | Type | Défaut | Sens |
+| --- | --- | --- | --- |
+| `state` | `const ExponentialAdsrState &` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
 
 Retour : `Status` — Vérifier Status ; ok indique le succès.
 

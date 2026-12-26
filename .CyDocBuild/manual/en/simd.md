@@ -26,4 +26,5 @@ ISA options stay in private implementation files. Portable code uses no global n
 ## Public API {#api}
 
 - [cydsp/core/Cpu.h](doc:api-core-cpu)
+- [cydsp/math/InlineExp.h](doc:api-math-inlineexp)
 - [cydsp/math/VectorOps.h](doc:api-math-vectorops)

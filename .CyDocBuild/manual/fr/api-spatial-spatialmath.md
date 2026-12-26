@@ -4,7 +4,7 @@ title: SpatialMath
 description: Géométrie source/auditeur en mètres/radians, milieux, distance, Doppler, directivité et matériaux.
 section: Référence API
 kind: api
-order: 1178
+order: 1182
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::Vec3

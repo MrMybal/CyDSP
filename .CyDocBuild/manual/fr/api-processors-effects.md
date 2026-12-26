@@ -4,7 +4,7 @@ title: Effects
 description: Chorus, phaser et réverbération de type Schroeder utilisant l’API préparée commune.
 section: Référence API
 kind: api
-order: 1141
+order: 1144
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::ChorusParameters

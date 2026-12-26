@@ -1,9 +1,28 @@
-# CyDSP 0.5.0
+# CyDSP 0.6.0
 
 
 **IN DEVELOPMENT.** Source distribution; no binary release is published.
 
 ## Changes
+
+### 0.6.0
+
+Additions:
+
+- `LiveGraph`: a graph whose nodes, connections and external buses change while it plays. A new version is prepared by a control thread, then published. Nodes with the same id and context go on without a reset and run once per block; only the connections crossfade. Changed alignment delays crossfade too. A wiring that would form a loop with the one before waits until that one has closed.
+- `GraphExecutor`: the host may supply its threads to `MultiBusGraph` and `LiveGraph`. A node starts as soon as its inputs are ready. The samples and the returned status are the same with any number of threads. CyDSP itself creates no thread.
+- `setGain` on both graphs changes the gain of a connection with a ramp, without a new preparation.
+- `GraphLimits`: the largest accepted graph is chosen at preparation. The defaults keep the former limits.
+- `ChannelLayout.h`: eight named layouts from mono to 7.1, their 64 conversions for `ChannelMatrix`, speaker directions for VBAP and channel weights for loudness. Other layouts can be described, without a limit of eight channels. `defaultChannelMatrix` is unchanged.
+- `DspNode::bypassed`: a node may start bypassed.
+
+Changes:
+
+- `designBiquad`, `designPeakingBiquad`, `designShelfBiquad`, `PeakingBiquadDesigner`, `PreparedExponentialAdsr` and the fractional step of `ExponentialAdsr` are complete in the headers. Sample-level primitives and their preparation need the installed headers only, without the library. Coefficients and envelopes keep the same bits.
+- `src/processors/BiquadDesign.cpp` is gone. A project that compiled this private file removes it and includes `cydsp/processors/BiquadDesign.h`.
+- `MultiBusGraph` runs on a new engine shared with `LiveGraph`. Its output, its order of calls and its errors are the same as before.
+
+[What the CyAL, CyAudioCore, CyRTC and CyDAW projects must change, and the proof of each need](docs/CynaphorDelivery.fr.md) (in French). `find_package` accepts one minor version only, so consumers request `CyDSP 0.6.0` and recompile.
 
 ### 0.5.0
 

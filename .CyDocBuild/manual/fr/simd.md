@@ -26,4 +26,5 @@ Les options ISA restent dans les implémentations privées. Le code portable n�
 ## API publique {#api}
 
 - [cydsp/core/Cpu.h](doc:api-core-cpu)
+- [cydsp/math/InlineExp.h](doc:api-math-inlineexp)
 - [cydsp/math/VectorOps.h](doc:api-math-vectorops)

@@ -8,6 +8,7 @@ C++20. CyDSP n’a aucune dépendance vers CyAPL ou CyDAW.
 | Besoin | API publique | En-tête |
 | --- | --- | --- |
 | Filtre biquad mono | `PreparedBiquad<T>`, `BiquadCell<T>` | `cydsp/processors/Biquad.h` |
+| Coefficients d’un filtre | `designBiquad`, `designPeakingBiquad`, `designShelfBiquad`, `PeakingBiquadDesigner` | `cydsp/processors/BiquadDesign.h` |
 | Forme d’onde à phase externe | `sineAtPhase`, `triangleAtPhase`, `sawAtPhase`, `pulseAtPhase`, `centeredPulseAtPhase` | `cydsp/processors/PhaseWaveforms.h` |
 | Enveloppe exponentielle | `PreparedExponentialAdsr`, `ExponentialAdsr` | `cydsp/processors/Generators.h` |
 | Reprise d’état | `StateFormat`, `BiquadState`, `ExponentialAdsrState` | `cydsp/core/ProcessorState.h` |
@@ -17,6 +18,9 @@ et un gain. Les [mesures](Measurements.md) et la [validation](Validation.md) por
 
 ## Règles communes
 
+- **En-têtes seuls.** Depuis la 0.6.0, ces primitives **et leur préparation** sont complètes dans
+  les en-têtes : un client qui n’utilise qu’elles n’a pas à lier la bibliothèque. La règle vaut
+  pour les primitives à venir ; `tests/HeaderOnlyClient.cpp` la vérifie à chaque validation.
 - **Trois sortes de données.** Les calculs sans état sont de simples fonctions. Les réglages
   préparés (`Prepared…`) se partagent entre toutes les voix. La mémoire d’une voix (`BiquadCell`,
   `ExponentialAdsr`) appartient à cette voix seule.
@@ -151,8 +155,8 @@ exact est atteint après `noteOff`.
 `Adsr` (segments droits de durée fixe) et `MultiSegmentEnvelope` gardent leurs courbes. Les
 presets existants ne changent pas.
 
-**Pour CyAPL : le pas entier est intégrable dans la boucle.** Le pas fractionnaire est une
-fonction de la bibliothèque et coûte une puissance : l’appeler aux points de contrôle, pas à chaque
+**Pour CyAPL : le pas entier est intégrable dans la boucle.** Le pas fractionnaire coûte une
+puissance : l’appeler aux points de contrôle, pas à chaque
 échantillon. À un pas de 16 frames, l’appelant relie les points par une droite, comme l’exemple.
 
 ### Retrouver l’enveloppe de CyDAW
@@ -223,7 +227,7 @@ Deux enseignements utiles pour ce compilateur, observés avec MSVC 19.40 :
 - **Recompiler ensemble la bibliothèque et tous ses clients.** La disposition privée de
   `Biquad<T>` a changé. Ces ajouts font partie de la 0.5.0, dont les autres changements
   demandaient déjà cette recompilation. `find_package` n’accepte qu’une même version mineure :
-  les clients demandent `CyDSP 0.5.0`.
+  les clients demandent `CyDSP 0.6.0`.
 - Aucune API publique n’est supprimée ni modifiée. Les sorties de `Biquad`, `BiquadBank`,
   `Oscillator`, `ModulatedOscillator` et `Adsr` sont identiques au bit près à celles du code
   précédent, et leur coût n’a pas augmenté.

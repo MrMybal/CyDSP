@@ -4,7 +4,7 @@ title: SmoothedConvolver
 description: Stage a new impulse off the audio thread, prewarm it and crossfade retained plans.
 section: API reference
 kind: api
-order: 1167
+order: 1171
 revision: 1
 parent: api-processors
 symbol: cydsp::SmoothedConvolver

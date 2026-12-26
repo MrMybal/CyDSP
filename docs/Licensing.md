@@ -7,7 +7,7 @@ code retains its original copyright and complete permissive notices below.
 
 | Upstream MIT component | Adapted scope | Source in CyDSP |
 | --- | --- | --- |
-| DSPFilters / Vinnie Falco | RBJ low/high/band-pass, notch, all-pass, peaking and shelf equations | src/processors/BiquadDesign.cpp |
+| DSPFilters / Vinnie Falco | RBJ low/high/band-pass, notch, all-pass, peaking and shelf equations | include/cydsp/processors/BiquadDesign.h |
 | FFTConvolver / HiFi-LoFi | Partitioning and overlap-add, including progressive shared MIMO | src/processors/PartitionedConvolver.cpp; src/processors/MatrixConvolver.cpp; src/processors/ScheduledConvolver.cpp |
 | Signalsmith Stretch / Geraint Luff | Pitch/time/formants, common lifecycle and CyDSP STFT | src/detail/StretchAlgorithm.h |
 | Signalsmith Linear / Signalsmith Audio | Half-bin packed real FFT reconstruction and STFT/window normalization, with CyDSP SIMD transforms | src/detail/StretchFft.h; src/detail/StretchStft.h |

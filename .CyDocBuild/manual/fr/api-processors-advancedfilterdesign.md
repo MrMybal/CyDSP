@@ -4,7 +4,7 @@ title: AdvancedFilterDesign
 description: Conceptions de bandes d’ordre élevé, égalisation FIR et conversion FIR en phase minimale.
 section: Référence API
 kind: api
-order: 1127
+order: 1128
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::IirBandDesign

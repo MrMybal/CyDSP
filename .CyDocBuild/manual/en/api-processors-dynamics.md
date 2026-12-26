@@ -4,7 +4,7 @@ title: Dynamics
 description: Compressor, expander and gate with peak/RMS detection, sidechain and prepared look-ahead.
 section: API reference
 kind: api
-order: 1139
+order: 1142
 revision: 1
 parent: api-processors
 symbol: cydsp::Dynamics

@@ -1,0 +1,1188 @@
+{
+ "date": "2026-12-27",
+ "machine": "Ryzen 9 7900X, 12 cores, 24 threads, Windows 10 x64, idle",
+ "compiler": "MSVC 19.40.33821 /O2 /fp:strict, automatic backend (AVX-512)",
+ "graph": "300 tracks of 3 processors, 16 groups of 2, 4 effects, master and limiter; 48 kHz",
+ "method": "three runs of each scheduler, alternating; median of the three",
+ "serialCostUs": {
+  "0.5.0": [
+   39.308,
+   37.977,
+   38.105,
+   38.22,
+   38.209
+  ],
+  "0.6.0": [
+   37.122,
+   37.07,
+   37.286,
+   36.942,
+   37.299
+  ]
+ },
+ "results": [
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 1343.8,
+    "p99Us": 1704.9,
+    "medianUsRuns": [
+     1360.1,
+     1325.4,
+     1343.8
+    ]
+   },
+   "levels": {
+    "medianUs": 1340.9,
+    "p99Us": 1735.8,
+    "medianUsRuns": [
+     1340.9,
+     1453.3,
+     1338.8
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 1358.4,
+    "p99Us": 1878.7,
+    "medianUsRuns": [
+     1337.0,
+     1358.4,
+     1364.6
+    ]
+   },
+   "levels": {
+    "medianUs": 1354.1,
+    "p99Us": 1630.0,
+    "medianUsRuns": [
+     1354.1,
+     1361.0,
+     1349.9
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 700.5,
+    "p99Us": 1028.9,
+    "medianUsRuns": [
+     687.1,
+     700.5,
+     709.6
+    ]
+   },
+   "levels": {
+    "medianUs": 713.4,
+    "p99Us": 1031.9,
+    "medianUsRuns": [
+     722.6,
+     713.4,
+     698.3
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 380.6,
+    "p99Us": 572.3,
+    "medianUsRuns": [
+     395.0,
+     375.2,
+     380.6
+    ]
+   },
+   "levels": {
+    "medianUs": 378.7,
+    "p99Us": 577.8,
+    "medianUsRuns": [
+     389.7,
+     378.7,
+     367.3
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 332.1,
+    "p99Us": 391.7,
+    "medianUsRuns": [
+     347.9,
+     332.1,
+     322.7
+    ]
+   },
+   "levels": {
+    "medianUs": 348.9,
+    "p99Us": 483.3,
+    "medianUsRuns": [
+     370.7,
+     326.0,
+     348.9
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 252.3,
+    "p99Us": 322.6,
+    "medianUsRuns": [
+     274.4,
+     250.5,
+     252.3
+    ]
+   },
+   "levels": {
+    "medianUs": 271.7,
+    "p99Us": 373.1,
+    "medianUsRuns": [
+     300.1,
+     271.7,
+     261.1
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 207.3,
+    "p99Us": 290.7,
+    "medianUsRuns": [
+     211.0,
+     207.2,
+     207.3
+    ]
+   },
+   "levels": {
+    "medianUs": 219.2,
+    "p99Us": 329.8,
+    "medianUsRuns": [
+     236.0,
+     219.2,
+     218.8
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 64,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 305.4,
+    "p99Us": 367.9,
+    "medianUsRuns": [
+     305.4,
+     306.3,
+     305.3
+    ]
+   },
+   "levels": {
+    "medianUs": 323.0,
+    "p99Us": 420.8,
+    "medianUsRuns": [
+     350.5,
+     323.0,
+     318.3
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 1602.2,
+    "p99Us": 1941.3,
+    "medianUsRuns": [
+     1604.5,
+     1582.7,
+     1602.2
+    ]
+   },
+   "levels": {
+    "medianUs": 1718.7,
+    "p99Us": 2342.8,
+    "medianUsRuns": [
+     1753.9,
+     1718.7,
+     1598.0
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 1607.8,
+    "p99Us": 2027.4,
+    "medianUsRuns": [
+     1607.8,
+     1610.4,
+     1595.0
+    ]
+   },
+   "levels": {
+    "medianUs": 1624.1,
+    "p99Us": 2242.7,
+    "medianUsRuns": [
+     1784.7,
+     1608.8,
+     1624.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 827.4,
+    "p99Us": 1122.9,
+    "medianUsRuns": [
+     823.5,
+     830.3,
+     827.4
+    ]
+   },
+   "levels": {
+    "medianUs": 893.4,
+    "p99Us": 1626.5,
+    "medianUsRuns": [
+     1156.6,
+     893.4,
+     884.7
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 453.1,
+    "p99Us": 604.3,
+    "medianUsRuns": [
+     451.7,
+     464.3,
+     453.1
+    ]
+   },
+   "levels": {
+    "medianUs": 716.6,
+    "p99Us": 890.4,
+    "medianUsRuns": [
+     716.6,
+     573.8,
+     727.5
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 426.0,
+    "p99Us": 480.6,
+    "medianUsRuns": [
+     421.6,
+     429.1,
+     426.0
+    ]
+   },
+   "levels": {
+    "medianUs": 590.9,
+    "p99Us": 751.0,
+    "medianUsRuns": [
+     597.5,
+     568.4,
+     590.9
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 417.1,
+    "p99Us": 544.3,
+    "medianUsRuns": [
+     412.9,
+     419.1,
+     417.1
+    ]
+   },
+   "levels": {
+    "medianUs": 530.5,
+    "p99Us": 4718.4,
+    "medianUsRuns": [
+     527.9,
+     530.5,
+     569.4
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 393.7,
+    "p99Us": 487.1,
+    "medianUsRuns": [
+     393.7,
+     393.7,
+     410.9
+    ]
+   },
+   "levels": {
+    "medianUs": 471.7,
+    "p99Us": 984.8,
+    "medianUsRuns": [
+     490.5,
+     471.7,
+     461.3
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 64,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 454.7,
+    "p99Us": 535.2,
+    "medianUsRuns": [
+     454.7,
+     447.6,
+     455.7
+    ]
+   },
+   "levels": {
+    "medianUs": 559.8,
+    "p99Us": 678.7,
+    "medianUsRuns": [
+     560.1,
+     559.8,
+     544.8
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 2689.0,
+    "p99Us": 3710.6,
+    "medianUsRuns": [
+     3007.5,
+     2689.0,
+     2675.6
+    ]
+   },
+   "levels": {
+    "medianUs": 2827.4,
+    "p99Us": 3760.2,
+    "medianUsRuns": [
+     3277.0,
+     2827.4,
+     2640.6
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 2862.9,
+    "p99Us": 4014.6,
+    "medianUsRuns": [
+     3093.6,
+     2862.9,
+     2647.2
+    ]
+   },
+   "levels": {
+    "medianUs": 2628.6,
+    "p99Us": 3731.4,
+    "medianUsRuns": [
+     3179.0,
+     2628.6,
+     2625.9
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 1464.0,
+    "p99Us": 2338.4,
+    "medianUsRuns": [
+     1740.1,
+     1464.0,
+     1409.3
+    ]
+   },
+   "levels": {
+    "medianUs": 1362.9,
+    "p99Us": 1758.1,
+    "medianUsRuns": [
+     1660.6,
+     1342.3,
+     1362.9
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 871.7,
+    "p99Us": 1067.1,
+    "medianUsRuns": [
+     896.8,
+     824.9,
+     871.7
+    ]
+   },
+   "levels": {
+    "medianUs": 698.7,
+    "p99Us": 895.9,
+    "medianUsRuns": [
+     933.5,
+     684.4,
+     698.7
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 606.6,
+    "p99Us": 803.4,
+    "medianUsRuns": [
+     620.8,
+     606.6,
+     582.1
+    ]
+   },
+   "levels": {
+    "medianUs": 576.7,
+    "p99Us": 677.8,
+    "medianUsRuns": [
+     639.1,
+     576.7,
+     575.2
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 473.7,
+    "p99Us": 653.8,
+    "medianUsRuns": [
+     473.7,
+     476.7,
+     464.9
+    ]
+   },
+   "levels": {
+    "medianUs": 455.7,
+    "p99Us": 567.2,
+    "medianUsRuns": [
+     513.0,
+     455.7,
+     448.9
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 365.2,
+    "p99Us": 692.5,
+    "medianUsRuns": [
+     382.3,
+     365.2,
+     354.4
+    ]
+   },
+   "levels": {
+    "medianUs": 358.3,
+    "p99Us": 492.7,
+    "medianUsRuns": [
+     441.8,
+     358.3,
+     357.4
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 128,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 513.9,
+    "p99Us": 699.2,
+    "medianUsRuns": [
+     516.7,
+     513.9,
+     481.3
+    ]
+   },
+   "levels": {
+    "medianUs": 528.1,
+    "p99Us": 669.1,
+    "medianUsRuns": [
+     565.5,
+     508.2,
+     528.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 3618.1,
+    "p99Us": 4901.9,
+    "medianUsRuns": [
+     4156.4,
+     3618.1,
+     3243.5
+    ]
+   },
+   "levels": {
+    "medianUs": 3166.8,
+    "p99Us": 3684.5,
+    "medianUsRuns": [
+     3881.8,
+     3166.8,
+     3149.0
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 3549.0,
+    "p99Us": 4701.8,
+    "medianUsRuns": [
+     3987.2,
+     3325.2,
+     3549.0
+    ]
+   },
+   "levels": {
+    "medianUs": 3174.1,
+    "p99Us": 4197.9,
+    "medianUsRuns": [
+     4054.1,
+     3129.1,
+     3174.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 1785.8,
+    "p99Us": 2211.1,
+    "medianUsRuns": [
+     2055.3,
+     1785.8,
+     1700.8
+    ]
+   },
+   "levels": {
+    "medianUs": 1672.3,
+    "p99Us": 2196.9,
+    "medianUsRuns": [
+     2097.5,
+     1607.1,
+     1672.3
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 1031.9,
+    "p99Us": 1265.7,
+    "medianUsRuns": [
+     1079.4,
+     1031.9,
+     1013.8
+    ]
+   },
+   "levels": {
+    "medianUs": 1110.1,
+    "p99Us": 1332.1,
+    "medianUsRuns": [
+     1341.6,
+     1092.0,
+     1110.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 894.5,
+    "p99Us": 1304.6,
+    "medianUsRuns": [
+     939.3,
+     894.5,
+     886.1
+    ]
+   },
+   "levels": {
+    "medianUs": 1001.7,
+    "p99Us": 1097.5,
+    "medianUsRuns": [
+     1114.3,
+     1001.7,
+     979.2
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 838.2,
+    "p99Us": 970.3,
+    "medianUsRuns": [
+     861.2,
+     838.2,
+     826.0
+    ]
+   },
+   "levels": {
+    "medianUs": 928.1,
+    "p99Us": 1021.9,
+    "medianUsRuns": [
+     1033.7,
+     909.7,
+     928.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 793.7,
+    "p99Us": 3476.1,
+    "medianUsRuns": [
+     845.9,
+     793.7,
+     772.9
+    ]
+   },
+   "levels": {
+    "medianUs": 860.0,
+    "p99Us": 998.5,
+    "medianUsRuns": [
+     932.1,
+     860.0,
+     859.9
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 128,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 893.2,
+    "p99Us": 1054.4,
+    "medianUsRuns": [
+     896.0,
+     893.2,
+     857.9
+    ]
+   },
+   "levels": {
+    "medianUs": 990.4,
+    "p99Us": 1207.0,
+    "medianUsRuns": [
+     1054.1,
+     990.4,
+     974.4
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 11529.3,
+    "p99Us": 15212.6,
+    "medianUsRuns": [
+     13066.7,
+     11529.3,
+     10907.9
+    ]
+   },
+   "levels": {
+    "medianUs": 12607.7,
+    "p99Us": 16631.5,
+    "medianUsRuns": [
+     11234.6,
+     12607.7,
+     12750.7
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 11595.3,
+    "p99Us": 13767.3,
+    "medianUsRuns": [
+     12865.6,
+     11514.8,
+     11595.3
+    ]
+   },
+   "levels": {
+    "medianUs": 11422.9,
+    "p99Us": 13908.6,
+    "medianUsRuns": [
+     11072.5,
+     11422.9,
+     11776.2
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 5656.3,
+    "p99Us": 6407.0,
+    "medianUsRuns": [
+     6298.2,
+     5460.4,
+     5656.3
+    ]
+   },
+   "levels": {
+    "medianUs": 5516.0,
+    "p99Us": 6616.3,
+    "medianUsRuns": [
+     5476.4,
+     5516.0,
+     5956.0
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 2785.1,
+    "p99Us": 3384.7,
+    "medianUsRuns": [
+     3244.9,
+     2689.3,
+     2785.1
+    ]
+   },
+   "levels": {
+    "medianUs": 2977.7,
+    "p99Us": 3323.0,
+    "medianUsRuns": [
+     2694.7,
+     2977.7,
+     2993.7
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 2128.1,
+    "p99Us": 2578.7,
+    "medianUsRuns": [
+     2230.6,
+     2128.1,
+     2031.9
+    ]
+   },
+   "levels": {
+    "medianUs": 2139.5,
+    "p99Us": 2442.6,
+    "medianUsRuns": [
+     2139.5,
+     2150.2,
+     2027.1
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 1640.4,
+    "p99Us": 1990.9,
+    "medianUsRuns": [
+     1728.4,
+     1640.4,
+     1626.5
+    ]
+   },
+   "levels": {
+    "medianUs": 1595.1,
+    "p99Us": 1766.2,
+    "medianUsRuns": [
+     1595.1,
+     1581.9,
+     1657.8
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 1246.6,
+    "p99Us": 1761.4,
+    "medianUsRuns": [
+     1477.0,
+     1246.6,
+     1214.4
+    ]
+   },
+   "levels": {
+    "medianUs": 1223.8,
+    "p99Us": 1419.6,
+    "medianUsRuns": [
+     1223.8,
+     1202.8,
+     1243.2
+    ]
+   }
+  },
+  {
+   "scenario": "film",
+   "block": 512,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 1692.0,
+    "p99Us": 2576.8,
+    "medianUsRuns": [
+     1772.0,
+     1684.2,
+     1692.0
+    ]
+   },
+   "levels": {
+    "medianUs": 1700.5,
+    "p99Us": 1923.5,
+    "medianUsRuns": [
+     1700.5,
+     1690.2,
+     1713.5
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "none",
+   "threads": 1,
+   "counters": {
+    "medianUs": 13809.7,
+    "p99Us": 16117.5,
+    "medianUsRuns": [
+     15232.3,
+     13476.2,
+     13809.7
+    ]
+   },
+   "levels": {
+    "medianUs": 13640.3,
+    "p99Us": 16137.8,
+    "medianUsRuns": [
+     13727.7,
+     13640.3,
+     13599.6
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 1,
+   "counters": {
+    "medianUs": 14186.4,
+    "p99Us": 18354.8,
+    "medianUsRuns": [
+     15290.9,
+     14186.4,
+     13945.0
+    ]
+   },
+   "levels": {
+    "medianUs": 13563.6,
+    "p99Us": 14786.8,
+    "medianUsRuns": [
+     13547.2,
+     13563.6,
+     13577.6
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 2,
+   "counters": {
+    "medianUs": 6906.3,
+    "p99Us": 9954.2,
+    "medianUsRuns": [
+     6906.3,
+     6898.6,
+     7380.0
+    ]
+   },
+   "levels": {
+    "medianUs": 6681.0,
+    "p99Us": 7668.1,
+    "medianUsRuns": [
+     6647.2,
+     6681.0,
+     6894.3
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 4,
+   "counters": {
+    "medianUs": 3856.9,
+    "p99Us": 4321.8,
+    "medianUsRuns": [
+     3790.4,
+     4238.6,
+     3856.9
+    ]
+   },
+   "levels": {
+    "medianUs": 4463.0,
+    "p99Us": 5053.6,
+    "medianUsRuns": [
+     4463.0,
+     4436.0,
+     5262.1
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 6,
+   "counters": {
+    "medianUs": 3484.5,
+    "p99Us": 11035.7,
+    "medianUsRuns": [
+     3484.5,
+     3575.4,
+     3413.4
+    ]
+   },
+   "levels": {
+    "medianUs": 3949.6,
+    "p99Us": 4734.4,
+    "medianUsRuns": [
+     3949.6,
+     3929.4,
+     4128.0
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 8,
+   "counters": {
+    "medianUs": 3253.5,
+    "p99Us": 3493.4,
+    "medianUsRuns": [
+     3253.5,
+     3181.1,
+     3299.8
+    ]
+   },
+   "levels": {
+    "medianUs": 3556.4,
+    "p99Us": 3822.8,
+    "medianUsRuns": [
+     3503.0,
+     3556.4,
+     4118.2
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "spinning",
+   "threads": 12,
+   "counters": {
+    "medianUs": 3065.2,
+    "p99Us": 3264.5,
+    "medianUsRuns": [
+     3098.9,
+     3014.7,
+     3065.2
+    ]
+   },
+   "levels": {
+    "medianUs": 3393.7,
+    "p99Us": 3699.5,
+    "medianUsRuns": [
+     3350.6,
+     3393.7,
+     3816.4
+    ]
+   }
+  },
+  {
+   "scenario": "slow-node",
+   "block": 512,
+   "executor": "sleeping",
+   "threads": 8,
+   "counters": {
+    "medianUs": 3261.4,
+    "p99Us": 3516.9,
+    "medianUsRuns": [
+     3264.0,
+     3245.7,
+     3261.4
+    ]
+   },
+   "levels": {
+    "medianUs": 3725.5,
+    "p99Us": 4134.7,
+    "medianUsRuns": [
+     3596.1,
+     3725.5,
+     27997.0
+    ]
+   }
+  }
+ ],
+ "fixedCores": {
+  "note": "film, 128 frames, 4 spinning threads, process restricted to six cores of one die; two alternating runs",
+  "countersUs": [
+   702.3,
+   701.8
+  ],
+  "levelsUs": [
+   718.0,
+   742.4
+  ]
+ }
+}

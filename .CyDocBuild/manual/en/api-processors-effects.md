@@ -4,7 +4,7 @@ title: Effects
 description: Chorus, phaser and Schroeder-style reverb using the common prepared processing API.
 section: API reference
 kind: api
-order: 1141
+order: 1144
 revision: 1
 parent: api-processors
 symbol: cydsp::ChorusParameters

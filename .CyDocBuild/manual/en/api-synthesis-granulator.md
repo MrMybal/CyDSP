@@ -4,7 +4,7 @@ title: Granulator
 description: Bounded offline-sample grain voices and deterministic scheduled clouds.
 section: API reference
 kind: api
-order: 1186
+order: 1190
 revision: 1
 parent: api-synthesis
 symbol: cydsp::Granulator

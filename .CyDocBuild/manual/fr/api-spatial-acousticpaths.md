@@ -4,7 +4,7 @@ title: AcousticPaths
 description: Emplacements stables de chemins acoustiques avec historique partagé, retards et gains trois bandes.
 section: Référence API
 kind: api
-order: 1170
+order: 1174
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::AcousticPath

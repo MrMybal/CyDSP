@@ -1,3 +1,41 @@
+# A graph of 300 tracks on several threads — 2026-12-27
+
+`MultiBusGraph` with an executor, 48 kHz, `float`: 300 tracks of 3 processors, 16 groups of 2,
+4 effects fed by every track, a master and a limiter. That is 938 nodes and more than the former
+limit of 256. In the second case, one processor takes about a sixth of the whole session.
+Ryzen 9 7900X (12 cores), Windows 10 x64, MSVC 19.40.33821 with `/O2 /fp:strict`, automatic
+backend (AVX-512), idle machine without affinity.
+**Microseconds per block: median of three alternating runs.** The threads never sleep between blocks.
+
+| Session | Frames | No executor | 4 threads | 8 threads | 12 threads | 8 threads, by levels |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 300 tracks | 64 | 1344 | 381 (3.5x) | 252 (5.3x) | 207 (6.5x) | 272 |
+| 300 tracks | 128 | 2689 | 872 (3.1x) | 474 (5.7x) | 365 (7.4x) | 456 |
+| 300 tracks | 512 | 11529 | 2785 (4.1x) | 1640 (7.0x) | 1247 (9.2x) | 1595 |
+| 300 tracks, one slow node | 64 | 1602 | 453 (3.5x) | 417 (3.8x) | 394 (4.1x) | 530 |
+| 300 tracks, one slow node | 128 | 3618 | 1032 (3.5x) | 838 (4.3x) | 794 (4.6x) | 928 |
+| 300 tracks, one slow node | 512 | 13810 | 3857 (3.6x) | 3254 (4.2x) | 3065 (4.5x) | 3556 |
+
+64 frames last 1333 us: this session does not fit in real time on one thread, and takes a fifth of
+the time on 8. With threads that sleep between blocks, 8 threads need 40 to 55 us more.
+
+**Dependency counters or levels.** The last column is the same graph played level by level, each
+level waiting for the one before. That program is not part of the repository. Without a slow
+node, both take the same time within 8%, but for one case: 4 threads and 128 frames, where the
+levels needed 20% less. That case depends on where the system places the threads. On six cores
+of one die, both runs give 702 us with counters against 718 and 742 us with levels.
+With a slow node and at least 4 threads, a block takes 7 to 37% less time with counters. They
+were kept.
+
+**Without executor**, random graphs cost what they did in 0.5.0: 37.1 us against 38.2 us per
+block, with identical samples.
+
+All cases with their 99th percentiles: [data](measurements/graph-300-tracks-2026-12-27.json).
+Command, after a build with `CYDSP_BUILD_MEASUREMENTS=ON`: `cydsp_graph_measurements`. It accepts
+a block size and the most threads to use.
+
+---
+
 # Sample-level primitives: reference voice — 2026-12-26
 
 Cost of a voice loop written with `BiquadCell`, `PhaseWaveforms` and `ExponentialAdsr`,

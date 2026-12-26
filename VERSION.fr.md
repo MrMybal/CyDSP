@@ -1,9 +1,28 @@
-# CyDSP 0.5.0
+# CyDSP 0.6.0
 
 
 **EN DÉVELOPPEMENT.** Distribution sous forme de sources ; aucune release binaire publiée.
 
 ## Changements
+
+### 0.6.0
+
+Ajouts :
+
+- `LiveGraph` : un graphe dont les nœuds, les connexions et les bus externes changent pendant la lecture. Un fil de contrôle prépare une nouvelle version, puis la publie. Les nœuds de même identifiant et de même contexte continuent sans remise à zéro et sont traités une fois par bloc ; seules les connexions passent par un fondu. Les retards d’alignement qui changent aussi. Un câblage qui formerait une boucle avec le précédent attend que celui-ci soit fermé.
+- `GraphExecutor` : l’hôte peut prêter ses fils à `MultiBusGraph` et à `LiveGraph`. Un nœud démarre dès que ses entrées sont prêtes. Les échantillons et le statut renvoyé sont les mêmes quel que soit le nombre de fils. CyDSP ne crée aucun fil.
+- `setGain`, sur les deux graphes, change le gain d’une connexion avec une rampe, sans nouvelle préparation.
+- `GraphLimits` : la taille maximale d’un graphe se choisit à la préparation. Les valeurs par défaut gardent les anciennes limites.
+- `ChannelLayout.h` : huit formats nommés de mono à 7.1, leurs 64 conversions pour `ChannelMatrix`, les directions des enceintes pour le VBAP et les poids de canaux pour la sonie. D’autres formats peuvent être décrits, sans limite à huit canaux. `defaultChannelMatrix` ne change pas.
+- `DspNode::bypassed` : un nœud peut démarrer en bypass.
+
+Changements :
+
+- `designBiquad`, `designPeakingBiquad`, `designShelfBiquad`, `PeakingBiquadDesigner`, `PreparedExponentialAdsr` et le pas fractionnaire d’`ExponentialAdsr` sont complets dans les en-têtes. Les primitives par échantillon et leur préparation n’ont besoin que des en-têtes installés, sans la bibliothèque. Les coefficients et les enveloppes gardent les mêmes bits.
+- `src/processors/BiquadDesign.cpp` n’existe plus. Un projet qui compilait ce fichier privé le retire et inclut `cydsp/processors/BiquadDesign.h`.
+- `MultiBusGraph` utilise un nouveau moteur, commun avec `LiveGraph`. Ses sorties, son ordre d’appel et ses erreurs sont les mêmes qu’avant.
+
+[Ce que CyAL, CyAudioCore, CyRTC et CyDAW doivent changer, et la preuve de chaque besoin](docs/CynaphorDelivery.fr.md). `find_package` n’accepte qu’une même version mineure : les consommateurs demandent `CyDSP 0.6.0` et se recompilent.
 
 ### 0.5.0
 

@@ -12,5 +12,6 @@ parent: api
 | En-tête | Rôle |
 | --- | --- |
 | [DspMath.h](doc:api-math-dspmath) | Conversion des décibels, évaluation polynomiale, tables et valeurs de contrôle lissées. |
+| [InlineExp.h](doc:api-math-inlineexp) | Le noyau exponentiel portable utilisé par les primitives complètes dans les en-têtes. |
 | [VectorOps.h](doc:api-math-vectorops) | Copie, gain, mixage, produits scalaires et calcul complexe par noyaux scalaires/SIMD préparés. |
 | [Window.h](doc:api-math-window) | Génération de fenêtres float/double avec symétrie et normalisation explicites. |

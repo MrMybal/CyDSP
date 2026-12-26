@@ -4,7 +4,7 @@ title: PolynomialInterpolator
 description: Lagrange/Catmull–Rom polynomial sample readers.
 section: API reference
 kind: api
-order: 1159
+order: 1163
 revision: 1
 parent: api-processors
 symbol: cydsp::PolynomialInterpolator

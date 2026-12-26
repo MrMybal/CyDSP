@@ -71,6 +71,18 @@
 - AudioGraph borrows callback contexts, copies topology, rejects cycles and reuses
   buffers by last use and fuses linear null-callback gain chains while retaining
   stage rounding. Callback errors do not roll back already processed nodes.
+- LiveGraph has one control thread for publish and one audio thread for process, setGain,
+  setBypassed and reset. A context dropped by a version may be destroyed once
+  settledRevision reaches that version. A node context is processed at most once per block.
+- A GraphExecutor runs the tasks it receives and returns when they have ended. It must make
+  earlier writes visible to them. Give its threads the same floating-point mode as the audio
+  thread: samples do not depend on the threads only if the arithmetic does not either.
+- Sample-level primitives and their preparation are complete in the headers: a client that
+  uses only them does not link the library. tests/HeaderOnlyClient.cpp enforces it. Functions
+  that the library also calls are CYDSP_ALWAYS_INLINE, so the options of a client cannot
+  change the library's own copy.
+- Channel layouts order their channels by their speaker list. The matrix between two layouts
+  is output-major. The LFE has a zero direction and a zero loudness weight.
 
 - Complex FFT dispatches full stages; small stages may vectorize independent groups.
   Arithmetic remains strict and reductions retain their documented backend differences.

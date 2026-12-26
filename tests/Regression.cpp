@@ -1,3 +1,5 @@
+void channelLayoutRegression();
+void liveGraphRegression();
 void variableSincRealtimeRegression();
 void dawExpansionRegression();
 #include <array>
@@ -231,6 +233,8 @@ int main() {
         optimizationRegression();
         completionRegression();
         routingRegression();
+        channelLayoutRegression();
+        liveGraphRegression();
         filtersRegression();
         advancedRegression();
         vectors<float>();

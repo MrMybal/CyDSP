@@ -4,7 +4,7 @@ title: BiquadBank
 description: Coefficients et historiques indépendants par voix, avec SIMD entre voix indépendantes.
 section: Référence API
 kind: api
-order: 1132
+order: 1133
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::BiquadBank

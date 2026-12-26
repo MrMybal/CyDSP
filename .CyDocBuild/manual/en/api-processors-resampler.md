@@ -4,7 +4,7 @@ title: Resampler
 description: Fixed/variable sinc sample-rate conversion with mandatory consumption/production counts.
 section: API reference
 kind: api
-order: 1161
+order: 1165
 revision: 1
 parent: api-processors
 symbol: cydsp::Resampler

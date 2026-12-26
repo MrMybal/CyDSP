@@ -5,7 +5,8 @@ namespace cydsp {
 struct LoudnessConfig {
     std::size_t maximumGatingBlocks = 288000; // Approximately eight hours, 100 ms hop.
     // Empty is allowed for mono/stereo (unit weights). Other layouts require one
-    // explicit energy weight per channel; e.g. LFE=0, surround=1.41.
+    // explicit energy weight per channel; e.g. LFE=0, surround=1.41. loudnessWeights
+    // (ChannelLayout.h) gives those of a named layout.
     std::span<const double> channelWeights;
 };
 struct LoudnessLevels {

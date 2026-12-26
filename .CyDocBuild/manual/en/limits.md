@@ -5,7 +5,7 @@ description: Separate algorithm availability from target and model assumptions.
 section: Reference / Help and limits
 kind: guide
 order: 41
-revision: 4
+revision: 5
 previous:
 next: licensing
 ---
@@ -23,7 +23,7 @@ next: licensing
 | Windows x86 | MSVC runtime coverage with an SSE2 baseline. |
 | ARM32 | Compatibility path. Double-precision kernels can fall back to scalar. Execution remains to be checked for this revision. |
 
-The Linux results above predate version 0.5.0. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
+The Linux results above predate version 0.6.0, except for the graph and channel-layout tests, which also ran on Linux x64. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
 
 ## Prepared capacities {#capacities}
 

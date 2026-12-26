@@ -4,7 +4,7 @@ title: Diffraction
 description: Thin-screen edge/aperture diffraction gains and a prepared band filter.
 section: API reference
 kind: api
-order: 1172
+order: 1176
 revision: 1
 parent: api-spatial
 symbol: cydsp::DiffractionPath

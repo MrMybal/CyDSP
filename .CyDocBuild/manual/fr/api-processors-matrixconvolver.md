@@ -4,7 +4,7 @@ title: MatrixConvolver
 description: Routes d’impulsions MIMO avec transformations d’entrée et couverture des sorties partagées.
 section: Référence API
 kind: api
-order: 1149
+order: 1153
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::MatrixConvolver

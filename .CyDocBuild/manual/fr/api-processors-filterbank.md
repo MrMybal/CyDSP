@@ -4,7 +4,7 @@ title: FilterBank
 description: Bandes FIR complémentaires dont la somme neutre reconstruit l’entrée retardée.
 section: Référence API
 kind: api
-order: 1142
+order: 1145
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::FirFilterBank

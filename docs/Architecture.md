@@ -184,7 +184,9 @@ cross-channel aliases and rejects partial overlaps before mutation. This allows
 in-place permutations/downmixing without overwriting a later input within a tile
 or a following tile. Output channels must remain disjoint. Constant matrix segments
 reuse SIMD vector kernels; shared-frame scalar ramps handle parameter trajectories.
-Zero gains omit their input contribution. No speaker-layout model is embedded.
+Zero gains omit their input contribution. The matrix itself knows no speakers:
+ChannelLayout.h describes layouts as ordered speaker lists and computes the matrix,
+the directions for VBAP and the weights for loudness from one table of speakers.
 
 SmoothedConvolver owns two hybrid plans with equal P and zero added block latency.
 Its prepare/stageImpulse methods allocate outside the callback and commit only on
@@ -305,6 +307,42 @@ parallelism without extra buffer passes. Zero-gain mute and sum-with-zero semant
 are retained. Shared branches and arbitrary user callbacks remain explicit nodes.
 compiledNodeCount exposes the resulting schedule; last-use analysis uses that plan.
 
+
+## Multibus graphs: one engine, versions and threads
+
+MultiBusGraph and LiveGraph share the private `detail::GraphPlan`: a prepared version
+of a graph. MultiBusGraph plays a single one. LiveGraph builds each version upon the
+one before it, which it reads while the audio thread plays; build reads only what never
+changes after a build, and the audio thread writes only the rest.
+
+**Tasks.** Each node, then each external output, is one task. A task first sums the
+connections that enter it, in the order of the description. The order of a sum therefore
+belongs to the graph and never to the threads, which makes the output bit-identical.
+
+**Changes.** During a change, a plan holds the union of both wirings. Connections are
+kept, entering, leaving, opening (into a new node) or outgoing (into a node that goes).
+The crossfade waits until each new signal has crossed its latency and its alignment
+delay. A signal without weight is skipped, not multiplied by zero: what is not heard yet
+may be anything. A kept connection whose delay changes reads both delays during the fade,
+from one ring when it is large enough. If the union has a loop, or if a context would be
+processed twice in a block, the plan before fades out what goes, then the next one starts.
+Once settled, the plan runs the same code as a graph prepared directly.
+
+**Publication.** The control thread puts a version in an atomic slot; the audio thread
+takes it between two blocks when no change is running. A version still in the slot is
+replaced by a newer one. Versions that end go to a lock-free list that the control thread
+frees at the next publication, so the audio thread never frees memory. A revision number
+tells the host when the contexts of a version before can be destroyed.
+
+**Threads.** An executor supplied by the host runs a few workers for each block. Each task
+counts the inputs it still waits for. A worker that ends a task goes on with one that this
+allows, which keeps the samples in its cache, and offers the others to the team. A slow
+node therefore delays only what depends on it. Measured against a schedule by levels, a
+block takes about the same time when nodes are alike, and 7 to 37% less with one slow node
+([measurements](Measurements.md)). A worker without a task spins, then gives up its time
+slice; it never sleeps nor locks. A failed node cancels only the tasks placed
+after it in the single-thread order, so the returned status does not depend on threads.
+A graph that is one chain, or an executor of one worker, runs on the calling thread.
 
 ## Progressive late convolution
 

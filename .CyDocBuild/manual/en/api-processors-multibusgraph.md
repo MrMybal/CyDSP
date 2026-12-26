@@ -4,7 +4,7 @@ title: MultiBusGraph
 description: Explicit buses, sidechains, latency alignment and transitions between prepared DAGs.
 section: API reference
 kind: api
-order: 1151
+order: 1155
 revision: 1
 parent: api-processors
 symbol: cydsp::MultiBusGraph
@@ -72,12 +72,57 @@ template <Sample T> struct DspNode;
 | `outputs` | `std::span<const DspBus>` | — | Borrowed contiguous range with the element type and constness shown; preserve its lifetime. |
 | `timing` | `DspTiming` | — | Value/configuration in the declared type; apply the linked module contract. |
 | `reset` | `void (*)(void *) noexcept` | `nullptr` | Borrowed callback context; the application owns lifetime and synchronization. |
+| `bypassed` | `bool` | `false` | Explicit true/false option or predicate. |
 
 ### `DspNode::Process` {#symbol-dspnode-process}
 
 ```cpp
 using Process = Status (*)(void*, std::span<const AudioBlock<const T>> inputs, std::span<AudioBlock<T>> outputs) noexcept;
 ```
+
+## `GraphExecutor` {#symbol-graphexecutor}
+
+```cpp
+struct GraphExecutor;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `context` | `void *` | `nullptr` | Borrowed callback context; the application owns lifetime and synchronization. |
+| `run` | `void (*)(void *, Task, void *, std::size_t) noexcept` | `nullptr` | Borrowed callback context; the application owns lifetime and synchronization. |
+| `workers` | `std::size_t` | `1` | Value/configuration in the declared type; apply the linked module contract. |
+
+### `GraphExecutor::Task` {#symbol-graphexecutor-task}
+
+```cpp
+using Task = void (*)(void* taskContext, std::size_t index) noexcept;
+```
+
+## `GraphLimits` {#symbol-graphlimits}
+
+```cpp
+struct GraphLimits;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `nodes` | `std::size_t` | `256` | Value/configuration in the declared type; apply the linked module contract. |
+| `connections` | `std::size_t` | `4096` | Value/configuration in the declared type; apply the linked module contract. |
+| `buses` | `std::size_t` | `32` | Value/configuration in the declared type; apply the linked module contract. |
+| `channels` | `std::size_t` | `256` | Channel index/count in the declared planar layout. |
+| `samples` | `std::uint64_t` | `std::uint64_t{1} << 27` | Value/configuration in the declared type; apply the linked module contract. |
+
+## `GraphOptions` {#symbol-graphoptions}
+
+```cpp
+struct GraphOptions;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `limits` | `GraphLimits` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `executor` | `GraphExecutor` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `backend` | `CpuBackend` | `CpuBackend::automatic` | Compiled CPU/OS-supported kernel choice; automatic selects during preparation. |
 
 ## `MultiBusGraph` {#symbol-multibusgraph}
 
@@ -146,6 +191,25 @@ Prepare outside the audio callback; check Status before using the new configurat
 
 Return: `Status` — Check Status; ok reports success.
 
+### `MultiBusGraph::prepare` {#symbol-multibusgraph-prepare-2}
+
+```cpp
+Status prepare(const ProcessSpec&, std::span<const DspBus> inputs, std::span<const DspBus> outputs, std::span<const DspNode<T>>, std::span<const DspConnection>, const GraphOptions&) noexcept;
+```
+
+Prepare outside the audio callback; check Status before using the new configuration.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `argument 1` | `const ProcessSpec &` | — | Prepared rate, maximum block size and channel count. |
+| `inputs` | `std::span<const DspBus>` | — | Borrowed contiguous range with the element type and constness shown; preserve its lifetime. |
+| `outputs` | `std::span<const DspBus>` | — | Borrowed contiguous range with the element type and constness shown; preserve its lifetime. |
+| `argument 4` | `std::span<const DspNode<T>>` | — | Borrowed contiguous range with the element type and constness shown; preserve its lifetime. |
+| `argument 5` | `std::span<const DspConnection>` | — | Borrowed contiguous range with the element type and constness shown; preserve its lifetime. |
+| `argument 6` | `const GraphOptions &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `Status` — Check Status; ok reports success.
+
 ### `MultiBusGraph::process` {#symbol-multibusgraph-process}
 
 ```cpp
@@ -158,6 +222,21 @@ Advances signal state for the supplied samples. Respect prepared dimensions, ali
 | --- | --- | --- | --- |
 | `inputs` | `std::span<const AudioBlock<const T>>` | — | Borrowed read-only planar audio; keep samples and pointer table alive. |
 | `outputs` | `std::span<AudioBlock<T>>` | — | Borrowed planar audio view; its sample constness determines writable access. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `MultiBusGraph::setGain` {#symbol-multibusgraph-setgain}
+
+```cpp
+Status setGain(const DspConnection& connection, std::size_t rampFrames = 64) noexcept;
+```
+
+Apply control on the processing owner between calls, or under the explicit producer contract. Check any returned Status.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `connection` | `const DspConnection &` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `rampFrames` | `std::size_t` | `64` | Frame count or offset; one frame contains one sample per channel. |
 
 Return: `Status` — Check Status; ok reports success.
 

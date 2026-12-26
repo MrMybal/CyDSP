@@ -2,6 +2,8 @@
 
 Builds the production static library, installs it, then compiles the reference voice against
 the installed headers only, once with default options and once with fast floating point.
+A third program has the installed headers but not the library: the primitives and their
+preparation must be complete without it.
 """
 from datetime import datetime, timezone
 import json
@@ -21,11 +23,14 @@ def run(name,command):
     return result.stdout
 LISTS="""cmake_minimum_required(VERSION 3.24)
 project(CyDSPPrimitivesConsumer LANGUAGES CXX)
-find_package(CyDSP 0.5 CONFIG REQUIRED)
+find_package(CyDSP 0.6 CONFIG REQUIRED)
 add_executable(consumer main.cpp ReferenceVoice.cpp)
 target_link_libraries(consumer PRIVATE CyDSP::CyDSP)
 add_executable(consumer_fast main.cpp ReferenceVoice.cpp)
 target_link_libraries(consumer_fast PRIVATE CyDSP::CyDSP)
+add_executable(header_only tests/HeaderOnlyClient.cpp)
+target_compile_features(header_only PRIVATE cxx_std_20)
+target_include_directories(header_only PRIVATE ${CYDSP_INSTALLED_HEADERS})
 if(MSVC)
     target_compile_options(consumer_fast PRIVATE /fp:fast /arch:AVX2)
 else()
@@ -90,11 +95,14 @@ try:
     if prefix.exists():shutil.rmtree(prefix)
     run('install',[CMAKE,'--install',production,'--config','Release'])
     for name in ('ReferenceVoice.h','ReferenceVoice.cpp'):shutil.copyfile(ROOT/'examples'/name,consumer/name)
+    for name in ('examples/ReferenceVoice.h','tests/HeaderOnlyClient.cpp'):
+        (consumer/name).parent.mkdir(exist_ok=True)
+        shutil.copyfile(ROOT/name,consumer/name)
     (consumer/'CMakeLists.txt').write_text(LISTS,encoding='utf-8',newline='\n')
     (consumer/'main.cpp').write_text(MAIN,encoding='utf-8',newline='\n')
-    run('consumer-configure',[CMAKE,'-S',consumer,'-B',consumer/'build','-G','Visual Studio 17 2022','-A','x64','-DCMAKE_PREFIX_PATH='+str(prefix)])
+    run('consumer-configure',[CMAKE,'-S',consumer,'-B',consumer/'build','-G','Visual Studio 17 2022','-A','x64','-DCMAKE_PREFIX_PATH='+str(prefix),'-DCYDSP_INSTALLED_HEADERS='+(prefix/'include').as_posix()])
     run('consumer-build',[CMAKE,'--build',consumer/'build','--config','Release','--parallel','4'])
-    for name in ('consumer','consumer_fast'):
+    for name in ('consumer','consumer_fast','header_only'):
         report[name]=run(name,[consumer/'build/Release'/(name+'.exe')]).splitlines()
         print(name,*report[name],sep='\n  ')
     report['status']='passed'

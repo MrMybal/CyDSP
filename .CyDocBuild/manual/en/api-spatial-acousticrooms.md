@@ -4,7 +4,7 @@ title: AcousticRooms
 description: Room/portal transfer, response-grid interpolation and retained room-reverb buses.
 section: API reference
 kind: api
-order: 1171
+order: 1175
 revision: 1
 parent: api-spatial
 symbol: cydsp::AcousticRoom

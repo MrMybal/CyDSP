@@ -18,9 +18,11 @@ parent: api
 | [AsyncConvolver.h](doc:api-processors-asyncconvolver) | Un producteur prépare les IR pendant qu’un consommateur audio utilise les plans conservés sans attente. |
 | [AudioGraph.h](doc:api-processors-audiograph) | Traitement de DAG monobus préparé, scratch conservé et callbacks empruntés. |
 | [BandGain.h](doc:api-processors-bandgain) | Gains de propagation trois bandes préparés sur les fondations de filtrage existantes. |
-| [Biquad.h](doc:api-processors-biquad) | Coefficients normalisés stables, conceptions paramétrique/shelving, biquad multicanal préparé et cellule pour boucles par échantillon. |
+| [Biquad.h](doc:api-processors-biquad) | Biquad multicanal préparé et cellule pour boucles par échantillon. |
 | [BiquadBank.h](doc:api-processors-biquadbank) | Coefficients et historiques indépendants par voix, avec SIMD entre voix indépendantes. |
 | [BiquadCascade.h](doc:api-processors-biquadcascade) | Cascade de sections biquad validées avec historiques indépendants par canal. |
+| [BiquadDesign.h](doc:api-processors-biquaddesign) | Conceptions biquad, paramétrique et shelving complètes dans l’en-tête, utilisables sans la bibliothèque. |
+| [ChannelLayout.h](doc:api-processors-channellayout) | Formats d’enceintes nommés, matrices de conversion, directions des enceintes et poids de sonie. |
 | [ChannelMatrix.h](doc:api-processors-channelmatrix) | Matrices de routage indexées par sortie, rampes de gain et alias exacts entre canaux. |
 | [ComplexFft.h](doc:api-processors-complexfft) | Transformations complexes avec sens direct/inverse explicite et sélection du backend. |
 | [Convolver.h](doc:api-processors-convolver) | Sélection d’une stratégie de convolution préparée et de sa configuration de partitions. |
@@ -36,6 +38,7 @@ parent: api
 | [Generators.h](doc:api-processors-generators) | Oscillateurs, enveloppes ADSR linéaires et exponentielles, avec traitement par échantillon et par bloc. |
 | [Hilbert.h](doc:api-processors-hilbert) | Signaux en quadrature FIR à retard commun pour le traitement du signal analytique. |
 | [HybridConvolver.h](doc:api-processors-hybridconvolver) | Tête directe immédiate et queue FFT sans latence de bloc ajoutée. |
+| [LiveGraph.h](doc:api-processors-livegraph) | Un graphe dont les nœuds, les connexions et les bus externes changent pendant la lecture. |
 | [MatrixConvolver.h](doc:api-processors-matrixconvolver) | Routes d’impulsions MIMO avec transformations d’entrée et couverture des sorties partagées. |
 | [Mixing.h](doc:api-processors-mixing) | Panoramique, lois dry/wet, mise en forme d’onde élémentaire et décalage continu. |
 | [MultiBusGraph.h](doc:api-processors-multibusgraph) | Bus explicites, sidechains, alignement de latence et transitions entre DAG préparés. |

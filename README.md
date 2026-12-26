@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>License</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.5.0</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.6.0</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
     </td>
   </tr>
 </table>
@@ -18,13 +18,13 @@
 
 **CyDSP is a C++20 library for audio digital signal processing.** It provides reusable algorithms for effects, equalizers, synthesizers, audio analysis and 3D sound, with a common float/double API and SIMD implementations for x64 and ARM64.
 
-> **IN DEVELOPMENT · 0.5.0**
+> **IN DEVELOPMENT · 0.6.0**
 >
-> **Upgrading from 0.4.7?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [0.5.0 changes](VERSION.md) alter the layout of several C++ classes. The CMake package accepts one minor version only: request `CyDSP 0.5.0` in `find_package`.
+> **Upgrading from 0.5.0?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [0.6.0 changes](VERSION.md) move some definitions into the headers. The CMake package accepts one minor version only: request `CyDSP 0.6.0` in `find_package`.
 >
-> These changes fix ADSR automation, sample loops and graph bypass fades. The compact SOFA reader rejects malformed files more reliably. See the [performance measurements](docs/Measurements.md) for FIR filtering, oversampling and other processors.
+> This version adds graphs that are rewired while they play, graphs spread over the threads of the host, and named channel layouts from mono to 7.1. Existing processors keep bit-identical output.
 >
-> New [sample-level primitives](docs/SamplePrimitives.fr.md) (guide in French) let you write a synthesis voice with your own loop: biquad cell, waveforms driven by your phase, exponential envelope and state transfer.
+> The [sample-level primitives](docs/SamplePrimitives.fr.md) (guide in French) and their preparation now need the installed headers only, without linking the library.
 
 ## About CyDSP
 
@@ -32,7 +32,7 @@ Use CyDSP to filter, transform, generate, analyze and spatialize audio in a DAW,
 
 Prepare processors and storage before entering the audio callback, then process blocks through `AudioBlock<float>` or `AudioBlock<double>`. `ProcessSpec` describes the sample rate, maximum block size and channel count; `AudioBuffer` supplies aligned owning storage. Processing and reset reuse prepared memory without allocation, locks or I/O. The [processing contracts](https://mrmybal.github.io/CyDSP/Documentation.html#/en/contracts) describe lifetimes, parameter updates and thread ownership.
 
-Combine processors directly or build multibus DSP graphs with explicit sidechains, latency compensation and transitions between prepared states. Prepared samples, wavetables and HRTFs can be shared across sources, while each processor retains its own mutable signal state.
+Combine processors directly or build multibus DSP graphs with explicit sidechains, latency compensation and transitions between prepared states. A `LiveGraph` changes its nodes and connections during playback, and an optional executor spreads independent nodes over the threads of the host. Prepared samples, wavetables and HRTFs can be shared across sources, while each processor retains its own mutable signal state.
 
 ## Features
 
@@ -54,7 +54,7 @@ Combine processors directly or build multibus DSP graphs with explicit sidechain
 | **Restoration and diagnostics** | Spectral denoising, hum/click treatment and persistent-resonance attenuation; frequency/phase/group-delay responses, transfer/coherence, THD/THD+N, measurement signals and sweep deconvolution. |
 | **Acoustic echo cancellation** | Mono far-end reference, independent microphone NLMS paths, linked double-talk gating, adaptation controls and diagnostic metrics. |
 | **3D and spatial audio** | Distance/directivity, atmosphere/media, Doppler, acoustic paths, rooms/portals, analytic binaural, shared HRTF onset alignment/resampling/interpolation, VBAP, ACN/SN3D Ambisonics through order 7, binaural HOA with optional MagLS/max-rE, analytic HRIR generation/Fibonacci grids, optional SOFA import/cache, diffuse-field EQ, quality profiles and a thin-screen diffraction approximation; experimental native neural HRTF prediction/rendering with separate model assets. |
-| **Realtime infrastructure** | Source batches with SIMD sine recurrences and shared assets, vector mixing, buffers/ramps, sample-accurate parameter events, multibus graphs, sidechain/PDC alignment, graph crossfades and common quality profiles. |
+| **Realtime infrastructure** | Source batches with SIMD sine recurrences and shared assets, vector mixing, buffers/ramps, sample-accurate parameter events, multibus graphs, live rewiring, optional multithreading by the host, sidechain/PDC alignment, graph crossfades, named channel layouts with conversions, and common quality profiles. |
 
 ## Realtime processing and CPU architectures
 
@@ -62,7 +62,7 @@ CyDSP builds as a static library for the target architecture. Scalar, SSE2, AVX2
 
 SIMD is applied to suitable operations while recursive filters and envelopes preserve their ordered signal state. Quality and accuracy settings belong to individual processors; the portable library keeps precise floating-point compilation without global fast-math or native-CPU flags.
 
-The 0.5.0 changes have been tested on Windows x64 and x86. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
+The 0.6.0 changes have been tested on Windows x64 and x86. The graph and channel-layout tests also ran on Linux x64 under WSL. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
 
 ## Projects using CyDSP
 
@@ -79,7 +79,7 @@ Use CMake 3.24+ and a C++20 compiler to build static libraries for the target AB
 After installing the CMake package, link it from your application:
 
 ```cmake
-find_package(CyDSP 0.5.0 CONFIG REQUIRED)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # Optional time/pitch processing:

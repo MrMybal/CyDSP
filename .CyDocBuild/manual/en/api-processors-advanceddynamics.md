@@ -4,7 +4,7 @@ title: AdvancedDynamics
 description: ADAA saturation, dynamic EQ, de-essing, transient shaping, multiband dynamics and true-peak limiting.
 section: API reference
 kind: api
-order: 1125
+order: 1126
 revision: 1
 parent: api-processors
 symbol: cydsp::AdaaShape

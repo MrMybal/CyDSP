@@ -4,7 +4,7 @@ title: Mixing
 description: Panning, dry/wet laws, elementary waveshaping and DC bias.
 section: API reference
 kind: api
-order: 1150
+order: 1154
 revision: 1
 parent: api-processors
 symbol: cydsp::PanLaw

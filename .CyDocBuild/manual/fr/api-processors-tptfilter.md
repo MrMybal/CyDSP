@@ -4,7 +4,7 @@ title: TptFilter
 description: Filtres TPT à variables d’état et ladder, séparation Linkwitz–Riley et conceptions complémentaires.
 section: Référence API
 kind: api
-order: 1169
+order: 1173
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::TptFilter

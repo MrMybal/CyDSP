@@ -4,7 +4,7 @@ title: FdnReverb
 description: Orthogonal feedback-delay networks with band-dependent decay, diffusion and freeze.
 section: API reference
 kind: api
-order: 1174
+order: 1178
 revision: 1
 parent: api-spatial
 symbol: cydsp::FdnReverb

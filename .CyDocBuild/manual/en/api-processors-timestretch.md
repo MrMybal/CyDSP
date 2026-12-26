@@ -4,7 +4,7 @@ title: TimeStretch
 description: Optional time, pitch and formant stretching in the separate CyDSP::Stretch target.
 section: API reference
 kind: api
-order: 1168
+order: 1172
 revision: 1
 parent: api-processors
 symbol: cydsp::TimeStretch

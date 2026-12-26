@@ -1,3 +1,49 @@
+# CyDSP 0.6.0 : graphes modifiables et multicœurs, formats de canaux — 2026-12-27
+
+`LiveGraph`, exécuteur de l’hôte, formats de canaux nommés et préparations complètes dans les
+en-têtes. Trois fichiers de tests s’ajoutent : `tests/ChannelLayoutRegression.cpp`,
+`tests/LiveGraphRegression.cpp` et `tests/HeaderOnlyClient.cpp`, ce dernier construit sans la
+bibliothèque. Poste Windows 10 x64, Ryzen 9 7900X.
+
+| Configuration | Résultat |
+| --- | --- |
+| MSVC 19.40 x64, Release, jusqu’à AVX-512 | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x64, backend scalaire seul | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x86 (Win32) | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x64, AddressSanitizer | Suite DSP complète et client sans bibliothèque réussis. |
+| clang-cl 19.1.5 x64 | Suite DSP complète et client sans bibliothèque réussis. |
+| Linux x64 (Ubuntu 24.04 sous WSL), Clang, ThreadSanitizer | Tests des graphes et des formats réussis, aucun accès concurrent signalé. |
+| Linux x64 (Ubuntu 24.04 sous WSL), GCC, AddressSanitizer et UndefinedBehaviorSanitizer | Tests des graphes et des formats réussis. |
+| Paquet de production installé | Deux clients indépendants compilés et exécutés, et un programme compilé avec les seuls en-têtes installés, sans la bibliothèque. |
+| Traçage CyInsight, runtimes statique et partagé | Son identique avec et sans traçage, clients installés réussis. |
+| Isolation des instructions, x64 et ARM64 | 90 objets désassemblés pour chaque cible, aucune fonction AVX ou SVE partagée, aucune FMA flottante. |
+| Windows ARM64 (NEON) | Compilation statique seulement, en-têtes et tests compris, sans exécution. |
+| Android arm64-v8a (NEON, SVE) | Compilation et édition de liens seulement, sans exécution. |
+
+Comparaison avec la 0.5.0, sur les mêmes appels en `float` et en `double` : 400 graphes tirés au
+hasard, 200 000 filtres et 3 000 enveloppes donnent les mêmes bits. Les graphes renvoient aussi
+les mêmes statuts et appellent les nœuds dans le même ordre.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Nœud présent avant et après une retouche | Un appel par bloc exactement ; les autres, au plus un |
+| Sortie après une transition et même graphe préparé directement | Identité au bit près |
+| Graphes au hasard, sans exécuteur et avec 1 à 8 fils | Identité au bit près, même statut en cas d’erreur |
+| 1500 publications depuis un autre fil pendant la lecture | Aucun bloc sans version, aucun contexte retiré appelé |
+| Graphe de 600 pistes, limites choisies à la préparation | Accepté, toutes les pistes entendues |
+| Allocations de `process`, fil audio et fils de l’hôte | Aucune |
+| 64 conversions entre les formats nommés | Gains de référence de CyDAW |
+
+Le test à deux fils a révélé un défaut pendant le développement : `publish` retirait la version en
+attente avant d’avoir fini la suivante, et la toute première pouvait manquer au fil audio. La
+version en attente reste désormais disponible jusqu’à son remplacement.
+
+Non exécutés pour cette version : Quest 3, ARM sur matériel ou sous QEMU, macOS, Linux pour le
+reste de la suite. Aucun plugin réel ni aucune carte son n’a été utilisé avec `LiveGraph`.
+Manuel CyDoc régénéré : 300 pages, 150 paires EN/FR, 96 en-têtes, 2328 déclarations.
+Voir le [guide](ExpansionGuide.fr.md), les [mesures](Measurements.md) et le
+[document de livraison](CynaphorDelivery.fr.md).
+
 # CyDSP 0.5.0 — 2026-12-26
 
 La 0.5.0 réunit les primitives par échantillon et les corrections du 22 décembre, décrites dans

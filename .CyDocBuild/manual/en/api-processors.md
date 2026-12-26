@@ -18,9 +18,11 @@ parent: api
 | [AsyncConvolver.h](doc:api-processors-asyncconvolver) | One producer stages impulses while one audio consumer uses retained plans without waiting. |
 | [AudioGraph.h](doc:api-processors-audiograph) | Prepared single-bus DAG processing, retained scratch and borrowed callbacks. |
 | [BandGain.h](doc:api-processors-bandgain) | Prepared three-band propagation gains using the existing filter foundations. |
-| [Biquad.h](doc:api-processors-biquad) | Normalized stable coefficients, peaking/shelf designs, a prepared multichannel biquad and a cell for sample loops. |
+| [Biquad.h](doc:api-processors-biquad) | A prepared multichannel biquad and a cell for sample loops. |
 | [BiquadBank.h](doc:api-processors-biquadbank) | Independent coefficients and histories per voice, with SIMD across independent voices. |
 | [BiquadCascade.h](doc:api-processors-biquadcascade) | Cascade of validated biquad sections with independent channel histories. |
+| [BiquadDesign.h](doc:api-processors-biquaddesign) | Biquad, peaking and shelf designs complete in the header, usable without the library. |
+| [ChannelLayout.h](doc:api-processors-channellayout) | Named speaker layouts, conversion matrices, speaker directions and loudness weights. |
 | [ChannelMatrix.h](doc:api-processors-channelmatrix) | Output-major routing matrices, gain ramps and exact cross-channel aliases. |
 | [ComplexFft.h](doc:api-processors-complexfft) | Complex transforms with explicit forward/inverse direction and backend selection. |
 | [Convolver.h](doc:api-processors-convolver) | Select a prepared convolution strategy and its partition configuration. |
@@ -36,6 +38,7 @@ parent: api
 | [Generators.h](doc:api-processors-generators) | Oscillators, linear and exponential ADSR envelopes, with sample and block processing. |
 | [Hilbert.h](doc:api-processors-hilbert) | Matched-delay FIR quadrature signals for analytic-signal processing. |
 | [HybridConvolver.h](doc:api-processors-hybridconvolver) | Immediate direct head plus FFT tail without added block latency. |
+| [LiveGraph.h](doc:api-processors-livegraph) | A graph whose nodes, connections and external buses change while it plays. |
 | [MatrixConvolver.h](doc:api-processors-matrixconvolver) | MIMO impulse routes with shared input transforms and prepared output coverage. |
 | [Mixing.h](doc:api-processors-mixing) | Panning, dry/wet laws, elementary waveshaping and DC bias. |
 | [MultiBusGraph.h](doc:api-processors-multibusgraph) | Explicit buses, sidechains, latency alignment and transitions between prepared DAGs. |

@@ -4,7 +4,7 @@ title: AcousticRooms
 description: Transfert pièces/portails, interpolation de grilles de réponses et bus de réverbération conservés.
 section: Référence API
 kind: api
-order: 1171
+order: 1175
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::AcousticRoom

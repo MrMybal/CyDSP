@@ -4,7 +4,7 @@ title: Gain
 description: Gain linéaire avec rampe avançant une fois par frame pour tous les canaux.
 section: Référence API
 kind: api
-order: 1145
+order: 1148
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Gain

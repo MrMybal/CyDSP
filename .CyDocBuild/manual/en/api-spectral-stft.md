@@ -4,7 +4,7 @@ title: Stft
 description: Causal weighted overlap-add analysis/synthesis with an allocation-free spectral callback.
 section: API reference
 kind: api
-order: 1183
+order: 1187
 revision: 1
 parent: api-spectral
 symbol: cydsp::Stft

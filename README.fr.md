@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.5.0</strong></a><br><strong><sub>En dévelop&shy;pement</sub></strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.6.0</strong></a><br><strong><sub>En dévelop&shy;pement</sub></strong></p>
     </td>
   </tr>
 </table>
@@ -18,13 +18,13 @@
 
 **CyDSP est une bibliothèque C++20 de traitement numérique du signal audio.** Elle fournit des algorithmes réutilisables pour les effets, l’égalisation, la synthèse, l’analyse audio et le son 3D, avec une API float/double commune et des implémentations SIMD pour x64 et ARM64.
 
-> **EN DÉVELOPPEMENT · 0.5.0**
+> **EN DÉVELOPPEMENT · 0.6.0**
 >
-> **Vous utilisez déjà la 0.4.7 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements de la 0.5.0](VERSION.fr.md) modifient la disposition en mémoire de plusieurs classes C++. Le paquet CMake n’accepte qu’une même version mineure : demandez `CyDSP 0.5.0` dans `find_package`.
+> **Vous utilisez déjà la 0.5.0 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements de la 0.6.0](VERSION.fr.md) déplacent des définitions dans les en-têtes. Le paquet CMake n’accepte qu’une même version mineure : demandez `CyDSP 0.6.0` dans `find_package`.
 >
-> Ces changements corrigent l’automatisation des enveloppes ADSR, les boucles de samples et les fondus de bypass des graphes. Le lecteur SOFA compact détecte mieux les fichiers malformés. Les [mesures de performances](docs/Measurements.md) détaillent les gains pour le filtrage FIR, le suréchantillonnage et d’autres traitements.
+> Cette version ajoute les graphes modifiables pendant la lecture, la répartition d’un graphe sur les fils de l’hôte et les formats de canaux nommés, de mono à 7.1. Les sorties des processeurs existants restent identiques au bit près.
 >
-> De nouvelles [primitives par échantillon](docs/SamplePrimitives.fr.md) permettent d’écrire une voix de synthèse avec sa propre boucle : filtre biquad, formes d’onde à phase externe, enveloppe exponentielle et reprise d’état.
+> Les [primitives par échantillon](docs/SamplePrimitives.fr.md) et leur préparation n’ont plus besoin que des en-têtes installés, sans lier la bibliothèque.
 
 ## À propos de CyDSP
 
@@ -32,7 +32,7 @@ CyDSP permet de filtrer, transformer, générer, analyser et spatialiser l’aud
 
 Les processeurs et leur stockage se préparent avant le callback audio, puis traitent les blocs au moyen de `AudioBlock<float>` ou `AudioBlock<double>`. `ProcessSpec` décrit la fréquence d’échantillonnage, la taille maximale des blocs et le nombre de canaux ; `AudioBuffer` fournit un stockage propriétaire aligné. Le traitement et la remise à zéro réutilisent la mémoire préparée, sans allocation, verrou ni entrée/sortie. Le [guide des contrats de traitement](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/contracts) précise les durées de vie, les changements de paramètres et la propriété entre threads.
 
-Les processeurs peuvent être assemblés directement ou dans des graphes DSP multibus avec sidechains explicites, compensation de latence et transitions entre états préparés. Les samples, tables d’ondes et HRTF préparés peuvent être partagés entre sources ; chaque processeur conserve son propre état de traitement mutable.
+Les processeurs peuvent être assemblés directement ou dans des graphes DSP multibus avec sidechains explicites, compensation de latence et transitions entre états préparés. Un `LiveGraph` change ses nœuds et ses connexions pendant la lecture, et un exécuteur facultatif répartit les nœuds indépendants sur les fils de l’hôte. Les samples, tables d’ondes et HRTF préparés peuvent être partagés entre sources ; chaque processeur conserve son propre état de traitement mutable.
 
 ## Fonctionnalités
 
@@ -54,7 +54,7 @@ Les processeurs peuvent être assemblés directement ou dans des graphes DSP mul
 | **Restauration et diagnostic** | Réduction de bruit spectrale, traitement du ronflement/clics et atténuation de résonances persistantes ; réponse fréquence/phase/retard de groupe, transfert/cohérence, THD/THD+N, signaux de mesure et déconvolution de sweeps. |
 | **Annulation d’écho acoustique** | Référence distante mono, chemins NLMS indépendants par microphone, gel lié en double parole, contrôles d’adaptation et métriques de diagnostic. |
 | **Son 3D et spatialisation** | Distance/directivité, atmosphère/milieux, Doppler, chemins acoustiques, pièces/portails, binaural analytique, HRTF partagées avec alignement des onsets/conversion/interpolation, VBAP, Ambisonics ACN/SN3D jusqu’à l’ordre 7, binaural HOA avec MagLS/max-rE optionnels, génération de HRIR analytiques/grilles de Fibonacci, import/cache SOFA optionnel, EQ en champ diffus, profils HRTF et approximation de diffraction sur écran mince ; prédiction/rendu HRTF neuronal natif expérimental, avec poids séparés. |
-| **Infrastructure temps réel** | Lots de sources avec récurrences sinus SIMD et données partagées, mixage vectoriel, buffers/rampes, événements de paramètres à l’échantillon, graphes multibus, alignement sidechain/PDC, fondus de graphes et profils de qualité communs. |
+| **Infrastructure temps réel** | Lots de sources avec récurrences sinus SIMD et données partagées, mixage vectoriel, buffers/rampes, événements de paramètres à l’échantillon, graphes multibus, modification pendant la lecture, répartition facultative sur les fils de l’hôte, formats de canaux nommés et leurs conversions, alignement sidechain/PDC, fondus de graphes et profils de qualité communs. |
 
 ## Traitement temps réel et architectures CPU
 
@@ -62,7 +62,7 @@ CyDSP se compile en bibliothèque statique pour l’architecture cible. Les noya
 
 Le SIMD s’applique aux opérations adaptées, tandis que les filtres récursifs et les enveloppes conservent l’ordre de leurs états de traitement. Les réglages de qualité et de précision appartiennent aux processeurs concernés ; la bibliothèque portable conserve une compilation flottante précise, sans fast-math ni option globale propre au CPU local.
 
-Les changements de la 0.5.0 ont été testés sous Windows x64 et x86. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
+Les changements de la 0.6.0 ont été testés sous Windows x64 et x86. Les tests des graphes et des formats de canaux ont aussi été exécutés sous Linux x64, dans WSL. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
 
 ## Projets utilisant CyDSP
 
@@ -79,7 +79,7 @@ Utilisez CMake 3.24 ou plus récent et un compilateur C++20 pour produire les bi
 Après installation du package CMake, le lier à l’application :
 
 ```cmake
-find_package(CyDSP 0.5.0 CONFIG REQUIRED)
+find_package(CyDSP 0.6.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # Traitement durée/hauteur optionnel :

@@ -4,7 +4,7 @@ title: FdnReverb
 description: Réseaux de retards à rétroaction orthogonaux avec décroissance par bandes, diffusion et freeze.
 section: Référence API
 kind: api
-order: 1174
+order: 1178
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::FdnReverb

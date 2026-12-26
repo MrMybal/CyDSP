@@ -4,7 +4,7 @@ title: RealFft
 description: Real transforms exposing DC through Nyquist bins, with a normalized inverse.
 section: API reference
 kind: api
-order: 1160
+order: 1164
 revision: 1
 parent: api-processors
 symbol: cydsp::RealFft

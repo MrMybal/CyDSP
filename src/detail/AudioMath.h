@@ -1,4 +1,5 @@
 #pragma once
+#include "cydsp/math/InlineExp.h"
 #include <array>
 #include <bit>
 #include <cmath>
@@ -20,7 +21,7 @@ inline double audioSqrt(double x) noexcept {
 }
 // Original range-reduced double arithmetic for audio transfer curves. These are
 // private numerical kernels, not a change to the application's FP environment.
-// Tables are rounded binary64 values of reciprocal/log bin centres and 2^(i/64).
+// The table holds rounded binary64 values of reciprocal/log bin centres.
 struct LogBin {
     double reciprocal, logarithm;
 };
@@ -89,23 +90,6 @@ inline constexpr std::array<LogBin, 128> audioLogBins{
      {0x1.059eea0727586p-1, 0x1.57c57f336f191p-1}, {0x1.04949cc1664c5p-1, 0x1.59cfb25fae87ep-1},
      {0x1.038c6b78247fcp-1, 0x1.5bd7d30e71c73p-1}, {0x1.02864fc7729e9p-1, 0x1.5ddde57149923p-1},
      {0x1.0182436517a37p-1, 0x1.5fe1edad18919p-1}, {0x1.0080402010080p-1, 0x1.61e3efda46467p-1}}};
-inline constexpr std::array<double, 64> audioExpBins{
-    {0x1.0000000000000p+0, 0x1.02c9a3e778061p+0, 0x1.059b0d3158574p+0, 0x1.0874518759bc8p+0,
-     0x1.0b5586cf9890fp+0, 0x1.0e3ec32d3d1a2p+0, 0x1.11301d0125b51p+0, 0x1.1429aaea92de0p+0,
-     0x1.172b83c7d517bp+0, 0x1.1a35beb6fcb75p+0, 0x1.1d4873168b9aap+0, 0x1.2063b88628cd6p+0,
-     0x1.2387a6e756238p+0, 0x1.26b4565e27cddp+0, 0x1.29e9df51fdee1p+0, 0x1.2d285a6e4030bp+0,
-     0x1.306fe0a31b715p+0, 0x1.33c08b26416ffp+0, 0x1.371a7373aa9cbp+0, 0x1.3a7db34e59ff7p+0,
-     0x1.3dea64c123422p+0, 0x1.4160a21f72e2ap+0, 0x1.44e086061892dp+0, 0x1.486a2b5c13cd0p+0,
-     0x1.4bfdad5362a27p+0, 0x1.4f9b2769d2ca7p+0, 0x1.5342b569d4f82p+0, 0x1.56f4736b527dap+0,
-     0x1.5ab07dd485429p+0, 0x1.5e76f15ad2148p+0, 0x1.6247eb03a5585p+0, 0x1.6623882552225p+0,
-     0x1.6a09e667f3bcdp+0, 0x1.6dfb23c651a2fp+0, 0x1.71f75e8ec5f74p+0, 0x1.75feb564267c9p+0,
-     0x1.7a11473eb0187p+0, 0x1.7e2f336cf4e62p+0, 0x1.82589994cce13p+0, 0x1.868d99b4492edp+0,
-     0x1.8ace5422aa0dbp+0, 0x1.8f1ae99157736p+0, 0x1.93737b0cdc5e5p+0, 0x1.97d829fde4e50p+0,
-     0x1.9c49182a3f090p+0, 0x1.a0c667b5de565p+0, 0x1.a5503b23e255dp+0, 0x1.a9e6b5579fdbfp+0,
-     0x1.ae89f995ad3adp+0, 0x1.b33a2b84f15fbp+0, 0x1.b7f76f2fb5e47p+0, 0x1.bcc1e904bc1d2p+0,
-     0x1.c199bdd85529cp+0, 0x1.c67f12e57d14bp+0, 0x1.cb720dcef9069p+0, 0x1.d072d4a07897cp+0,
-     0x1.d5818dcfba487p+0, 0x1.da9e603db3285p+0, 0x1.dfc97337b9b5fp+0, 0x1.e502ee78b3ff6p+0,
-     0x1.ea4afa2a490dap+0, 0x1.efa1bee615a27p+0, 0x1.f50765b6e4540p+0, 0x1.fa7c1819e90d8p+0}};
 inline double audioLog(double x) noexcept {
     // Preserve relative accuracy near unity, including log(1)==0 exactly.
     // This matters when a very small material loss is multiplied by thickness.
@@ -136,20 +120,6 @@ inline double audioLog(double x) noexcept {
            (bin.logarithm + correction + exponent * 2.3190468138462996e-17);
 }
 inline double audioExp(double x) noexcept {
-    if (!(x >= -700 && x <= 700))
-        return std::exp(x); // Includes underflow/overflow edges and NaN.
-    const auto n = std::int64_t(x * (64 / std::numbers::ln2) + (x < 0 ? -.5 : .5));
-    const auto e = n >> 6;
-    const auto index = std::size_t(n - e * 64);
-    constexpr double high = 0x1.62e42fefa0000p-7;
-    constexpr double low = 0x1.cf79abc9e3b3ap-46;
-    const double r = (x - double(n) * high) - double(n) * low;
-    // |r| <= ln(2)/128; degree 6 has a remainder below 3e-20.
-    const double polynomial =
-        1 + r * (1 + r * (.5 + r * (1. / 6 + r * (1. / 24 + r * (1. / 120 + r / 720)))));
-    const auto bits = std::bit_cast<std::uint64_t>(audioExpBins[index]);
-    const auto scale =
-        std::bit_cast<double>(std::uint64_t(std::int64_t(bits) + e * 0x10000000000000ll));
-    return scale * polynomial;
+    return inlineExp(x);
 }
 } // namespace cydsp::detail

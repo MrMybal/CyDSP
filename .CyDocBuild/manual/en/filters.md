@@ -5,7 +5,7 @@ description: Choose biquads, cascades, FIR, TPT or ladder processing.
 section: Audio processing / Filters and levels
 kind: guide
 order: 10
-revision: 3
+revision: 4
 previous: mixing
 next: filter-design
 ---
@@ -47,6 +47,8 @@ Call `PreparedBiquad::setCoefficients` when the design changes, not at every sam
 
 `saveState` and `restoreState` move a filter memory to another cell or `Biquad` channel of the same sample type. Call them between blocks on the processing thread. A refused state leaves the destination unchanged.
 
+`PreparedBiquad`, `BiquadCell` and the designs of `BiquadDesign.h` are complete in the headers. A program that uses only the sample-level primitives does not link the library.
+
 Avoid calling `Biquad::process` with one-frame blocks: each call validates the buffers again. Your program compiles the cell with its own options; fast-math or FMA contraction can change its last bits.
 
 ## Automation and alternatives {#alternatives}
@@ -63,6 +65,7 @@ SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-d
 - [cydsp/processors/Biquad.h](doc:api-processors-biquad)
 - [cydsp/processors/BiquadBank.h](doc:api-processors-biquadbank)
 - [cydsp/processors/BiquadCascade.h](doc:api-processors-biquadcascade)
+- [cydsp/processors/BiquadDesign.h](doc:api-processors-biquaddesign)
 - [cydsp/processors/Fir.h](doc:api-processors-fir)
 - [cydsp/processors/SmoothedBiquad.h](doc:api-processors-smoothedbiquad)
 - [cydsp/processors/SmoothedBiquadCascade.h](doc:api-processors-smoothedbiquadcascade)

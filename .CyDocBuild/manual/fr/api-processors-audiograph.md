@@ -4,7 +4,7 @@ title: AudioGraph
 description: Traitement de DAG monobus préparé, scratch conservé et callbacks empruntés.
 section: Référence API
 kind: api
-order: 1129
+order: 1130
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::AudioGraph

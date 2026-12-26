@@ -81,7 +81,8 @@ consomment ces valeurs : aucune réflexion ni liaison automatique vers leurs set
 
 `MultiBusGraph<T>` prépare un DAG de `DspNode`, `DspBus` et `DspConnection`.
 Le graphe copie sa topologie ; il emprunte les contextes et fonctions des processeurs.
-Maximum 256 nœuds, 4096 connexions et 32 bus par disposition. Un ID de bus est local
+Par défaut, au plus 256 nœuds, 4096 connexions et 32 bus par disposition ; `GraphLimits`,
+dans `GraphOptions`, choisit d’autres limites à la préparation. Un ID de bus est local
 au nœud. `graphInputNode` et `graphOutputNode` désignent les frontières du graphe.
 
 Chaque nœud déclare ses bus et `DspTiming`. `tailFrames = SIZE_MAX` représente
@@ -93,10 +94,64 @@ Le bypass garde le traitement chaud et utilise le bus principal 0 retardé à la
 latence déclarée. Une erreur de callback réduit les sorties externes au silence ;
 les états des nœuds déjà exécutés ne peuvent pas être annulés.
 
+`setGain` change le gain d’une connexion entre deux blocs, avec une rampe droite. La même
+demande peut être répétée à chaque bloc. Deux connexions de mêmes extrémités ne peuvent pas
+être distinguées : la réponse est alors `ambiguous`.
+
+### Modifier un graphe pendant la lecture
+
+`LiveGraph<T>` reçoit des versions complètes du graphe. Le fil de contrôle appelle
+`publish` ; le fil audio continue `process`.
+
+```cpp
+cydsp::LiveGraph<float> graph;
+status = graph.prepare(spec);                                     // hors lecture
+status = graph.publish(inputs, outputs, nodes, connections);      // fil de contrôle
+status = graph.process(inputBlocks, outputBlocks);                // fil audio
+status = graph.setGain({track, 0, reverb, 0, 0.4}, 256);          // fil audio, entre deux blocs
+```
+
+- Un nœud de même identifiant, de même contexte et de mêmes bus **continue** : un appel par
+  bloc, aucune remise à zéro. Seules les connexions passent par un fondu de 20 ms.
+- Un nouveau nœud tourne d’abord sans être entendu, le temps de sa latence, des nouveaux
+  retards d’alignement et de 10 ms de stabilisation. Le son n’a donc ni trou ni saut.
+- Une connexion dont le retard d’alignement change passe de l’ancien au nouveau dans le même
+  fondu. Pendant ce fondu, un chemin à longue latence peut être décalé des autres : un
+  léger filtrage est possible, sans clic.
+- Deux câblages qui formeraient une boucle ensemble ne se croisent pas : l’ancien se ferme
+  en 8 ms, puis le nouveau s’ouvre. De même quand un contexte change d’identifiant ou de bus.
+- Une version publiée pendant un changement attend sa fin. Une version plus récente la
+  remplace. Aucune retouche valable n’est refusée.
+- **Détruire un contexte retiré** : noter `publishedRevision()` après la publication qui le
+  retire, puis attendre que `settledRevision()` atteigne ce nombre. Il n’avance que si des
+  blocs sont traités, ou avec `reset`.
+- Le gain et le bypass décrits par une version s’appliquent, sauf si `setGain` ou
+  `setBypassed` a été appelé après sa publication.
+- Les bus externes sont donnés à `process` par identifiant, car ils changent aussi. Garder
+  l’ancien et le nouveau bus jusqu’à la fin du changement donne le fondu le plus propre.
+
+Les durées se règlent dans `LiveGraphConfig`.
+
+### Répartir un graphe sur plusieurs cœurs
+
+L’hôte fournit un `GraphExecutor` dans `GraphOptions`. Sa fonction `run` lance `count` tâches
+sur ses propres fils, le fil appelant compris, et revient quand toutes sont finies. CyDSP ne
+crée aucun fil. Sans exécuteur, rien ne change.
+
+- Les échantillons sont **identiques au bit près** quel que soit le nombre de fils, à condition
+  que tous aient le même mode flottant (arrondi, dénormalisés).
+- Un nœud démarre dès que ses entrées sont prêtes : un nœud lent ne retarde que ceux qui
+  dépendent de lui.
+- Le contexte d’un nœud ne doit pas être partagé avec un autre nœud.
+- Un fil sans travail attend activement. Donner au plus un fil par cœur libre, et comparer
+  avec les [mesures](Measurements.md) : un petit graphe va plus vite sans exécuteur.
+
 `GraphTransition<T>` retient deux graphes préparés et un budget de latence fixe.
 Stager hors audio, démarrer la transition entre blocs ; le nouveau graphe reçoit
 l’entrée pendant le préchauffage, puis le fondu. Les deux graphes doivent avoir
 des contextes mutables indépendants. Aucun graphe n’est détruit à la fin du fondu.
+Cette classe sert à passer d’un jeu de processeurs à un autre, comme deux qualités. Pour
+recâbler un graphe dont les nœuds restent les mêmes, utiliser `LiveGraph`.
 Les latences des nœuds sont fixes jusqu’à nouvelle préparation/staging. Une hauteur
 variable ou un filtre IIR à retard dépendant de la fréquence ne se résume pas à une
 latence entière exacte : l’hôte doit choisir sa politique.

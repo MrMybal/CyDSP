@@ -4,7 +4,7 @@ title: Oversampler
 description: Prepared FIR, half-band FIR or IIR up/down paths and their latency.
 section: API reference
 kind: api
-order: 1155
+order: 1159
 revision: 1
 parent: api-processors
 symbol: cydsp::Oversampler

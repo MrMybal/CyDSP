@@ -1,6 +1,7 @@
 #pragma once
 #include "cydsp/core/AudioBlock.h"
 #include "cydsp/core/ProcessorState.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -164,6 +165,56 @@ class ExponentialAdsr {
     double level_ = 0;
     EnvelopeStage stage_ = EnvelopeStage::idle;
 };
+// Complete here: the primitives of a voice need the installed headers only, not the library.
+inline Status PreparedExponentialAdsr::prepare(double sampleRate, std::size_t stepFrames) noexcept {
+    if (!isFinite(sampleRate) || sampleRate <= 0 || sampleRate > 1e9 || !stepFrames)
+        return Status::invalid_spec;
+    sampleRate_ = sampleRate;
+    stepFrames_ = stepFrames;
+    // The current parameters were already accepted.
+    return setParameters(parameters_);
+}
+inline Status PreparedExponentialAdsr::setParameters(const ExponentialAdsrParameters& p) noexcept {
+    const auto within = [](double value, double minimum, double maximum) {
+        return value >= minimum && value <= maximum;
+    };
+    if (sampleRate_ == 0)
+        return Status::not_prepared;
+    if (!within(p.attackTimeConstant, 0, 86400) || !within(p.decayTimeConstant, 0, 86400) ||
+        !within(p.releaseTimeConstant, 0, 86400) || !within(p.sustain, 0, 1) ||
+        !within(p.attackTarget, 1.001, 1000) || !within(p.decayTolerance, 1e-12, 0.1) ||
+        !within(p.releaseFloor, 1e-12, 0.1))
+        return Status::invalid_argument;
+    const auto kept = [this](double timeConstant) {
+        return timeConstant > 0
+                   ? std::exp(-static_cast<double>(stepFrames_) / (timeConstant * sampleRate_))
+                   : 0;
+    };
+    parameters_ = p;
+    sustain_ = std::max(p.sustain, 1e-30);
+    const double decay = kept(p.decayTimeConstant);
+    kept_ = {1, kept(p.attackTimeConstant), decay, decay, kept(p.releaseTimeConstant)};
+    return Status::ok;
+}
+inline double ExponentialAdsr::next(const PreparedExponentialAdsr& prepared,
+                                    double fraction) noexcept {
+    if (fraction >= 1)
+        return next(prepared);
+    if (!(fraction > 0))
+        return level_;
+    return advance(prepared, std::pow(prepared.kept_[std::size_t(stage_)], fraction));
+}
+inline Status ExponentialAdsr::restoreState(const ExponentialAdsrState& state) noexcept {
+    const auto status = checkStateFormat(state.format, stateFormat);
+    if (status != Status::ok)
+        return status;
+    if (state.stage > EnvelopeStage::release || !(state.level >= 0 && state.level <= 1) ||
+        (state.stage == EnvelopeStage::idle && state.level != 0))
+        return Status::invalid_argument;
+    stage_ = state.stage;
+    level_ = state.level;
+    return Status::ok;
+}
 enum class Waveform { sine, triangle, saw, square, whiteNoise };
 template <Sample T> class Oscillator {
   public:

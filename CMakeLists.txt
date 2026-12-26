@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(CyDSP VERSION 0.5.0 LANGUAGES CXX)
+project(CyDSP VERSION 0.6.0 LANGUAGES CXX)
 if(CMAKE_GENERATOR_PLATFORM STREQUAL "ARM64EC" OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64EC")
     message(FATAL_ERROR "ARM64EC needs a separate CyDSP ABI/dispatch implementation")
 endif()
@@ -51,7 +51,9 @@ add_library(CyDSP STATIC
     src/spatial/AcousticPaths.cpp
     src/spatial/SpatialMath.cpp
     src/processors/BandGain.cpp
+    src/processors/GraphPlan.cpp
     src/processors/MultiBusGraph.cpp
+    src/processors/LiveGraph.cpp
     src/processors/FilterBank.cpp
     src/processors/Hilbert.cpp
     src/processors/Diffusion.cpp
@@ -76,6 +78,7 @@ add_library(CyDSP STATIC
     src/math/Scalar.cpp
     src/math/WindowedSinc.cpp
     src/processors/Convolver.cpp
+    src/processors/ChannelLayout.cpp
     src/processors/ChannelMatrix.cpp
     src/processors/SmoothedConvolver.cpp
     src/processors/SmoothedBiquadCascade.cpp
@@ -97,7 +100,6 @@ add_library(CyDSP STATIC
     src/processors/Biquad.cpp
     src/processors/BiquadBank.cpp
     src/processors/SmoothedBiquad.cpp
-    src/processors/BiquadDesign.cpp
     src/processors/BiquadCascade.cpp
     src/processors/ComplexFft.cpp
     src/processors/RealFft.cpp
@@ -222,6 +224,8 @@ set(cydsp_test_sources
  tests/SpatialRenderingRegression.cpp
  tests/AcousticRegression.cpp
  tests/SpatialFoundationRegression.cpp
+ tests/ChannelLayoutRegression.cpp
+ tests/LiveGraphRegression.cpp
  tests/MultiBusGraphRegression.cpp
  tests/AdvancedFoundationRegression.cpp
  tests/FoundationRegression.cpp
@@ -250,6 +254,11 @@ if(CYDSP_BUILD_TESTS)
  target_link_libraries(cydsp_tests PRIVATE CyDSP::CyDSP Threads::Threads)
  target_include_directories(cydsp_tests PRIVATE src)
  add_test(NAME cydsp_regression COMMAND cydsp_tests)
+ # Not linked with the library: what it uses must be complete in the headers.
+ add_executable(cydsp_header_only tests/HeaderOnlyClient.cpp)
+ target_compile_features(cydsp_header_only PRIVATE cxx_std_20)
+ target_include_directories(cydsp_header_only PRIVATE include)
+ add_test(NAME cydsp_header_only COMMAND cydsp_header_only)
 endif()
 if(CYDSP_COMPILE_CHECKS)
  file(GLOB_RECURSE headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/cydsp/*.h")
@@ -269,6 +278,8 @@ if(CYDSP_COMPILE_CHECKS)
  add_library(cydsp_measurement_checks OBJECT tests/Measurements.cpp tests/ExpansionMeasurements.cpp tests/AdvancedExpansionMeasurements.cpp)
  add_library(cydsp_focused_measurement_checks OBJECT tests/FocusedMeasurements.cpp)
  add_library(cydsp_sample_measurement_checks OBJECT tests/SamplePrimitivesMeasurements.cpp)
+ add_library(cydsp_graph_measurement_checks OBJECT tests/GraphMeasurements.cpp)
+ target_link_libraries(cydsp_graph_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_sample_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_focused_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_measurement_checks PRIVATE CyDSP::CyDSP)
@@ -280,6 +291,9 @@ if(CYDSP_BUILD_MEASUREMENTS)
  target_compile_definitions(cydsp_prepared_measurements PRIVATE CYDSP_HAS_PREPARED_OPTIMIZATIONS=1)
  add_executable(cydsp_hotspot_measurements tests/HotspotMeasurements.cpp)
  target_link_libraries(cydsp_hotspot_measurements PRIVATE CyDSP::CyDSP)
+ find_package(Threads REQUIRED)
+ add_executable(cydsp_graph_measurements tests/GraphMeasurements.cpp)
+ target_link_libraries(cydsp_graph_measurements PRIVATE CyDSP::CyDSP Threads::Threads)
  add_executable(cydsp_focused_measurements tests/FocusedMeasurements.cpp)
  target_link_libraries(cydsp_focused_measurements PRIVATE CyDSP::CyDSP)
  add_executable(cydsp_sample_measurements tests/SamplePrimitivesMeasurements.cpp)
@@ -288,7 +302,7 @@ if(CYDSP_BUILD_MEASUREMENTS)
  target_link_libraries(cydsp_measurements PRIVATE CyDSP::CyDSP)
  target_include_directories(cydsp_measurements PRIVATE src)
 endif()
-foreach(t IN ITEMS cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_contract_checks cydsp_header_checks cydsp_measurements cydsp_focused_measurements cydsp_measurement_checks cydsp_focused_measurement_checks cydsp_sample_measurement_checks)
+foreach(t IN ITEMS cydsp_graph_measurements cydsp_graph_measurement_checks cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_contract_checks cydsp_header_checks cydsp_measurements cydsp_focused_measurements cydsp_measurement_checks cydsp_focused_measurement_checks cydsp_sample_measurement_checks)
  if(TARGET ${t})
   if(MSVC)
    target_compile_options(${t} PRIVATE /W4 /permissive- /fp:strict /utf-8)
@@ -298,7 +312,7 @@ foreach(t IN ITEMS cydsp_sample_measurements cydsp_prepared_measurements cydsp_h
  endif()
 endforeach()
 if(CYDSP_SANITIZE_ADDRESS)
- foreach(t IN ITEMS CyDSP CyDSPStretch CyDSPHrtfAssets CyDSPSofa cydsp_sofa_tests cydsp_hrtf_data_tests cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_measurements cydsp_focused_measurements)
+ foreach(t IN ITEMS CyDSP CyDSPStretch CyDSPHrtfAssets CyDSPSofa cydsp_sofa_tests cydsp_hrtf_data_tests cydsp_graph_measurements cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_measurements cydsp_focused_measurements)
   if(TARGET ${t})
    if(MSVC)
     target_compile_options(${t} PRIVATE /fsanitize=address /Zi)

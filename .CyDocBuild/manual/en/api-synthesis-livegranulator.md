@@ -4,7 +4,7 @@ title: LiveGranulator
 description: Prepared circular live-audio history, freeze and independently routed forward/reverse grains.
 section: API reference
 kind: api
-order: 1187
+order: 1191
 revision: 1
 parent: api-synthesis
 symbol: cydsp::LiveGranulator

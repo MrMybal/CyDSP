@@ -4,7 +4,7 @@ title: PhaseWaveforms
 description: Stateless sine, triangle, PolyBLEP saw and pulse for a phase owned by the caller.
 section: API reference
 kind: api
-order: 1157
+order: 1161
 revision: 1
 parent: api-processors
 symbol: cydsp::wrapPhase

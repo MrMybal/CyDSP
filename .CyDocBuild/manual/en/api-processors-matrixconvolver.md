@@ -4,7 +4,7 @@ title: MatrixConvolver
 description: MIMO impulse routes with shared input transforms and prepared output coverage.
 section: API reference
 kind: api
-order: 1149
+order: 1153
 revision: 1
 parent: api-processors
 symbol: cydsp::MatrixConvolver

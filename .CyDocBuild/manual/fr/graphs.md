@@ -5,7 +5,7 @@ description: Connecter processeurs préparés, sidechains et transitions conserv
 section: Intégration temps réel
 kind: guide
 order: 33
-sourceRevision: 3
+sourceRevision: 4
 previous: integration
 next: troubleshooting
 parent: contracts
@@ -15,15 +15,45 @@ parent: contracts
 
 AudioGraph fournit un DAG monobus préparé. MultiBusGraph ajoute DspNode, DspBus et DspConnection avec ID de bus explicites locaux à chaque nœud. graphInputNode/graphOutputNode identifient les frontières externes. La préparation copie la topologie mais emprunte contextes/fonctions ; gardez-les vivants et sérialisés jusqu’au remplacement du graphe.
 
-MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposition. Les cycles sont rejetés. Déclarez le DspTiming fixe de chaque nœud et ses formes entrée/sortie. Les sidechains sont de vrais bus d’entrée, sans convention cachée sur les canaux principaux.
+Par défaut, MultiBusGraph accepte au plus 256 nœuds, 4096 connexions et 32 bus par disposition. `GraphOptions::limits` fixe d’autres limites à la préparation. Les cycles sont rejetés. Déclarez le DspTiming fixe de chaque nœud et ses formes entrée/sortie. Les sidechains sont de vrais bus d’entrée, sans convention cachée sur les canaux principaux.
 
 ## Alignement, erreurs et transitions {#timing}
 
 Les branches entrant dans un nœud et les sorties externes s’alignent sur la plus grande latence déclarée. Bypass garde le processeur chaud et utilise le bus principal 0 retardé à sa latence. Une queue infinie utilise SIZE_MAX ; les queues finies respectent les limites de chemin acceptées. Une erreur de callback réduit la sortie externe au silence sans annuler les états des nœuds antérieurs.
 
-Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement.
+Vous pouvez rappeler `MultiBusGraph::setBypassed` à chaque bloc avec la même cible et la même durée. Le fondu se poursuit. Pour le raccourcir, demandez moins de frames qu’il n’en reste, ou zéro pour basculer immédiatement. `setGain` change le gain d’une connexion avec une rampe, selon la même règle.
 
 GraphTransition conserve deux graphes préparés sous un budget de latence fixe : stage hors traitement, préchauffage par entrée vivante, puis fondu. Utilisez des contextes mutables indépendants entre graphes. Aucun graphe n’est détruit en fin de fondu ; remplacement/destruction ultérieurs se font hors callback. La latence reste fixe jusqu’à nouvelle préparation/staging. Le retard IIR dépendant de la fréquence et les effets créatifs de hauteur exigent une politique de temps au-delà d’une PDC entière.
+
+## Modifier un graphe pendant la lecture {#live}
+
+GraphTransition fait tourner deux graphes côte à côte : un processeur présent dans les deux serait traité deux fois. `LiveGraph` garde les processeurs et change le câblage autour d’eux :
+
+```cpp
+cydsp::LiveGraph<float> graph;
+status = graph.prepare(spec);                                // Avant la lecture
+status = graph.publish(inputs, outputs, nodes, connections); // Fil de contrôle, à tout moment
+status = graph.process(inputBlocks, outputBlocks);           // Fil audio
+```
+
+Chaque publication décrit le graphe entier. Un nœud de même identifiant, de même contexte et de mêmes bus continue sans remise à zéro, avec un appel par bloc. Les connexions retirées se ferment en fondu, les nouvelles s’ouvrent en fondu, et les retards d’alignement qui changent passent aussi par un fondu. Un nouveau nœud tourne d’abord sans être entendu, jusqu’à l’arrivée de son signal. Si l’ancien et le nouveau câblage forment ensemble une boucle, l’ancien se ferme avant que le nouveau s’ouvre. Les bus externes peuvent changer aussi ; `process` les reçoit par identifiant.
+
+Vous pouvez publier de nouveau à tout moment : la version la plus récente attend la fin du changement en cours. `publish` alloue et appartient à un seul fil de contrôle. `process`, `setGain` et `setBypassed` appartiennent au fil audio et n’allouent jamais.
+
+**Détruire un processeur retiré.** Notez `publishedRevision()` après la publication qui le retire. Détruisez-le une fois que `settledRevision()` a atteint ce nombre. Il n’avance que si des blocs sont traités, ou avec `reset`.
+
+## Utiliser plusieurs cœurs {#threads}
+
+Fournissez vos propres fils avec `GraphOptions::executor`. Sa fonction `run` lance le nombre de tâches demandé, sur le fil appelant et sur d’autres, et revient quand toutes sont finies. CyDSP ne crée aucun fil.
+
+```cpp
+cydsp::GraphOptions options;
+options.limits.nodes = 1000;
+options.executor = {&pool, runOnPool, workers}; // workers compte aussi le fil appelant
+status = graph.prepare(spec, inputs, outputs, nodes, connections, options);
+```
+
+Un nœud démarre dès que ses entrées sont prêtes : un plugin lent ne retarde que ce qui dépend de lui. Chaque nœud additionne ses entrées dans un ordre fixe : les échantillons sont identiques au bit près quel que soit le nombre de fils, si tous utilisent le même mode flottant. Deux nœuds ne doivent pas partager un contexte. Un fil sans travail attend activement au lieu de dormir : donnez au plus un fil par cœur libre, et gardez les petits graphes sur un seul fil.
 
 ## Explorer un routage dry/wet {#routing}
 
@@ -38,4 +68,5 @@ Sélectionnez un nœud pour lire son rôle et son guide. **Explorer le graphe** 
 ## API publique {#api}
 
 - [cydsp/processors/AudioGraph.h](doc:api-processors-audiograph)
+- [cydsp/processors/LiveGraph.h](doc:api-processors-livegraph)
 - [cydsp/processors/MultiBusGraph.h](doc:api-processors-multibusgraph)

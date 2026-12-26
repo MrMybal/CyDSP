@@ -13,6 +13,8 @@
 #include "cydsp/processors/Biquad.h"
 #include "cydsp/processors/BiquadBank.h"
 #include "cydsp/processors/BiquadCascade.h"
+#include "cydsp/processors/BiquadDesign.h"
+#include "cydsp/processors/ChannelLayout.h"
 #include "cydsp/processors/ChannelMatrix.h"
 #include "cydsp/processors/ComplexFft.h"
 #include "cydsp/processors/Convolver.h"
@@ -91,6 +93,7 @@
 #include "cydsp/processors/AdvancedFilterDesign.h"
 
 #include "cydsp/processors/MultiBusGraph.h"
+#include "cydsp/processors/LiveGraph.h"
 
 #include "cydsp/spatial/SpatialMath.h"
 #include "cydsp/spatial/Doppler.h"

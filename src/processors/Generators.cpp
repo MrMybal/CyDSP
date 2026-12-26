@@ -143,55 +143,6 @@ void Adsr::process(std::span<double> output) noexcept {
     render(output);
 }
 
-Status PreparedExponentialAdsr::prepare(double sampleRate, std::size_t stepFrames) noexcept {
-    if (!isFinite(sampleRate) || sampleRate <= 0 || sampleRate > 1e9 || !stepFrames)
-        return Status::invalid_spec;
-    sampleRate_ = sampleRate;
-    stepFrames_ = stepFrames;
-    // The current parameters were already accepted.
-    return setParameters(parameters_);
-}
-Status PreparedExponentialAdsr::setParameters(const ExponentialAdsrParameters& p) noexcept {
-    const auto within = [](double value, double minimum, double maximum) {
-        return value >= minimum && value <= maximum;
-    };
-    if (sampleRate_ == 0)
-        return Status::not_prepared;
-    if (!within(p.attackTimeConstant, 0, 86400) || !within(p.decayTimeConstant, 0, 86400) ||
-        !within(p.releaseTimeConstant, 0, 86400) || !within(p.sustain, 0, 1) ||
-        !within(p.attackTarget, 1.001, 1000) || !within(p.decayTolerance, 1e-12, 0.1) ||
-        !within(p.releaseFloor, 1e-12, 0.1))
-        return Status::invalid_argument;
-    const auto kept = [this](double timeConstant) {
-        return timeConstant > 0
-                   ? std::exp(-static_cast<double>(stepFrames_) / (timeConstant * sampleRate_))
-                   : 0;
-    };
-    parameters_ = p;
-    sustain_ = std::max(p.sustain, 1e-30);
-    const double decay = kept(p.decayTimeConstant);
-    kept_ = {1, kept(p.attackTimeConstant), decay, decay, kept(p.releaseTimeConstant)};
-    return Status::ok;
-}
-double ExponentialAdsr::next(const PreparedExponentialAdsr& prepared, double fraction) noexcept {
-    if (fraction >= 1)
-        return next(prepared);
-    if (!(fraction > 0))
-        return level_;
-    return advance(prepared, std::pow(prepared.kept_[std::size_t(stage_)], fraction));
-}
-Status ExponentialAdsr::restoreState(const ExponentialAdsrState& state) noexcept {
-    const auto status = checkStateFormat(state.format, stateFormat);
-    if (status != Status::ok)
-        return status;
-    if (state.stage > EnvelopeStage::release || !(state.level >= 0 && state.level <= 1) ||
-        (state.stage == EnvelopeStage::idle && state.level != 0))
-        return Status::invalid_argument;
-    stage_ = state.stage;
-    level_ = state.level;
-    return Status::ok;
-}
-
 template <Sample T> Status Oscillator<T>::prepare(const ProcessSpec& spec) noexcept {
     if (!spec.isValid())
         return Status::invalid_spec;
