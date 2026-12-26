@@ -5,7 +5,7 @@ description: Raccorder callbacks, contrôles et scènes possédés par l’appli
 section: Bien démarrer
 kind: guide
 order: 39
-sourceRevision: 2
+sourceRevision: 3
 previous: contracts
 next: graphs
 parent: overview
@@ -33,6 +33,6 @@ Préparez processeurs de remplacement et données immuables hors audio. Publiez 
 
 ## Traces de temps optionnelles {#tracing}
 
-CyDSP 0.4.7 peut instrumenter Gain, Biquad, RealFft et TimeStretch avec [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Installez un runtime commun compatible, configurez `CYDSP_ENABLE_INSIGHT=ON` et fournissez son préfixe par `CMAKE_PREFIX_PATH`. Le défaut reste OFF et ne demande aucun package de traçage. Les DLL/plugins instrumentés partagent un seul runtime.
+Depuis la version 0.4.7, CyDSP peut instrumenter Gain, Biquad, RealFft et TimeStretch avec [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Installez un runtime commun compatible, configurez `CYDSP_ENABLE_INSIGHT=ON` et fournissez son préfixe par `CMAKE_PREFIX_PATH`. Le défaut reste OFF et ne demande aucun package de traçage. Les DLL/plugins instrumentés partagent un seul runtime.
 
 L’application possède la session. Démarrez/arrêtez-la, collectez les snapshots et écrivez les fichiers hors callback audio. Préparez aussi les sites dynamiques et les tracks logiques hors traitement. Recompilez runtime et consommateurs avec les mêmes en-têtes. Lancez explicitement `python scripts/validate_cyinsight.py` pour la validation native ; `--source-dir` accepte un dossier local de développement. Voir la [procédure d’intégration complète](https://github.com/MrMybal/CyDSP/blob/main/docs/CyInsightIntegration.md).

@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>License</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.4.7</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.5.0</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
     </td>
   </tr>
 </table>
@@ -18,9 +18,9 @@
 
 **CyDSP is a C++20 library for audio digital signal processing.** It provides reusable algorithms for effects, equalizers, synthesizers, audio analysis and 3D sound, with a common float/double API and SIMD implementations for x64 and ARM64.
 
-> **IN DEVELOPMENT · 0.4.7**
+> **IN DEVELOPMENT · 0.5.0**
 >
-> **Upgrading from 0.4.7?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [unreleased changes](VERSION.md) alter the layout of several C++ classes even though the package version is unchanged.
+> **Upgrading from 0.4.7?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [0.5.0 changes](VERSION.md) alter the layout of several C++ classes. The CMake package accepts one minor version only: request `CyDSP 0.5.0` in `find_package`.
 >
 > These changes fix ADSR automation, sample loops and graph bypass fades. The compact SOFA reader rejects malformed files more reliably. See the [performance measurements](docs/Measurements.md) for FIR filtering, oversampling and other processors.
 >
@@ -62,7 +62,7 @@ CyDSP builds as a static library for the target architecture. Scalar, SSE2, AVX2
 
 SIMD is applied to suitable operations while recursive filters and envelopes preserve their ordered signal state. Quality and accuracy settings belong to individual processors; the portable library keeps precise floating-point compilation without global fast-math or native-CPU flags.
 
-The changes since 0.4.7 have been tested on Windows x64 and x86. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
+The 0.5.0 changes have been tested on Windows x64 and x86. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
 
 ## Projects using CyDSP
 
@@ -79,7 +79,7 @@ Use CMake 3.24+ and a C++20 compiler to build static libraries for the target AB
 After installing the CMake package, link it from your application:
 
 ```cmake
-find_package(CyDSP 0.4.7 CONFIG REQUIRED)
+find_package(CyDSP 0.5.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # Optional time/pitch processing:

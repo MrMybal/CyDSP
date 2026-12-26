@@ -1,11 +1,11 @@
-# CyDSP 0.4.7
+# CyDSP 0.5.0
 
 
 **EN DÉVELOPPEMENT.** Distribution sous forme de sources ; aucune release binaire publiée.
 
 ## Changements
 
-### Non publié, après 0.4.7
+### 0.5.0
 
 Corrections :
 
@@ -31,7 +31,7 @@ Une voix construite avec ces éléments coûte à peu près autant qu’une bouc
 
 Performances : suréchantillonnage polyphasé, fenêtres contiguës pour les FIR et les retards multiples, fenêtres triées du déclicker, routes de graphe groupées, tables de synthèse mises en cache et chemins inactifs. Les [mesures](docs/Measurements.md) donnent les gains par processeur. `Fir` évalue des groupes de 16 échantillons avec AVX2/AVX-512 : découper un flux en blocs différents peut changer les derniers bits.
 
-La disposition privée de classes a changé : recompiler ensemble la bibliothèque et ses consommateurs.
+La disposition privée de classes a changé : recompiler ensemble la bibliothèque et ses consommateurs. `find_package` n’accepte qu’une même version mineure : les consommateurs demandent `CyDSP 0.5.0`.
 
 ### 0.4.7 et versions antérieures
 

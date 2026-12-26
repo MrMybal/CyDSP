@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.4.7</strong></a><br><strong><sub>En dévelop&shy;pement</sub></strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.5.0</strong></a><br><strong><sub>En dévelop&shy;pement</sub></strong></p>
     </td>
   </tr>
 </table>
@@ -18,9 +18,9 @@
 
 **CyDSP est une bibliothèque C++20 de traitement numérique du signal audio.** Elle fournit des algorithmes réutilisables pour les effets, l’égalisation, la synthèse, l’analyse audio et le son 3D, avec une API float/double commune et des implémentations SIMD pour x64 et ARM64.
 
-> **EN DÉVELOPPEMENT · 0.4.7**
+> **EN DÉVELOPPEMENT · 0.5.0**
 >
-> **Vous utilisez déjà la 0.4.7 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements depuis la 0.4.7](VERSION.fr.md) modifient la disposition en mémoire de plusieurs classes C++ alors que le numéro de version du paquet reste identique.
+> **Vous utilisez déjà la 0.4.7 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements de la 0.5.0](VERSION.fr.md) modifient la disposition en mémoire de plusieurs classes C++. Le paquet CMake n’accepte qu’une même version mineure : demandez `CyDSP 0.5.0` dans `find_package`.
 >
 > Ces changements corrigent l’automatisation des enveloppes ADSR, les boucles de samples et les fondus de bypass des graphes. Le lecteur SOFA compact détecte mieux les fichiers malformés. Les [mesures de performances](docs/Measurements.md) détaillent les gains pour le filtrage FIR, le suréchantillonnage et d’autres traitements.
 >
@@ -62,7 +62,7 @@ CyDSP se compile en bibliothèque statique pour l’architecture cible. Les noya
 
 Le SIMD s’applique aux opérations adaptées, tandis que les filtres récursifs et les enveloppes conservent l’ordre de leurs états de traitement. Les réglages de qualité et de précision appartiennent aux processeurs concernés ; la bibliothèque portable conserve une compilation flottante précise, sans fast-math ni option globale propre au CPU local.
 
-Les changements depuis la 0.4.7 ont été testés sous Windows x64 et x86. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
+Les changements de la 0.5.0 ont été testés sous Windows x64 et x86. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
 
 ## Projets utilisant CyDSP
 
@@ -79,7 +79,7 @@ Utilisez CMake 3.24 ou plus récent et un compilateur C++20 pour produire les bi
 Après installation du package CMake, le lier à l’application :
 
 ```cmake
-find_package(CyDSP 0.4.7 CONFIG REQUIRED)
+find_package(CyDSP 0.5.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # Traitement durée/hauteur optionnel :

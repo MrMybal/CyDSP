@@ -5,7 +5,7 @@ description: Import measurements optionally; prepare quality and portable caches
 section: Spatial audio
 kind: guide
 order: 43
-revision: 3
+revision: 4
 previous: hrtf
 next: ambisonics
 parent: hrtf
@@ -28,7 +28,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Installed package:
-find_package(CyDSP 0.4.7 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.5.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 A separately configured game build may enable HrtfAssets alone and consume decoded caches without either file-format reader.

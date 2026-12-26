@@ -5,7 +5,7 @@ description: Connect application-owned callbacks, controls and spatial scenes.
 section: Start here
 kind: guide
 order: 39
-revision: 2
+revision: 3
 previous: contracts
 next: graphs
 parent: overview
@@ -33,6 +33,6 @@ Prepare replacement processors and immutable assets away from audio. Publish an 
 
 ## Optional timing traces {#tracing}
 
-CyDSP 0.4.7 can instrument Gain, Biquad, RealFft and TimeStretch with [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Install a compatible common runtime, configure `CYDSP_ENABLE_INSIGHT=ON` and provide its install prefix through `CMAKE_PREFIX_PATH`. The default remains OFF and needs no tracing package. Instrumented DLLs/plugins must share one runtime.
+CyDSP 0.4.7 and later can instrument Gain, Biquad, RealFft and TimeStretch with [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib/tree/v0.1.1). Install a compatible common runtime, configure `CYDSP_ENABLE_INSIGHT=ON` and provide its install prefix through `CMAKE_PREFIX_PATH`. The default remains OFF and needs no tracing package. Instrumented DLLs/plugins must share one runtime.
 
 The application owns the session. Start/stop it, collect snapshots and write files outside the audio callback. Prepare dynamic sites and logical tracks outside processing too. Rebuild runtime and consumers with matching headers. Use `python scripts/validate_cyinsight.py` explicitly for native validation; `--source-dir` accepts a local development folder. See the [complete integration procedure](https://github.com/MrMybal/CyDSP/blob/main/docs/CyInsightIntegration.md).

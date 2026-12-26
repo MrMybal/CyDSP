@@ -21,7 +21,7 @@ def run(name,command):
     return result.stdout
 LISTS="""cmake_minimum_required(VERSION 3.24)
 project(CyDSPPrimitivesConsumer LANGUAGES CXX)
-find_package(CyDSP 0.4 CONFIG REQUIRED)
+find_package(CyDSP 0.5 CONFIG REQUIRED)
 add_executable(consumer main.cpp ReferenceVoice.cpp)
 target_link_libraries(consumer PRIVATE CyDSP::CyDSP)
 add_executable(consumer_fast main.cpp ReferenceVoice.cpp)

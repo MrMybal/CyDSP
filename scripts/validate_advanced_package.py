@@ -26,7 +26,7 @@ try:
     assert {p.name for p in (prefix/'share/CyDSP/licenses').glob('*.txt')} == {p.name for p in (ROOT/'third_party/licenses').glob('*.txt')}
     (consumer/'CMakeLists.txt').write_text("""cmake_minimum_required(VERSION 3.24)
 project(AdvancedCyDSPConsumer LANGUAGES CXX)
-find_package(CyDSP 0.4 CONFIG REQUIRED)
+find_package(CyDSP 0.5 CONFIG REQUIRED)
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE CyDSP::CyDSP)
 """,encoding='utf-8')

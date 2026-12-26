@@ -1,11 +1,11 @@
 ---
 id: overview
-title: CyDSP 0.4.7
+title: CyDSP 0.5.0
 description: Choose and combine numerical audio processors.
 section: Start here
 kind: guide
 order: 0
-revision: 3
+revision: 4
 previous:
 next: installation
 ---
@@ -36,7 +36,7 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 
 CyDSP processes in-memory audio. Your application supplies the audio callback, stream ownership and surrounding services. CyAudioCore is one project using its public API. You can link CyDSP directly into another application.
 
-Version 0.4.7 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
+Version 0.5.0 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
 
 ## Public API {#api}
 

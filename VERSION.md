@@ -1,11 +1,11 @@
-# CyDSP 0.4.7
+# CyDSP 0.5.0
 
 
 **IN DEVELOPMENT.** Source distribution; no binary release is published.
 
 ## Changes
 
-### Unreleased, after 0.4.7
+### 0.5.0
 
 Corrections:
 
@@ -31,7 +31,7 @@ A voice built from them costs about the same as a hand-written loop. Existing pr
 
 Performance: polyphase oversampling, contiguous FIR and multi-tap windows, sorted declicker windows, grouped graph routes, cached synthesis tables and idle paths. [Measurements](docs/Measurements.md) list the gains per processor. `Fir` evaluates groups of 16 frames together with AVX2/AVX-512: cutting a stream into different blocks can change its last bits.
 
-Private class layouts changed: rebuild the library and its consumers together.
+Private class layouts changed: rebuild the library and its consumers together. `find_package` accepts one minor version only, so consumers request `CyDSP 0.5.0`.
 
 ### 0.4.7 and earlier
 

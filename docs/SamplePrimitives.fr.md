@@ -221,8 +221,9 @@ Deux enseignements utiles pour ce compilateur, observés avec MSVC 19.40 :
 ## Compatibilité et actions pour les clients
 
 - **Recompiler ensemble la bibliothèque et tous ses clients.** La disposition privée de
-  `Biquad<T>` a changé. Cette recompilation était déjà nécessaire pour les autres changements
-  depuis la 0.4.7, et le numéro de version reste 0.4.7.
+  `Biquad<T>` a changé. Ces ajouts font partie de la 0.5.0, dont les autres changements
+  demandaient déjà cette recompilation. `find_package` n’accepte qu’une même version mineure :
+  les clients demandent `CyDSP 0.5.0`.
 - Aucune API publique n’est supprimée ni modifiée. Les sorties de `Biquad`, `BiquadBank`,
   `Oscillator`, `ModulatedOscillator` et `Adsr` sont identiques au bit près à celles du code
   précédent, et leur coût n’a pas augmenté.

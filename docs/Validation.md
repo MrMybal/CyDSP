@@ -1,3 +1,15 @@
+# CyDSP 0.5.0 — 2026-12-26
+
+La 0.5.0 réunit les primitives par échantillon et les corrections du 22 décembre, décrites dans
+les deux sections suivantes. Après le changement de numéro, sous Windows x64 avec MSVC 19.40 :
+
+- la suite DSP complète réussit ;
+- deux clients indépendants se compilent et s’exécutent avec le paquet installé ;
+- le paquet accepte les demandes `0.5` et `0.5.0` et refuse `0.4.6` et `0.4.7`.
+
+Les autres configurations n’ont pas été relancées : seul le numéro a changé depuis leur dernier
+passage.
+
 # Primitives par échantillon — 2026-12-26
 
 Cellule biquad, formes d’onde à phase externe, enveloppe exponentielle et reprise d’état.

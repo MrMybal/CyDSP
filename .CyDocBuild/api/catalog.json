@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "libraryVersion": "0.4.7",
+  "libraryVersion": "0.5.0",
   "headers": [
     {
       "header": "cydsp/analysis/ConstantQAnalyzer.h",
@@ -4318,7 +4318,7 @@
     },
     {
       "header": "cydsp/core/Version.h",
-      "sha256": "6e9bb590b9fd89ac8bf214304a3f65de9d1e3ca6b8fbeb67beab5db34b147d78",
+      "sha256": "9d257b503fee37a7be6181dd7a452a89d03f689a77d1dba853dae1ba22b0cd7f",
       "symbols": [
         {
           "name": "cydsp::versionMajor",
@@ -4352,11 +4352,11 @@
         ],
         [
           "CYDSP_VERSION_MINOR",
-          "4"
+          "5"
         ],
         [
           "CYDSP_VERSION_PATCH",
-          "7"
+          "0"
         ]
       ]
     },
