@@ -17,6 +17,7 @@ parent: api
 | [CircularHistory.h](doc:api-core-circularhistory) | Un historique préparé partagé par des lecteurs entiers et fractionnaires indépendants. |
 | [Cpu.h](doc:api-core-cpu) | Détection des capacités CPU/OS, backends compilés et noms des backends. |
 | [Memory.h](doc:api-core-memory) | Détection du recouvrement des plages mémoire empruntées. |
+| [ProcessorState.h](doc:api-core-processorstate) | Description d’un état de processeur sauvegardé : type, précision et version du format. |
 | [SpscQueue.h](doc:api-core-spscqueue) | Communication à capacité fixe entre un producteur et un consommateur, avec stockage conservé. |
 | [Types.h](doc:api-core-types) | Types d’échantillons, dimensions de traitement, états et politiques de calcul. |
 | [Version.h](doc:api-core-version) | Constantes et macros de version pour faire correspondre les en-têtes et la bibliothèque. |

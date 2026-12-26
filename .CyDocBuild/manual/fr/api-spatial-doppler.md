@@ -4,7 +4,7 @@ title: Doppler
 description: Doppler par rééchantillonnage variable préparé et comptes explicites de flux.
 section: Référence API
 kind: api
-order: 1171
+order: 1173
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::DopplerResampler

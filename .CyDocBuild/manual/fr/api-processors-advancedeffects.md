@@ -4,7 +4,7 @@ title: AdvancedEffects
 description: Échos multitap filtrés/modulés, modulation d’amplitude, réverbérations à plaque et ressort.
 section: Référence API
 kind: api
-order: 1125
+order: 1126
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::DelayEffectMode

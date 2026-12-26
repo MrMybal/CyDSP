@@ -1,16 +1,16 @@
 ---
 id: api-processors-biquad
 title: Biquad
-description: Normalized stable coefficients, peaking/shelf designs and a prepared multichannel biquad.
+description: Normalized stable coefficients, peaking/shelf designs, a prepared multichannel biquad and a cell for sample loops.
 section: API reference
 kind: api
-order: 1130
+order: 1131
 revision: 1
 parent: api-processors
 symbol: cydsp::Biquad
 ---
 
-Normalized stable coefficients, peaking/shelf designs and a prepared multichannel biquad.
+Normalized stable coefficients, peaking/shelf designs, a prepared multichannel biquad and a cell for sample loops.
 
 ## Include {#include}
 
@@ -157,6 +157,105 @@ Use the declared inputs and returned type with the module contract below; getter
 
 Return: `Status` — Check Status; ok reports success.
 
+## `PreparedBiquad` {#symbol-preparedbiquad}
+
+```cpp
+template <Sample T> requires(!std::is_const_v<T>) class PreparedBiquad;
+```
+
+### `PreparedBiquad::setCoefficients` {#symbol-preparedbiquad-setcoefficients}
+
+```cpp
+constexpr Status setCoefficients(const BiquadCoefficients& value) noexcept;
+```
+
+Apply control on the processing owner between calls, or under the explicit producer contract. Check any returned Status.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `value` | `const BiquadCoefficients &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `PreparedBiquad::coefficients` {#symbol-preparedbiquad-coefficients}
+
+```cpp
+constexpr BiquadCoefficients coefficients() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `BiquadCoefficients` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+## `BiquadState` {#symbol-biquadstate}
+
+```cpp
+struct BiquadState;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `format` | `StateFormat` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `z1` | `double` | `0` | Value/configuration in the declared type; apply the linked module contract. |
+| `z2` | `double` | `0` | Value/configuration in the declared type; apply the linked module contract. |
+
+## `BiquadCell` {#symbol-biquadcell}
+
+```cpp
+template <Sample T> requires(!std::is_const_v<T>) class BiquadCell;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `stateFormat` | `StateFormat` | `{StateKind::biquad, statePrecision<T>, 1}` | Value/configuration in the declared type; apply the linked module contract. |
+
+### `BiquadCell::next` {#symbol-biquadcell-next}
+
+```cpp
+CYDSP_ALWAYS_INLINE constexpr T next(const PreparedBiquad<T>& c, T input) noexcept;
+```
+
+Advances signal state for the supplied samples. Respect prepared dimensions, alias rules and owner serialization.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `c` | `const PreparedBiquad<T> &` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `input` | `T` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `T` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `BiquadCell::reset` {#symbol-biquadcell-reset}
+
+```cpp
+constexpr void reset() noexcept;
+```
+
+Clear/restart signal history while retaining prepared storage; parameters and transition behavior follow the module contract.
+
+### `BiquadCell::saveState` {#symbol-biquadcell-savestate}
+
+```cpp
+constexpr BiquadState saveState() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `BiquadState` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `BiquadCell::restoreState` {#symbol-biquadcell-restorestate}
+
+```cpp
+constexpr Status restoreState(const BiquadState& state) noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `state` | `const BiquadState &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `Status` — Check Status; ok reports success.
+
 ## `Biquad` {#symbol-biquad}
 
 ```cpp
@@ -271,5 +370,35 @@ Advances signal state for the supplied samples. Respect prepared dimensions, ali
 | --- | --- | --- | --- |
 | `argument 1` | `AudioBlock<const T>` | — | Borrowed read-only planar audio; keep samples and pointer table alive. |
 | `argument 2` | `AudioBlock<T>` | — | Borrowed planar audio view; its sample constness determines writable access. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `Biquad::saveState` {#symbol-biquad-savestate}
+
+```cpp
+Status saveState(std::size_t channel, BiquadState&) const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `channel` | `std::size_t` | — | Channel index/count in the declared planar layout. |
+| `argument 2` | `BiquadState &` | — | Mutable reference; inspect the declaration and guide for output/state ownership. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `Biquad::restoreState` {#symbol-biquad-restorestate}
+
+```cpp
+Status restoreState(std::size_t channel, const BiquadState&) noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `channel` | `std::size_t` | — | Channel index/count in the declared planar layout. |
+| `argument 2` | `const BiquadState &` | — | Value/configuration in the declared type; apply the linked module contract. |
 
 Return: `Status` — Check Status; ok reports success.

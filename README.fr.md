@@ -23,6 +23,8 @@
 > **Vous utilisez déjà la 0.4.7 ?** Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Les [changements depuis la 0.4.7](VERSION.fr.md) modifient la disposition en mémoire de plusieurs classes C++ alors que le numéro de version du paquet reste identique.
 >
 > Ces changements corrigent l’automatisation des enveloppes ADSR, les boucles de samples et les fondus de bypass des graphes. Le lecteur SOFA compact détecte mieux les fichiers malformés. Les [mesures de performances](docs/Measurements.md) détaillent les gains pour le filtrage FIR, le suréchantillonnage et d’autres traitements.
+>
+> De nouvelles [primitives par échantillon](docs/SamplePrimitives.fr.md) permettent d’écrire une voix de synthèse avec sa propre boucle : filtre biquad, formes d’onde à phase externe, enveloppe exponentielle et reprise d’état.
 
 ## À propos de CyDSP
 

@@ -4,7 +4,7 @@ title: FilterBank
 description: Complementary FIR bands whose neutral sum reconstructs the delayed input.
 section: API reference
 kind: api
-order: 1141
+order: 1142
 revision: 1
 parent: api-processors
 symbol: cydsp::FirFilterBank

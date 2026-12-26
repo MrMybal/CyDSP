@@ -4,7 +4,7 @@ title: TptFilter
 description: TPT state-variable and ladder filters, Linkwitz–Riley splitting and additional filter designs.
 section: API reference
 kind: api
-order: 1167
+order: 1169
 revision: 1
 parent: api-processors
 symbol: cydsp::TptFilter

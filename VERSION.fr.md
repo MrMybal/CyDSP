@@ -20,6 +20,15 @@ Corrections :
 - Le lecteur SOFA compact borne la récursion, la taille des objets et les index de blocs : les fichiers malformés qui le faisaient planter, corrompaient la mémoire ou bouclaient sont refusés.
 - Les fonctions auxiliaires compilées dans les fichiers AVX2/AVX-512/SVE restent locales : l’éditeur de liens ne peut plus les retenir pour un processeur dépourvu de ces instructions. `scripts/verify_simd.py` le contrôle.
 
+Ajouts pour les boucles qui calculent un échantillon à la fois, préparés pour CyAPL ([guide](docs/SamplePrimitives.fr.md)) :
+
+- `BiquadCell` et `PreparedBiquad` : les calculs de `Biquad` sans bloc, pour les boucles de rétroaction. Les réglages sont partagés et chaque voix garde sa mémoire.
+- `PhaseWaveforms.h` : sinus, triangle, scie PolyBLEP et impulsion à largeur variable pour une phase gérée par l’appelant.
+- `ExponentialAdsr` : enveloppe à étapes exponentielles et pas fractionnaires. `Adsr` garde ses courbes.
+- `saveState` et `restoreState` reprennent un filtre ou une enveloppe dans une autre instance. Un état incompatible est refusé et la destination reste inchangée.
+
+Une voix construite avec ces éléments coûte à peu près autant qu’une boucle écrite à la main. Les sorties des processeurs existants restent identiques au bit près.
+
 Performances : suréchantillonnage polyphasé, fenêtres contiguës pour les FIR et les retards multiples, fenêtres triées du déclicker, routes de graphe groupées, tables de synthèse mises en cache et chemins inactifs. Les [mesures](docs/Measurements.md) donnent les gains par processeur. `Fir` évalue des groupes de 16 échantillons avec AVX2/AVX-512 : découper un flux en blocs différents peut changer les derniers bits.
 
 La disposition privée de classes a changé : recompiler ensemble la bibliothèque et ses consommateurs.

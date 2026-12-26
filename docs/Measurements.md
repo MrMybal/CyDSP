@@ -1,3 +1,64 @@
+# Sample-level primitives: reference voice — 2026-12-26
+
+Cost of a voice loop written with `BiquadCell`, `PhaseWaveforms` and `ExponentialAdsr`,
+against the same arithmetic written by hand. Ryzen 9 7900X, Windows 10 x64, MSVC
+19.40.33821 with `/O2 /fp:strict`, automatic backend (AVX-512), 48 kHz.
+**Nanoseconds per voice and frame, median of 301 rounds after 12 warm-up rounds.** The
+variants alternate in shuffled order and must render the same audio: the largest difference
+found is 0. The machine was fully loaded by unrelated builds, without affinity or
+frequency lock; read the ratios rather than the absolute times.
+
+| `float` voice | Direct loop | Primitives | Ratio | One-frame `Biquad` blocks | Passes with `BiquadBank` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 voice, 1 frame | 18.2 | 24.6 | 1.35 | 47.2 | 47.9 |
+| 1 voice, 64 frames | 4.81 | 4.76 | 0.99 | 40.2 | 6.93 |
+| 1 voice, 512 frames | 4.39 | 4.30 | 0.98 | 37.6 | 6.40 |
+| 8 voices, 1 frame | 11.5 | 20.6 | 1.79 | 42.1 | 19.9 |
+| 8 voices, 16 frames | 4.59 | 5.25 | 1.14 | 37.2 | 6.79 |
+| 8 voices, 64 frames | 4.49 | 4.52 | 1.01 | 36.6 | 6.45 |
+| 8 voices, 512 frames | 4.52 | 4.32 | 0.96 | 37.4 | 6.25 |
+| 32 voices, 1 frame | 9.96 | 19.8 | 1.99 | 40.9 | 16.5 |
+| 32 voices, 64 frames | 4.74 | 4.81 | 1.02 | 40.2 | 5.71 |
+| 32 voices, 512 frames | 4.42 | 4.32 | 0.98 | 37.3 | 6.13 |
+
+The example voice validates its events and copies its settings on every call: 6 to 13 ns
+per voice and call, visible only in very short blocks. With 32 voices and 512 frames, one
+callback takes 71 us (median), 84 us (95th percentile) and 282 us (worst of 301), for
+10667 us of audio.
+
+Ratio of the primitives to the direct loop over 1, 8 and 32 voices, `float` and `double`,
+blocks of 64 and 512 frames:
+
+| Build | Ratio |
+| --- | --- |
+| MSVC, `/fp:strict` | 0.96 to 1.08 |
+| MSVC, client in `/fp:precise` | 1.10 to 1.22 |
+| clang-cl 19.1.5 | 1.05 to 1.17 |
+| MSVC, scalar library (`CYDSP_ENABLE_SIMD=OFF`) | 0.97 to 1.14 |
+
+| Mono filter, `float`, 512 frames | ns per frame | Ratio |
+| --- | ---: | ---: |
+| Hand-written recurrence | 2.42 | 1.00 |
+| `BiquadCell` | 2.39 | 0.99 |
+| `Biquad::process`, whole block | 2.47 | 1.02 |
+| `Biquad::process`, one frame per call | 33.8 | 14.0 |
+
+Preparation is timed apart: `designBiquad` 25 ns, `PreparedBiquad::setCoefficients` 21 ns,
+`PreparedExponentialAdsr::setParameters` 26 ns, state save and restore of a whole voice
+11 ns. A fractional envelope step costs about 22 ns, against 3.7 ns for a whole one.
+
+Existing processors against commit `478a171`, same calls, eight alternating runs:
+`Biquad`, `BiquadBank`, `Oscillator`, `ModulatedOscillator` and `Adsr` give bit-identical
+output. Their cost is unchanged or lower. `ModulatedOscillator<double>` first looked 9%
+slower; its machine code is identical, and shifting either version by 16 bytes moves both
+over the same 100 to 113 us range.
+
+All cases with 95th percentiles and maxima:
+[data](measurements/sample-primitives-2026-12-26.json). Command, after a build with
+`CYDSP_BUILD_MEASUREMENTS=ON`: `cydsp_sample_measurements 301 7`.
+
+---
+
 # Corrections and optimisations after 0.4.7 — 2026-12-22
 
 Commit `9eb42b9` (0.4.7) against the working tree with source SHA-256

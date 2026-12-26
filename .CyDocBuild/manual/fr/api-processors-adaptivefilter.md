@@ -4,7 +4,7 @@ title: AdaptiveFilter
 description: Adaptation LMS/NLMS préparée des coefficients à partir du signal et de la référence souhaitée.
 section: Référence API
 kind: api
-order: 1123
+order: 1124
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::AdaptiveFilter

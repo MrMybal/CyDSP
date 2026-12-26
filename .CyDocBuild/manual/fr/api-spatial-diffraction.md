@@ -4,7 +4,7 @@ title: Diffraction
 description: Gains de diffraction de bord/ouverture sur écran mince et filtre de bandes préparé.
 section: Référence API
 kind: api
-order: 1170
+order: 1172
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::DiffractionPath

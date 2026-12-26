@@ -4,7 +4,7 @@ title: SourceBatch
 description: Emplacements de sources fixes, banques de samples/tables partagées, voix sinus SIMD et gains multicanaux.
 section: Référence API
 kind: api
-order: 1188
+order: 1190
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::SourceBatch

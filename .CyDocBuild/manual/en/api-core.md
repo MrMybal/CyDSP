@@ -17,6 +17,7 @@ parent: api
 | [CircularHistory.h](doc:api-core-circularhistory) | One prepared signal history shared by independent integer and fractional readers. |
 | [Cpu.h](doc:api-core-cpu) | CPU/OS capability detection, compiled backends and explicit backend names. |
 | [Memory.h](doc:api-core-memory) | Byte-range overlap detection for borrowed spans. |
+| [ProcessorState.h](doc:api-core-processorstate) | Description of a saved processor state: kind, precision and format version. |
 | [SpscQueue.h](doc:api-core-spscqueue) | Fixed-capacity single-producer/single-consumer communication with retained storage. |
 | [Types.h](doc:api-core-types) | Sample types, processing dimensions, status values and arithmetic policies. |
 | [Version.h](doc:api-core-version) | Compile-time version constants and macros for matching headers to the library. |

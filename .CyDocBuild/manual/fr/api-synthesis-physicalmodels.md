@@ -4,7 +4,7 @@ title: PhysicalModels
 description: Cordes et tubes Karplus–Strong/guides d’ondes, banques modales et modes de membranes/plaques.
 section: Référence API
 kind: api
-order: 1186
+order: 1188
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::ResonantMode

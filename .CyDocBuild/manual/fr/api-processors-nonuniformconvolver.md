@@ -4,7 +4,7 @@ title: NonuniformConvolver
 description: Partitions précoces et tardives de tailles différentes pour réduire le coût des longues IR.
 section: Référence API
 kind: api
-order: 1153
+order: 1154
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::NonuniformConvolver

@@ -4,7 +4,7 @@ title: MultiBusGraph
 description: Explicit buses, sidechains, latency alignment and transitions between prepared DAGs.
 section: API reference
 kind: api
-order: 1150
+order: 1151
 revision: 1
 parent: api-processors
 symbol: cydsp::MultiBusGraph

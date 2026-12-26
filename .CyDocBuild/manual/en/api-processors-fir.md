@@ -4,7 +4,7 @@ title: Fir
 description: Causal FIR filtering; tap zero multiplies the current sample.
 section: API reference
 kind: api
-order: 1143
+order: 1144
 revision: 1
 parent: api-processors
 symbol: cydsp::Fir

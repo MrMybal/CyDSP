@@ -20,6 +20,15 @@ Corrections:
 - The compact SOFA reader bounds recursion, object sizes and chunk indices: malformed files that crashed it, corrupted memory or looped are now rejected.
 - Helper functions compiled in the AVX2/AVX-512/SVE files keep local linkage, so the linker cannot select them for a processor without these instructions. `scripts/verify_simd.py` checks it.
 
+Additions for loops that compute one sample at a time, prepared for CyAPL ([guide in French](docs/SamplePrimitives.fr.md)):
+
+- `BiquadCell` and `PreparedBiquad`: the arithmetic of `Biquad` without a block, for feedback loops. The settings are shared and each voice keeps its own memory.
+- `PhaseWaveforms.h`: sine, triangle, PolyBLEP saw and variable-width pulse for a phase owned by the caller.
+- `ExponentialAdsr`: envelope with exponential stages and fractional steps. `Adsr` keeps its curves.
+- `saveState` and `restoreState` continue a filter or an envelope in another instance. An incompatible state is refused and leaves the destination unchanged.
+
+A voice built from them costs about the same as a hand-written loop. Existing processors keep bit-identical output.
+
 Performance: polyphase oversampling, contiguous FIR and multi-tap windows, sorted declicker windows, grouped graph routes, cached synthesis tables and idle paths. [Measurements](docs/Measurements.md) list the gains per processor. `Fir` evaluates groups of 16 frames together with AVX2/AVX-512: cutting a stream into different blocks can change its last bits.
 
 Private class layouts changed: rebuild the library and its consumers together.

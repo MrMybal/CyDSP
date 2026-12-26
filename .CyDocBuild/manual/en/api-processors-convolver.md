@@ -4,7 +4,7 @@ title: Convolver
 description: Select a prepared convolution strategy and its partition configuration.
 section: API reference
 kind: api
-order: 1135
+order: 1136
 revision: 1
 parent: api-processors
 symbol: cydsp::Convolver

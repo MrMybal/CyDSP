@@ -4,7 +4,7 @@ title: Restoration
 description: Spectral noise attenuation, hum removal and bounded click detection/repair.
 section: API reference
 kind: api
-order: 1160
+order: 1162
 revision: 1
 parent: api-processors
 symbol: cydsp::DenoiseParameters

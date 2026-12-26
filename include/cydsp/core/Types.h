@@ -3,6 +3,13 @@
 #include <cstddef>
 #include <limits>
 #include <type_traits>
+// For the few operations meant to dissolve into a sample loop. A plain inline is only a hint:
+// MSVC kept calls to them, which doubled the cost of a voice.
+#if defined(_MSC_VER)
+#define CYDSP_ALWAYS_INLINE __forceinline
+#else
+#define CYDSP_ALWAYS_INLINE inline __attribute__((always_inline))
+#endif
 namespace cydsp {
 template <class T>
 concept Sample =

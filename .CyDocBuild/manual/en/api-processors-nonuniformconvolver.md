@@ -4,7 +4,7 @@ title: NonuniformConvolver
 description: Early and late partition sizes to reduce the cost of long impulse responses.
 section: API reference
 kind: api
-order: 1153
+order: 1154
 revision: 1
 parent: api-processors
 symbol: cydsp::NonuniformConvolver

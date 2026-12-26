@@ -1,3 +1,54 @@
+# Primitives par échantillon — 2026-12-26
+
+Cellule biquad, formes d’onde à phase externe, enveloppe exponentielle et reprise d’état.
+La suite `tests/SamplePrimitivesRegression.cpp` ajoute 16 cas, dont 7 en `float` et en
+`double`. Poste Windows 10 x64, Ryzen 9 7900X.
+
+| Configuration | Résultat |
+| --- | --- |
+| MSVC 19.40 x64, Release, jusqu’à AVX-512 | Suite DSP complète réussie. |
+| MSVC x64, backend scalaire seul | Suite DSP complète réussie. |
+| MSVC x86 (Win32) | Suite DSP complète réussie. |
+| MSVC x64, AddressSanitizer | Suite DSP complète réussie. |
+| clang-cl 19.1.5 x64 | Suite DSP complète réussie. |
+| Paquet de production installé | Client indépendant compilé avec les seuls en-têtes installés et `CyDSP::CyDSP`, puis exécuté. |
+| Isolation des instructions | 88 objets désassemblés, aucune fonction AVX partagée, aucune FMA flottante. |
+| Windows ARM64 (NEON) | Compilation statique seulement, en-têtes, tests et exemple compris, sans exécution. |
+| Android arm64-v8a (NEON, SVE) | Compilation et édition de liens seulement, sans exécution. |
+
+Écarts mesurés à 44,1, 48 et 96 kHz :
+
+| Contrôle | `float` | `double` | Tolérance du test |
+| --- | ---: | ---: | --- |
+| Cellule et bloc `Biquad`, sortie et état final | 0 | 0 | Identité |
+| Cellule et forme directe I indépendante | 4,8e-5 | 2,0e-13 | 1e-4 ; 1e-12 |
+| Voix et rendu indépendant, maximum | 2,9e-6 | 6,2e-15 | 1e-5 ; 1e-13 |
+| Voix et rendu indépendant, RMS | 3,2e-7 | 6,5e-16 | Informative |
+| Voix en blocs différents, enveloppe à chaque échantillon | 0 | 0 | Identité |
+| Voix avec enveloppe tous les 16 frames, maximum | 2,4e-3 | 2,4e-3 | 5e-3 |
+| Voix avec enveloppe tous les 16 frames, RMS | 2,2e-4 | 2,2e-4 | 5e-4 |
+| Voix reprise en cours de note et témoin | 0 | 0 | Identité |
+
+Les tolérances viennent de ces mesures, avec une marge de deux à cinq environ en `float`. L’écart
+entre la cellule et la forme directe I vient de l’arrondi des deux structures et
+dépend surtout du filtre : il culmine sur le plus résonant. L’écart à 16 frames est celui
+de l’interpolation droite entre deux points d’une courbe exponentielle, pas une erreur d’arrondi.
+
+Sur cinq incréments de 0,004 à 0,215, le repliement de la scie corrigée baisse d’au moins 14 dB
+par rapport à la scie simple. Sous un huitième du taux d’échantillonnage, la baisse atteint au moins 41 dB.
+Sinus, triangle et scie donnent les mêmes bits que `Oscillator` ; l’impulsion à 50 % s’écarte du
+carré de `Oscillator` d’au plus 1,1e-14.
+
+Aucune allocation ni libération n’a lieu pendant le rendu, les changements de réglages et les
+reprises d’état, contrôle effectué par l’audit commun de la suite.
+
+Non exécutés pour ces ajouts : Quest 3, Linux, ARM sur matériel ou sous QEMU, macOS. Ni un
+compilateur CyAPL ni un instrument CyDAW complet n’ont été testés.
+Manuel CyDoc régénéré : 292 pages, 146 paires EN/FR, 92 en-têtes, 2258 déclarations.
+Voir le [guide](SamplePrimitives.fr.md) et les [mesures](Measurements.md).
+
+---
+
 # Corrections après CyDSP 0.4.7 — 2026-12-22
 
 Corrections, optimisations et une suite de régression dédiée

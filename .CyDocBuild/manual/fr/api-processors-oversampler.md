@@ -4,7 +4,7 @@ title: Oversampler
 description: Voies montantes/descendantes FIR, FIR demi-bande ou IIR préparées, avec leur latence.
 section: Référence API
 kind: api
-order: 1154
+order: 1155
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Oversampler

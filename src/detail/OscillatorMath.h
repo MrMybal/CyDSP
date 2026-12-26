@@ -1,16 +1,10 @@
 #pragma once
+#include "cydsp/processors/PhaseWaveforms.h"
 namespace cydsp::detail {
-inline double polyBlep(double phase, double step) noexcept {
-    if (step <= 0)
-        return 0;
-    if (phase < step) {
-        const double x = phase / step;
-        return x + x - x * x - 1;
-    }
-    if (phase > 1 - step) {
-        const double x = (phase - 1) / step;
-        return x * x + x + x + 1;
-    }
-    return 0;
+// The public correction, left to the compiler to inline or not. The oscillators that select
+// their waveform at every sample are faster with a call: expanded in each case, it takes
+// registers from the waveforms that need no correction.
+inline double polyBlep(double phase, double increment) noexcept {
+    return cydsp::polyBlep(phase, increment);
 }
 } // namespace cydsp::detail

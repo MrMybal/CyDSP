@@ -4,7 +4,7 @@ title: LiveGranulator
 description: Historique circulaire live préparé, freeze et grains avant/arrière routés indépendamment.
 section: Référence API
 kind: api
-order: 1185
+order: 1187
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::LiveGranulator

@@ -4,7 +4,7 @@ title: ChannelMatrix
 description: Matrices de routage indexées par sortie, rampes de gain et alias exacts entre canaux.
 section: Référence API
 kind: api
-order: 1133
+order: 1134
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::ChannelMatrix

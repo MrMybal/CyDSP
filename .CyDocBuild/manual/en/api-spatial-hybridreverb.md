@@ -4,7 +4,7 @@ title: HybridReverb
 description: Prepared convolution early response combined with an independently controlled FDN tail.
 section: API reference
 kind: api
-order: 1173
+order: 1175
 revision: 1
 parent: api-spatial
 symbol: cydsp::HybridReverb

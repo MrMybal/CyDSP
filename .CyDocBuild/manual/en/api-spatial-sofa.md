@@ -4,7 +4,7 @@ title: Sofa
 description: Optional memory-only SOFA import, float64 preparation and portable HRTF cache.
 section: API reference
 kind: api
-order: 1175
+order: 1177
 revision: 1
 parent: api-spatial
 symbol: cydsp::SofaBackend

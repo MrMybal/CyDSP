@@ -5,7 +5,7 @@ description: Choisir biquads, cascades, FIR, TPT ou ladder.
 section: Traitement audio / Filtres et niveaux
 kind: guide
 order: 10
-sourceRevision: 2
+sourceRevision: 3
 previous: mixing
 next: filter-design
 ---
@@ -28,6 +28,27 @@ cydsp::Status prepareLowPass(cydsp::Biquad<float>& filter) noexcept {
 
 Biquad partage les coefficients entre canaux, avec historiques indépendants. BiquadBank donne à chaque canal/voix ses coefficients et peut vectoriser entre voix indépendantes. Une cascade applique les sections dans l’ordre ; vide, elle laisse passer le signal. Les modifications conservent les historiques sauf contrat spécifique de transition/reset.
 
+## Un échantillon à la fois {#sample}
+
+Une boucle de rétroaction a besoin de chaque sortie avant l’entrée suivante. `BiquadCell` effectue les mêmes calculs que `Biquad` sur un seul échantillon, sans bloc :
+
+```cpp
+#include <cydsp/CyDSP.h>
+// settings est partagé par les voix ; memory appartient à celle-ci.
+float filterWithFeedback(const cydsp::PreparedBiquad<float>& settings,
+                         cydsp::BiquadCell<float>& memory, float input,
+                         float feedback, float& previous) noexcept {
+    previous = memory.next(settings, input + feedback * previous);
+    return previous;
+}
+```
+
+Appelez `PreparedBiquad::setCoefficients` quand le réglage change, pas à chaque échantillon. La fonction refuse les valeurs instables et garde les précédentes. La mémoire est conservée quand les coefficients changent. Dans une longue boucle, travaillez sur une copie locale de la cellule et réécrivez-la à la fin.
+
+`saveState` et `restoreState` transfèrent la mémoire d’un filtre vers une autre cellule ou un canal de `Biquad` du même type d’échantillon. Appelez-les entre deux blocs, sur le thread de traitement. Un état refusé laisse la destination inchangée.
+
+Évitez d’appeler `Biquad::process` avec des blocs d’une seule frame : chaque appel revalide les buffers. Votre programme compile la cellule avec ses propres options ; `fast-math` ou la contraction FMA peuvent changer ses derniers bits.
+
 ## Automation et autres filtres {#alternatives}
 
 SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvelle cible de durée non nulle pendant le fondu remplace la cible suivante en attente ; une modification immédiate annule les transitions. Reset efface l’état et rejoint la dernière cible.
@@ -38,6 +59,7 @@ SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvell
 
 ## API publique {#api}
 
+- [cydsp/core/ProcessorState.h](doc:api-core-processorstate)
 - [cydsp/processors/Biquad.h](doc:api-processors-biquad)
 - [cydsp/processors/BiquadBank.h](doc:api-processors-biquadbank)
 - [cydsp/processors/BiquadCascade.h](doc:api-processors-biquadcascade)

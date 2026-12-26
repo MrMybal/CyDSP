@@ -4,7 +4,7 @@ title: Window
 description: Generate float/double windows with explicit symmetry and normalization.
 section: API reference
 kind: api
-order: 1122
+order: 1123
 revision: 1
 parent: api-math
 symbol: cydsp::WindowType

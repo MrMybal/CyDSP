@@ -4,7 +4,7 @@ title: HybridReverb
 description: Réponse précoce par convolution préparée combinée à une queue FDN contrôlée indépendamment.
 section: Référence API
 kind: api
-order: 1173
+order: 1175
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::HybridReverb

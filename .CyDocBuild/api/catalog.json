@@ -4066,6 +4066,76 @@
       ]
     },
     {
+      "header": "cydsp/core/ProcessorState.h",
+      "sha256": "633f73676f9283e5712fd9635476e0d470014e658b43970d94092030bbf0c50c",
+      "symbols": [
+        {
+          "name": "cydsp::StateKind",
+          "kind": "EnumDecl",
+          "line": 8,
+          "signature": "enum class StateKind { biquad = 1, exponentialAdsr = 2 };"
+        },
+        {
+          "name": "cydsp::StatePrecision",
+          "kind": "EnumDecl",
+          "line": 9,
+          "signature": "enum class StatePrecision { float32 = 1, float64 = 2 };"
+        },
+        {
+          "name": "cydsp::StateFormat",
+          "kind": "CXXRecordDecl",
+          "line": 11,
+          "signature": "struct StateFormat;",
+          "members": [
+            {
+              "name": "cydsp::StateFormat::kind",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "StateKind kind = {};",
+              "type": "StateKind",
+              "default": "{}"
+            },
+            {
+              "name": "cydsp::StateFormat::precision",
+              "kind": "FieldDecl",
+              "line": 13,
+              "signature": "StatePrecision precision = {};",
+              "type": "StatePrecision",
+              "default": "{}"
+            },
+            {
+              "name": "cydsp::StateFormat::version",
+              "kind": "FieldDecl",
+              "line": 14,
+              "signature": "std::uint32_t version = 0;",
+              "type": "std::uint32_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::checkStateFormat",
+          "kind": "FunctionDecl",
+          "line": 21,
+          "signature": "constexpr Status checkStateFormat(const StateFormat& saved, const StateFormat& expected) noexcept;",
+          "parameters": [
+            {
+              "name": "saved",
+              "type": "const StateFormat &",
+              "default": ""
+            },
+            {
+              "name": "expected",
+              "type": "const StateFormat &",
+              "default": ""
+            }
+          ],
+          "returnType": "Status",
+          "deleted": false
+        }
+      ]
+    },
+    {
       "header": "cydsp/core/SpscQueue.h",
       "sha256": "cc6cc81dbb0e8062b2f98d56af8ae0c017f5e7841a8c2646ab1d09c19c16e5cf",
       "symbols": [
@@ -4153,18 +4223,18 @@
     },
     {
       "header": "cydsp/core/Types.h",
-      "sha256": "98318902967a7c95ca90525f30e12a37687fa451d0811a34015a1058e82dc253",
+      "sha256": "14cf601e63e67a3ca53adb05793edc0a36ce5785f088027a3d935daa405fff0f",
       "symbols": [
         {
           "name": "cydsp::Sample",
           "kind": "ConceptDecl",
-          "line": 8,
+          "line": 15,
           "signature": "template <class T> concept Sample = std::same_as<std::remove_const_t<T>, float> || std::same_as<std::remove_const_t<T>, double>;"
         },
         {
           "name": "cydsp::isFinite",
           "kind": "FunctionDecl",
-          "line": 10,
+          "line": 17,
           "signature": "template <Sample T> constexpr bool isFinite(T value) noexcept;",
           "parameters": [
             {
@@ -4179,25 +4249,25 @@
         {
           "name": "cydsp::MathAccuracy",
           "kind": "EnumDecl",
-          "line": 16,
+          "line": 23,
           "signature": "enum class MathAccuracy { precise, fast };"
         },
         {
           "name": "cydsp::Status",
           "kind": "EnumDecl",
-          "line": 18,
+          "line": 25,
           "signature": "enum class Status { ok, invalid_spec, invalid_argument, not_prepared, channel_mismatch, block_too_large, unsupported_backend, partial_overlap, allocation_failed, transition_in_progress, end_of_stream, update_queue_full, io_error, unsupported_format, device_unavailable, would_block, timed_out, ambiguous, incompatible_version, disconnected };"
         },
         {
           "name": "cydsp::ProcessSpec",
           "kind": "CXXRecordDecl",
-          "line": 40,
+          "line": 47,
           "signature": "struct ProcessSpec;",
           "members": [
             {
               "name": "cydsp::ProcessSpec::sampleRate",
               "kind": "FieldDecl",
-              "line": 41,
+              "line": 48,
               "signature": "double sampleRate = 48000.0;",
               "type": "double",
               "default": "48000.0"
@@ -4205,7 +4275,7 @@
             {
               "name": "cydsp::ProcessSpec::maxBlockFrames",
               "kind": "FieldDecl",
-              "line": 42,
+              "line": 49,
               "signature": "std::size_t maxBlockFrames = 512;",
               "type": "std::size_t",
               "default": "512"
@@ -4213,7 +4283,7 @@
             {
               "name": "cydsp::ProcessSpec::channels",
               "kind": "FieldDecl",
-              "line": 42,
+              "line": 49,
               "signature": "std::size_t channels = 2;",
               "type": "std::size_t",
               "default": "2"
@@ -4221,7 +4291,7 @@
             {
               "name": "cydsp::ProcessSpec::isValid",
               "kind": "CXXMethodDecl",
-              "line": 43,
+              "line": 50,
               "signature": "constexpr bool isValid() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -4232,7 +4302,7 @@
         {
           "name": "cydsp::isPowerOfTwo",
           "kind": "FunctionDecl",
-          "line": 47,
+          "line": 54,
           "signature": "constexpr bool isPowerOfTwo(std::size_t value) noexcept;",
           "parameters": [
             {
@@ -4292,7 +4362,7 @@
     },
     {
       "header": "cydsp/CyDSP.h",
-      "sha256": "9e8409596e2a628dc4a36bc3d260e7be7e751c3639b2f73f0a080f1719a20768",
+      "sha256": "5e54bd3ce0c23b0aa85533745d569b76ca5ca726179fb07fd935d7215010b4f3",
       "symbols": []
     },
     {
@@ -7928,24 +7998,24 @@
     },
     {
       "header": "cydsp/processors/Biquad.h",
-      "sha256": "63d787b212908e16e5f42c7372302444654d08056be8af08d822cdae551ba9dc",
+      "sha256": "505ec17204958756e50eca75158a0105cbff3ed772785d86ce41b9366cebcd6f",
       "symbols": [
         {
           "name": "cydsp::BiquadType",
           "kind": "EnumDecl",
-          "line": 6,
+          "line": 8,
           "signature": "enum class BiquadType { lowPass, highPass, bandPass, notch, allPass };"
         },
         {
           "name": "cydsp::BiquadCoefficients",
           "kind": "CXXRecordDecl",
-          "line": 8,
+          "line": 10,
           "signature": "struct BiquadCoefficients;",
           "members": [
             {
               "name": "cydsp::BiquadCoefficients::b0",
               "kind": "FieldDecl",
-              "line": 9,
+              "line": 11,
               "signature": "double b0 = 1;",
               "type": "double",
               "default": "1"
@@ -7953,7 +8023,7 @@
             {
               "name": "cydsp::BiquadCoefficients::b1",
               "kind": "FieldDecl",
-              "line": 9,
+              "line": 11,
               "signature": "double b1 = 0;",
               "type": "double",
               "default": "0"
@@ -7961,7 +8031,7 @@
             {
               "name": "cydsp::BiquadCoefficients::b2",
               "kind": "FieldDecl",
-              "line": 9,
+              "line": 11,
               "signature": "double b2 = 0;",
               "type": "double",
               "default": "0"
@@ -7969,7 +8039,7 @@
             {
               "name": "cydsp::BiquadCoefficients::a1",
               "kind": "FieldDecl",
-              "line": 9,
+              "line": 11,
               "signature": "double a1 = 0;",
               "type": "double",
               "default": "0"
@@ -7977,7 +8047,7 @@
             {
               "name": "cydsp::BiquadCoefficients::a2",
               "kind": "FieldDecl",
-              "line": 9,
+              "line": 11,
               "signature": "double a2 = 0;",
               "type": "double",
               "default": "0"
@@ -7985,7 +8055,7 @@
             {
               "name": "cydsp::BiquadCoefficients::isStable",
               "kind": "CXXMethodDecl",
-              "line": 10,
+              "line": 12,
               "signature": "constexpr bool isStable() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -7996,7 +8066,7 @@
         {
           "name": "cydsp::designBiquad",
           "kind": "FunctionDecl",
-          "line": 15,
+          "line": 17,
           "signature": "Status designBiquad(BiquadType, double sampleRate, double frequency, double q, BiquadCoefficients& result) noexcept;",
           "parameters": [
             {
@@ -8031,7 +8101,7 @@
         {
           "name": "cydsp::designPeakingBiquad",
           "kind": "FunctionDecl",
-          "line": 18,
+          "line": 20,
           "signature": "Status designPeakingBiquad(double sampleRate, double frequency, double q, double gainDb, BiquadCoefficients&) noexcept;",
           "parameters": [
             {
@@ -8066,7 +8136,7 @@
         {
           "name": "cydsp::designShelfBiquad",
           "kind": "FunctionDecl",
-          "line": 20,
+          "line": 22,
           "signature": "Status designShelfBiquad(bool highShelf, double sampleRate, double frequency, double slope, double gainDb, BiquadCoefficients&) noexcept;",
           "parameters": [
             {
@@ -8106,13 +8176,13 @@
         {
           "name": "cydsp::PeakingBiquadDesigner",
           "kind": "CXXRecordDecl",
-          "line": 23,
+          "line": 25,
           "signature": "class PeakingBiquadDesigner;",
           "members": [
             {
               "name": "cydsp::PeakingBiquadDesigner::prepare",
               "kind": "CXXMethodDecl",
-              "line": 25,
+              "line": 27,
               "signature": "Status prepare(double sampleRate, double frequencyHz, double q) noexcept;",
               "parameters": [
                 {
@@ -8137,7 +8207,7 @@
             {
               "name": "cydsp::PeakingBiquadDesigner::design",
               "kind": "CXXMethodDecl",
-              "line": 26,
+              "line": 28,
               "signature": "Status design(double gainDb, BiquadCoefficients&) const noexcept;",
               "parameters": [
                 {
@@ -8157,7 +8227,7 @@
             {
               "name": "cydsp::PeakingBiquadDesigner::designFor",
               "kind": "CXXMethodDecl",
-              "line": 28,
+              "line": 30,
               "signature": "template <Sample T> [[nodiscard]] Status designFor(double gainDb, BiquadCoefficients& output) const noexcept;",
               "parameters": [
                 {
@@ -8177,15 +8247,148 @@
           ]
         },
         {
+          "name": "cydsp::PreparedBiquad",
+          "kind": "CXXRecordDecl",
+          "line": 51,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class PreparedBiquad;",
+          "members": [
+            {
+              "name": "cydsp::PreparedBiquad::setCoefficients",
+              "kind": "CXXMethodDecl",
+              "line": 54,
+              "signature": "constexpr Status setCoefficients(const BiquadCoefficients& value) noexcept;",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": "const BiquadCoefficients &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::PreparedBiquad::coefficients",
+              "kind": "CXXMethodDecl",
+              "line": 73,
+              "signature": "constexpr BiquadCoefficients coefficients() const noexcept;",
+              "parameters": [],
+              "returnType": "BiquadCoefficients",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::BiquadState",
+          "kind": "CXXRecordDecl",
+          "line": 85,
+          "signature": "struct BiquadState;",
+          "members": [
+            {
+              "name": "cydsp::BiquadState::format",
+              "kind": "FieldDecl",
+              "line": 86,
+              "signature": "StateFormat format;",
+              "type": "StateFormat",
+              "default": ""
+            },
+            {
+              "name": "cydsp::BiquadState::z1",
+              "kind": "FieldDecl",
+              "line": 87,
+              "signature": "double z1 = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::BiquadState::z2",
+              "kind": "FieldDecl",
+              "line": 87,
+              "signature": "double z2 = 0;",
+              "type": "double",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::BiquadCell",
+          "kind": "CXXRecordDecl",
+          "line": 94,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class BiquadCell;",
+          "members": [
+            {
+              "name": "cydsp::BiquadCell::stateFormat",
+              "kind": "VarDecl",
+              "line": 96,
+              "signature": "inline static constexpr StateFormat stateFormat = {StateKind::biquad, statePrecision<T>, 1};",
+              "type": "StateFormat",
+              "default": "{StateKind::biquad, statePrecision<T>, 1}"
+            },
+            {
+              "name": "cydsp::BiquadCell::next",
+              "kind": "CXXMethodDecl",
+              "line": 97,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T next(const PreparedBiquad<T>& c, T input) noexcept;",
+              "parameters": [
+                {
+                  "name": "c",
+                  "type": "const PreparedBiquad<T> &",
+                  "default": ""
+                },
+                {
+                  "name": "input",
+                  "type": "T",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::BiquadCell::reset",
+              "kind": "CXXMethodDecl",
+              "line": 104,
+              "signature": "constexpr void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::BiquadCell::saveState",
+              "kind": "CXXMethodDecl",
+              "line": 108,
+              "signature": "constexpr BiquadState saveState() const noexcept;",
+              "parameters": [],
+              "returnType": "BiquadState",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::BiquadCell::restoreState",
+              "kind": "CXXMethodDecl",
+              "line": 111,
+              "signature": "constexpr Status restoreState(const BiquadState& state) noexcept;",
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": "const BiquadState &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            }
+          ]
+        },
+        {
           "name": "cydsp::Biquad",
           "kind": "CXXRecordDecl",
-          "line": 47,
+          "line": 129,
           "signature": "template <Sample T> requires(!std::is_const_v<T>) class Biquad;",
           "members": [
             {
               "name": "cydsp::Biquad::Biquad<T>",
               "kind": "CXXConstructorDecl",
-              "line": 49,
+              "line": 131,
               "signature": "Biquad() = default;",
               "parameters": [],
               "returnType": "",
@@ -8194,7 +8397,7 @@
             {
               "name": "cydsp::Biquad::Biquad<T>",
               "kind": "CXXConstructorDecl",
-              "line": 50,
+              "line": 132,
               "signature": "Biquad(const Biquad&) = delete;",
               "parameters": [
                 {
@@ -8209,7 +8412,7 @@
             {
               "name": "cydsp::Biquad::operator=",
               "kind": "CXXMethodDecl",
-              "line": 51,
+              "line": 133,
               "signature": "Biquad& operator=(const Biquad&) = delete;",
               "parameters": [
                 {
@@ -8224,7 +8427,7 @@
             {
               "name": "cydsp::Biquad::Biquad<T>",
               "kind": "CXXConstructorDecl",
-              "line": 52,
+              "line": 134,
               "signature": "Biquad(Biquad&& other) noexcept;",
               "parameters": [
                 {
@@ -8239,7 +8442,7 @@
             {
               "name": "cydsp::Biquad::operator=",
               "kind": "CXXMethodDecl",
-              "line": 55,
+              "line": 137,
               "signature": "Biquad& operator=(Biquad&& other) noexcept;",
               "parameters": [
                 {
@@ -8254,7 +8457,7 @@
             {
               "name": "cydsp::Biquad::prepare",
               "kind": "CXXMethodDecl",
-              "line": 62,
+              "line": 144,
               "signature": "Status prepare(const ProcessSpec&) noexcept;",
               "parameters": [
                 {
@@ -8269,7 +8472,7 @@
             {
               "name": "cydsp::Biquad::reset",
               "kind": "CXXMethodDecl",
-              "line": 63,
+              "line": 145,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -8278,7 +8481,7 @@
             {
               "name": "cydsp::Biquad::setCoefficients",
               "kind": "CXXMethodDecl",
-              "line": 65,
+              "line": 147,
               "signature": "Status setCoefficients(const BiquadCoefficients&) noexcept;",
               "parameters": [
                 {
@@ -8293,7 +8496,7 @@
             {
               "name": "cydsp::Biquad::process",
               "kind": "CXXMethodDecl",
-              "line": 66,
+              "line": 148,
               "signature": "Status process(AudioBlock<const T>, AudioBlock<T>) noexcept;",
               "parameters": [
                 {
@@ -8304,6 +8507,46 @@
                 {
                   "name": "",
                   "type": "AudioBlock<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::Biquad::saveState",
+              "kind": "CXXMethodDecl",
+              "line": 151,
+              "signature": "Status saveState(std::size_t channel, BiquadState&) const noexcept;",
+              "parameters": [
+                {
+                  "name": "channel",
+                  "type": "std::size_t",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "BiquadState &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::Biquad::restoreState",
+              "kind": "CXXMethodDecl",
+              "line": 152,
+              "signature": "Status restoreState(std::size_t channel, const BiquadState&) noexcept;",
+              "parameters": [
+                {
+                  "name": "channel",
+                  "type": "std::size_t",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const BiquadState &",
                   "default": ""
                 }
               ],
@@ -11448,18 +11691,18 @@
     },
     {
       "header": "cydsp/processors/Generators.h",
-      "sha256": "649ae7868a50fc2d13d4f685a584a3856d1d353ec72f4c9d17da0b00f355a33c",
+      "sha256": "73e3658496a9a7106babbda480e7276d47c5294b083a7d845b04563af8cad6c0",
       "symbols": [
         {
           "name": "cydsp::AdsrParameters",
           "kind": "CXXRecordDecl",
-          "line": 6,
+          "line": 9,
           "signature": "struct AdsrParameters;",
           "members": [
             {
               "name": "cydsp::AdsrParameters::attackSeconds",
               "kind": "FieldDecl",
-              "line": 7,
+              "line": 10,
               "signature": "double attackSeconds = 0.01;",
               "type": "double",
               "default": "0.01"
@@ -11467,7 +11710,7 @@
             {
               "name": "cydsp::AdsrParameters::decaySeconds",
               "kind": "FieldDecl",
-              "line": 7,
+              "line": 10,
               "signature": "double decaySeconds = 0.1;",
               "type": "double",
               "default": "0.1"
@@ -11475,7 +11718,7 @@
             {
               "name": "cydsp::AdsrParameters::sustain",
               "kind": "FieldDecl",
-              "line": 7,
+              "line": 10,
               "signature": "double sustain = 0.7;",
               "type": "double",
               "default": "0.7"
@@ -11483,7 +11726,7 @@
             {
               "name": "cydsp::AdsrParameters::releaseSeconds",
               "kind": "FieldDecl",
-              "line": 7,
+              "line": 10,
               "signature": "double releaseSeconds = 0.2;",
               "type": "double",
               "default": "0.2"
@@ -11493,13 +11736,13 @@
         {
           "name": "cydsp::Adsr",
           "kind": "CXXRecordDecl",
-          "line": 9,
+          "line": 12,
           "signature": "class Adsr;",
           "members": [
             {
               "name": "cydsp::Adsr::prepare",
               "kind": "CXXMethodDecl",
-              "line": 11,
+              "line": 14,
               "signature": "Status prepare(double sampleRate) noexcept;",
               "parameters": [
                 {
@@ -11514,7 +11757,7 @@
             {
               "name": "cydsp::Adsr::setParameters",
               "kind": "CXXMethodDecl",
-              "line": 14,
+              "line": 17,
               "signature": "Status setParameters(const AdsrParameters&) noexcept;",
               "parameters": [
                 {
@@ -11529,7 +11772,7 @@
             {
               "name": "cydsp::Adsr::reset",
               "kind": "CXXMethodDecl",
-              "line": 15,
+              "line": 18,
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11538,7 +11781,7 @@
             {
               "name": "cydsp::Adsr::noteOn",
               "kind": "CXXMethodDecl",
-              "line": 16,
+              "line": 19,
               "signature": "void noteOn() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11547,7 +11790,7 @@
             {
               "name": "cydsp::Adsr::noteOff",
               "kind": "CXXMethodDecl",
-              "line": 17,
+              "line": 20,
               "signature": "void noteOff() noexcept;",
               "parameters": [],
               "returnType": "void",
@@ -11556,7 +11799,7 @@
             {
               "name": "cydsp::Adsr::next",
               "kind": "CXXMethodDecl",
-              "line": 18,
+              "line": 21,
               "signature": "double next() noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -11565,7 +11808,7 @@
             {
               "name": "cydsp::Adsr::process",
               "kind": "CXXMethodDecl",
-              "line": 20,
+              "line": 23,
               "signature": "void process(std::span<float> output) noexcept;",
               "parameters": [
                 {
@@ -11580,7 +11823,7 @@
             {
               "name": "cydsp::Adsr::process",
               "kind": "CXXMethodDecl",
-              "line": 21,
+              "line": 24,
               "signature": "void process(std::span<double> output) noexcept;",
               "parameters": [
                 {
@@ -11595,7 +11838,7 @@
             {
               "name": "cydsp::Adsr::active",
               "kind": "CXXMethodDecl",
-              "line": 22,
+              "line": 25,
               "signature": "bool active() const noexcept;",
               "parameters": [],
               "returnType": "bool",
@@ -11604,7 +11847,7 @@
             {
               "name": "cydsp::Adsr::value",
               "kind": "CXXMethodDecl",
-              "line": 25,
+              "line": 28,
               "signature": "double value() const noexcept;",
               "parameters": [],
               "returnType": "double",
@@ -11613,21 +11856,313 @@
           ]
         },
         {
+          "name": "cydsp::ExponentialAdsrParameters",
+          "kind": "CXXRecordDecl",
+          "line": 49,
+          "signature": "struct ExponentialAdsrParameters;",
+          "members": [
+            {
+              "name": "cydsp::ExponentialAdsrParameters::attackTimeConstant",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "double attackTimeConstant = 0.007;",
+              "type": "double",
+              "default": "0.007"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::decayTimeConstant",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "double decayTimeConstant = 0.02;",
+              "type": "double",
+              "default": "0.02"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::sustain",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "double sustain = 0.7;",
+              "type": "double",
+              "default": "0.7"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::releaseTimeConstant",
+              "kind": "FieldDecl",
+              "line": 54,
+              "signature": "double releaseTimeConstant = 0.04;",
+              "type": "double",
+              "default": "0.04"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::attackTarget",
+              "kind": "FieldDecl",
+              "line": 56,
+              "signature": "double attackTarget = 1.3;",
+              "type": "double",
+              "default": "1.3"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::decayTolerance",
+              "kind": "FieldDecl",
+              "line": 59,
+              "signature": "double decayTolerance = 1e-4;",
+              "type": "double",
+              "default": "1e-4"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrParameters::releaseFloor",
+              "kind": "FieldDecl",
+              "line": 59,
+              "signature": "double releaseFloor = 1e-5;",
+              "type": "double",
+              "default": "1e-5"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::PreparedExponentialAdsr",
+          "kind": "CXXRecordDecl",
+          "line": 62,
+          "signature": "class PreparedExponentialAdsr;",
+          "members": [
+            {
+              "name": "cydsp::PreparedExponentialAdsr::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 65,
+              "signature": "Status prepare(double sampleRate, std::size_t stepFrames = 1) noexcept;",
+              "parameters": [
+                {
+                  "name": "sampleRate",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "stepFrames",
+                  "type": "std::size_t",
+                  "default": "1"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::PreparedExponentialAdsr::setParameters",
+              "kind": "CXXMethodDecl",
+              "line": 67,
+              "signature": "Status setParameters(const ExponentialAdsrParameters&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const ExponentialAdsrParameters &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::PreparedExponentialAdsr::parameters",
+              "kind": "CXXMethodDecl",
+              "line": 68,
+              "signature": "const ExponentialAdsrParameters& parameters() const noexcept;",
+              "parameters": [],
+              "returnType": "const ExponentialAdsrParameters &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::PreparedExponentialAdsr::stepFrames",
+              "kind": "CXXMethodDecl",
+              "line": 71,
+              "signature": "std::size_t stepFrames() const noexcept;",
+              "parameters": [],
+              "returnType": "std::size_t",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::EnvelopeStage",
+          "kind": "EnumDecl",
+          "line": 85,
+          "signature": "enum class EnvelopeStage { idle, attack, decay, sustain, release };"
+        },
+        {
+          "name": "cydsp::ExponentialAdsrState",
+          "kind": "CXXRecordDecl",
+          "line": 88,
+          "signature": "struct ExponentialAdsrState;",
+          "members": [
+            {
+              "name": "cydsp::ExponentialAdsrState::format",
+              "kind": "FieldDecl",
+              "line": 89,
+              "signature": "StateFormat format;",
+              "type": "StateFormat",
+              "default": ""
+            },
+            {
+              "name": "cydsp::ExponentialAdsrState::stage",
+              "kind": "FieldDecl",
+              "line": 90,
+              "signature": "EnvelopeStage stage = EnvelopeStage::idle;",
+              "type": "EnvelopeStage",
+              "default": "EnvelopeStage::idle"
+            },
+            {
+              "name": "cydsp::ExponentialAdsrState::level",
+              "kind": "FieldDecl",
+              "line": 91,
+              "signature": "double level = 0;",
+              "type": "double",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::ExponentialAdsr",
+          "kind": "CXXRecordDecl",
+          "line": 94,
+          "signature": "class ExponentialAdsr;",
+          "members": [
+            {
+              "name": "cydsp::ExponentialAdsr::stateFormat",
+              "kind": "VarDecl",
+              "line": 96,
+              "signature": "inline static constexpr StateFormat stateFormat = {StateKind::exponentialAdsr, StatePrecision::float64, 1};",
+              "type": "StateFormat",
+              "default": "{StateKind::exponentialAdsr, StatePrecision::float64, 1}"
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::noteOn",
+              "kind": "CXXMethodDecl",
+              "line": 99,
+              "signature": "void noteOn() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::noteOff",
+              "kind": "CXXMethodDecl",
+              "line": 103,
+              "signature": "void noteOff() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::reset",
+              "kind": "CXXMethodDecl",
+              "line": 107,
+              "signature": "void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::next",
+              "kind": "CXXMethodDecl",
+              "line": 113,
+              "signature": "CYDSP_ALWAYS_INLINE double next(const PreparedExponentialAdsr& prepared) noexcept;",
+              "parameters": [
+                {
+                  "name": "prepared",
+                  "type": "const PreparedExponentialAdsr &",
+                  "default": ""
+                }
+              ],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::next",
+              "kind": "CXXMethodDecl",
+              "line": 119,
+              "signature": "double next(const PreparedExponentialAdsr&, double fraction) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const PreparedExponentialAdsr &",
+                  "default": ""
+                },
+                {
+                  "name": "fraction",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::value",
+              "kind": "CXXMethodDecl",
+              "line": 120,
+              "signature": "double value() const noexcept;",
+              "parameters": [],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::stage",
+              "kind": "CXXMethodDecl",
+              "line": 123,
+              "signature": "EnvelopeStage stage() const noexcept;",
+              "parameters": [],
+              "returnType": "EnvelopeStage",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::active",
+              "kind": "CXXMethodDecl",
+              "line": 126,
+              "signature": "bool active() const noexcept;",
+              "parameters": [],
+              "returnType": "bool",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::saveState",
+              "kind": "CXXMethodDecl",
+              "line": 130,
+              "signature": "ExponentialAdsrState saveState() const noexcept;",
+              "parameters": [],
+              "returnType": "ExponentialAdsrState",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ExponentialAdsr::restoreState",
+              "kind": "CXXMethodDecl",
+              "line": 133,
+              "signature": "Status restoreState(const ExponentialAdsrState&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const ExponentialAdsrState &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            }
+          ]
+        },
+        {
           "name": "cydsp::Waveform",
           "kind": "EnumDecl",
-          "line": 42,
+          "line": 167,
           "signature": "enum class Waveform { sine, triangle, saw, square, whiteNoise };"
         },
         {
           "name": "cydsp::Oscillator",
           "kind": "CXXRecordDecl",
-          "line": 43,
+          "line": 168,
           "signature": "template <Sample T> class Oscillator;",
           "members": [
             {
               "name": "cydsp::Oscillator::prepare",
               "kind": "CXXMethodDecl",
-              "line": 45,
+              "line": 170,
               "signature": "Status prepare(const ProcessSpec&) noexcept;",
               "parameters": [
                 {
@@ -11642,7 +12177,7 @@
             {
               "name": "cydsp::Oscillator::setFrequency",
               "kind": "CXXMethodDecl",
-              "line": 46,
+              "line": 171,
               "signature": "Status setFrequency(double hz) noexcept;",
               "parameters": [
                 {
@@ -11657,7 +12192,7 @@
             {
               "name": "cydsp::Oscillator::setWaveform",
               "kind": "CXXMethodDecl",
-              "line": 47,
+              "line": 172,
               "signature": "void setWaveform(Waveform value) noexcept;",
               "parameters": [
                 {
@@ -11672,7 +12207,7 @@
             {
               "name": "cydsp::Oscillator::reset",
               "kind": "CXXMethodDecl",
-              "line": 50,
+              "line": 175,
               "signature": "void reset(double phase = 0) noexcept;",
               "parameters": [
                 {
@@ -11687,7 +12222,7 @@
             {
               "name": "cydsp::Oscillator::next",
               "kind": "CXXMethodDecl",
-              "line": 51,
+              "line": 176,
               "signature": "T next() noexcept;",
               "parameters": [],
               "returnType": "T",
@@ -11696,7 +12231,7 @@
             {
               "name": "cydsp::Oscillator::process",
               "kind": "CXXMethodDecl",
-              "line": 52,
+              "line": 177,
               "signature": "Status process(AudioBlock<T> output, bool add = false) noexcept;",
               "parameters": [
                 {
@@ -14422,6 +14957,182 @@
               "deleted": false
             }
           ]
+        }
+      ]
+    },
+    {
+      "header": "cydsp/processors/PhaseWaveforms.h",
+      "sha256": "355226da2a1d7253a8773662f23a9e4938659d20f57e40a3915d02abf3b47ac1",
+      "symbols": [
+        {
+          "name": "cydsp::wrapPhase",
+          "kind": "FunctionDecl",
+          "line": 11,
+          "signature": "CYDSP_ALWAYS_INLINE constexpr double wrapPhase(double phase) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::isPhaseIncrement",
+          "kind": "FunctionDecl",
+          "line": 23,
+          "signature": "constexpr bool isPhaseIncrement(double increment) noexcept;",
+          "parameters": [
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "bool",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::polyBlep",
+          "kind": "FunctionDecl",
+          "line": 28,
+          "signature": "CYDSP_ALWAYS_INLINE double polyBlep(double phase, double increment) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::sineAtPhase",
+          "kind": "FunctionDecl",
+          "line": 41,
+          "signature": "CYDSP_ALWAYS_INLINE double sineAtPhase(double phase) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::triangleAtPhase",
+          "kind": "FunctionDecl",
+          "line": 45,
+          "signature": "CYDSP_ALWAYS_INLINE double triangleAtPhase(double phase) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::wrappedSaw",
+          "kind": "FunctionDecl",
+          "line": 50,
+          "signature": "CYDSP_ALWAYS_INLINE double wrappedSaw(double phase, double increment) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::sawAtPhase",
+          "kind": "FunctionDecl",
+          "line": 54,
+          "signature": "CYDSP_ALWAYS_INLINE double sawAtPhase(double phase, double increment) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::centeredPulseAtPhase",
+          "kind": "FunctionDecl",
+          "line": 59,
+          "signature": "CYDSP_ALWAYS_INLINE double centeredPulseAtPhase(double phase, double increment, double width) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "width",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::pulseAtPhase",
+          "kind": "FunctionDecl",
+          "line": 69,
+          "signature": "CYDSP_ALWAYS_INLINE double pulseAtPhase(double phase, double increment, double width) noexcept;",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "increment",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "width",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
         }
       ]
     },

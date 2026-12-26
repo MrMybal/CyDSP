@@ -4,7 +4,7 @@ title: EchoCanceller
 description: Chemins NLMS indépendants par microphone, référence mono alignée et gel lié en double parole.
 section: Référence API
 kind: api
-order: 1139
+order: 1140
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::EchoCanceller

@@ -98,7 +98,7 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.4.7.** The development headers change the size of `Fir` and `Adsr` while the package still reports 0.4.7. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
+**Upgrading from 0.4.7.** The development headers change the size of `Fir`, `Adsr` and `Biquad` while the package still reports 0.4.7. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
 
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
 
@@ -139,11 +139,11 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
 
-**Mise à jour depuis la 0.4.7.** Les en-têtes de développement modifient la taille de `Fir` et d’`Adsr` alors que le paquet indique toujours 0.4.7. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
+**Mise à jour depuis la 0.4.7.** Les en-têtes de développement modifient la taille de `Fir`, d’`Adsr` et de `Biquad` alors que le paquet indique toujours 0.4.7. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=4)
+''',revision=5)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -498,6 +498,27 @@ cydsp::Status prepareLowPass(cydsp::Biquad<float>& filter) noexcept {
 
 Biquad shares coefficients across channels with independent histories. BiquadBank gives each channel/voice its own coefficients and can vectorize independent voices. A cascade applies ordered sections; an empty cascade bypasses. Parameter edits preserve histories unless the specific transition/reset contract says otherwise.
 
+## One sample at a time {#sample}
+
+A feedback loop needs each output before the next input. `BiquadCell` runs the same arithmetic as `Biquad` on one sample, without a block:
+
+```cpp
+#include <cydsp/CyDSP.h>
+// settings is shared by the voices; memory belongs to this one.
+float filterWithFeedback(const cydsp::PreparedBiquad<float>& settings,
+                         cydsp::BiquadCell<float>& memory, float input,
+                         float feedback, float& previous) noexcept {
+    previous = memory.next(settings, input + feedback * previous);
+    return previous;
+}
+```
+
+Call `PreparedBiquad::setCoefficients` when the design changes, not at every sample. It rejects unstable values and keeps the previous ones. The memory is kept when coefficients change. In a long loop, work on a local copy of the cell and write it back at the end.
+
+`saveState` and `restoreState` move a filter memory to another cell or `Biquad` channel of the same sample type. Call them between blocks on the processing thread. A refused state leaves the destination unchanged.
+
+Avoid calling `Biquad::process` with one-frame blocks: each call validates the buffers again. Your program compiles the cell with its own options; fast-math or FMA contraction can change its last bits.
+
 ## Automation and alternatives {#alternatives}
 
 SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-duration target during a fade coalesces to the latest following target; zero-duration edits cancel transitions. Reset clears state and snaps to the latest target.
@@ -524,6 +545,27 @@ cydsp::Status prepareLowPass(cydsp::Biquad<float>& filter) noexcept {
 
 Biquad partage les coefficients entre canaux, avec historiques indépendants. BiquadBank donne à chaque canal/voix ses coefficients et peut vectoriser entre voix indépendantes. Une cascade applique les sections dans l’ordre ; vide, elle laisse passer le signal. Les modifications conservent les historiques sauf contrat spécifique de transition/reset.
 
+## Un échantillon à la fois {#sample}
+
+Une boucle de rétroaction a besoin de chaque sortie avant l’entrée suivante. `BiquadCell` effectue les mêmes calculs que `Biquad` sur un seul échantillon, sans bloc :
+
+```cpp
+#include <cydsp/CyDSP.h>
+// settings est partagé par les voix ; memory appartient à celle-ci.
+float filterWithFeedback(const cydsp::PreparedBiquad<float>& settings,
+                         cydsp::BiquadCell<float>& memory, float input,
+                         float feedback, float& previous) noexcept {
+    previous = memory.next(settings, input + feedback * previous);
+    return previous;
+}
+```
+
+Appelez `PreparedBiquad::setCoefficients` quand le réglage change, pas à chaque échantillon. La fonction refuse les valeurs instables et garde les précédentes. La mémoire est conservée quand les coefficients changent. Dans une longue boucle, travaillez sur une copie locale de la cellule et réécrivez-la à la fin.
+
+`saveState` et `restoreState` transfèrent la mémoire d’un filtre vers une autre cellule ou un canal de `Biquad` du même type d’échantillon. Appelez-les entre deux blocs, sur le thread de traitement. Un état refusé laisse la destination inchangée.
+
+Évitez d’appeler `Biquad::process` avec des blocs d’une seule frame : chaque appel revalide les buffers. Votre programme compile la cellule avec ses propres options ; `fast-math` ou la contraction FMA peuvent changer ses derniers bits.
+
 ## Automation et autres filtres {#alternatives}
 
 SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvelle cible de durée non nulle pendant le fondu remplace la cible suivante en attente ; une modification immédiate annule les transitions. Reset efface l’état et rejoint la dernière cible.
@@ -531,7 +573,7 @@ SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvell
 `Fir` multiplie l’échantillon courant par `h[0]` sans ajouter de latence de bloc. AVX2 et AVX-512 traitent des groupes de 16 échantillons par canal. Le découpage du flux en blocs peut modifier les derniers bits. Utilisez une tolérance numérique pour comparer les rendus obtenus avec différentes tailles de bloc.
 
 `TptFilter` et `LadderFilter` proposent des filtres à variables d’état et en échelle. `LinkwitzRiley` sépare les bandes en double précision même pour un signal `float`. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de groupe d’un IIR dépend de la fréquence.
-''',revision=2)
+''',revision=3)
 
 add('filter-design','Filter design and multiband banks','Conception des filtres et banques multibandes','Prepare higher-order IIR, linear/minimum-phase FIR and splits.','Préparer IIR d’ordre élevé, FIR linéaires/minimales et séparations.','filters',r'''
 ## IIR families {#iir}
@@ -886,11 +928,29 @@ Oscillator generates sine, triangle, saw, square and white noise with prepared s
 
 ModulatedOscillator supports audio-rate FM/PM, hard sync, table morphing and unison. These modes have their prepared oversampling/bandlimit contract; increasing modulation, sync discontinuities or pitch can still create aliasing. Do not assume fixed-frequency table selection alone solves every modulated spectrum.
 
+## Waveforms driven by your phase {#phase}
+
+`PhaseWaveforms.h` provides stateless functions for a voice that already owns its phase. The phase is in cycles and may take any finite value. The increment is the frequency divided by the sample rate, from 0 to 0.5.
+
+```cpp
+#include <cydsp/CyDSP.h>
+double nextSaw(double& phase, double frequency, double sampleRate) noexcept {
+    const double increment = frequency / sampleRate;
+    const double value = cydsp::sawAtPhase(phase, increment);
+    phase = cydsp::wrapPhase(phase + increment);
+    return value;
+}
+```
+
+`sineAtPhase` and `triangleAtPhase` need only a phase. The triangle is -1 at phase 0. `sawAtPhase`, `pulseAtPhase` and `centeredPulseAtPhase` soften their jumps with PolyBLEP, and return 0 for an increment outside its range. The centered pulse has no DC offset. `wrappedSaw` skips the checks: use it only when your loop already keeps the phase in [0, 1[ and has validated the increment.
+
 ## Envelopes and LFOs {#envelopes}
 
 `Adsr` uses seconds for attack, decay and release, and a linear sustain level. Use `noteOn` and `noteOff` to trigger stages. You can call `setParameters` every block. The active stage keeps its progress. For example, halfway through a release, changing its duration to 200 ms leaves 100 ms to reach silence.
 
 `process(span)` writes the same sequence as successive `next` calls. Split blocks at note events and read `active()` and `value()` on the processing thread.
+
+`ExponentialAdsr` follows exponential curves and is set with time constants in seconds instead of stage durations. A `PreparedExponentialAdsr` holds the settings and is shared by the voices. `next(settings)` advances by one step, whose length you choose with `prepare`. `next(settings, fraction)` advances by part of a step, when a block ends or a note event falls between two steps. A new `noteOn` starts from the current level.
 
 MultiSegmentEnvelope supplies a prepared segment sequence. ModulationLfo includes sample-and-hold and seeded behavior; ProceduralSource generates bounded configured textures. Resets use per-instance phase/random state rather than global random generators. The host owns MIDI allocation, note scheduling, gain staging and the final output limiter.
 ''',r'''
@@ -900,14 +960,32 @@ Oscillator génère sinus, triangle, dent de scie, carré et bruit blanc avec fr
 
 ModulatedOscillator propose FM/PM audio-rate, synchronisation, morphing de tables et unisson. Ces modes suivent leurs contrats de suréchantillonnage/limitation de bande préparés ; forte modulation, discontinuités de sync ou hauteurs élevées peuvent encore replier le spectre. Le choix d’une table à fréquence fixe ne résout pas tous les spectres modulés.
 
+## Formes d’onde pilotées par votre phase {#phase}
+
+`PhaseWaveforms.h` fournit des fonctions sans état pour une voix qui gère déjà sa phase. La phase est en cycles et accepte toute valeur finie. L’incrément est la fréquence divisée par la fréquence d’échantillonnage, de 0 à 0,5.
+
+```cpp
+#include <cydsp/CyDSP.h>
+double nextSaw(double& phase, double frequency, double sampleRate) noexcept {
+    const double increment = frequency / sampleRate;
+    const double value = cydsp::sawAtPhase(phase, increment);
+    phase = cydsp::wrapPhase(phase + increment);
+    return value;
+}
+```
+
+`sineAtPhase` et `triangleAtPhase` ne demandent que la phase. Le triangle vaut -1 à la phase 0. `sawAtPhase`, `pulseAtPhase` et `centeredPulseAtPhase` adoucissent leurs sauts par PolyBLEP et renvoient 0 pour un incrément hors domaine. L’impulsion centrée n’a pas de composante continue. `wrappedSaw` ne vérifie rien : réservez-la à une boucle qui garde déjà la phase dans [0, 1[ et a validé l’incrément.
+
 ## Enveloppes et LFO {#envelopes}
 
 `Adsr` exprime les durées d’attaque, de décroissance et de relâchement en secondes et le niveau de maintien en amplitude linéaire. Déclenchez les étapes avec `noteOn` et `noteOff`. Vous pouvez appeler `setParameters` à chaque bloc. L’étape en cours conserve sa progression. Par exemple, à mi-parcours du relâchement, si vous réglez sa durée sur 200 ms, il reste 100 ms avant le silence.
 
 `process(span)` produit la même séquence que des appels successifs à `next`. Découpez les blocs aux événements de note et consultez `active()` et `value()` sur le thread de traitement.
 
+`ExponentialAdsr` suit des courbes exponentielles et se règle par constantes de temps en secondes, pas par durées d’étape. Un `PreparedExponentialAdsr` contient les réglages et se partage entre les voix. `next(réglages)` avance d’un pas, dont vous choisissez la longueur avec `prepare`. `next(réglages, fraction)` avance d’une partie de pas, à la fin d’un bloc ou quand un événement de note tombe entre deux pas. Un nouveau `noteOn` repart du niveau courant.
+
 MultiSegmentEnvelope fournit une séquence préparée. ModulationLfo comprend sample-and-hold et comportement à graine ; ProceduralSource génère les textures bornées configurées. Reset utilise phase/aléatoire par instance, sans générateur global. L’hôte gère allocation MIDI, notes, niveaux et limiteur final.
-''',revision=2)
+''',revision=3)
 
 add('sampling','Prepared samples and loops','Samples préparés et boucles','Render sample blocks with interpolation and harmonic mips.','Lire des blocs avec interpolation et mips harmoniques.','synthesis',r'''
 ## Prepare and own sample data {#prepare}

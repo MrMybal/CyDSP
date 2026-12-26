@@ -4,7 +4,7 @@ title: ComplexFft
 description: Transformations complexes avec sens direct/inverse explicite et sélection du backend.
 section: Référence API
 kind: api
-order: 1134
+order: 1135
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::ComplexFft

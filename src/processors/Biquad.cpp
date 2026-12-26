@@ -1,5 +1,4 @@
 #include "cydsp/processors/Biquad.h"
-#include "detail/BiquadAlgorithm.h"
 #include "detail/Insight.h"
 #include <algorithm>
 #include <new>
@@ -12,8 +11,8 @@ Status Biquad<T>::prepare(const ProcessSpec& spec) noexcept {
     if (!spec.isValid())
         return Status::invalid_spec;
     try {
-        std::vector<State> next(spec.channels);
-        states_.swap(next);
+        std::vector<BiquadCell<T>> next(spec.channels);
+        cells_.swap(next);
         spec_ = spec;
         prepared_ = true;
         return Status::ok;
@@ -27,16 +26,12 @@ template <Sample T>
     requires(!std::is_const_v<T>)
 void Biquad<T>::reset() noexcept {
     CYDSP_INSIGHT_SCOPE("CyDSP.Biquad.reset");
-    std::fill(states_.begin(), states_.end(), State{});
+    std::fill(cells_.begin(), cells_.end(), BiquadCell<T>{});
 }
 template <Sample T>
     requires(!std::is_const_v<T>)
 Status Biquad<T>::setCoefficients(const BiquadCoefficients& value) noexcept {
-    BiquadCoefficients rounded;
-    if (!detail::roundBiquad<T>(value, rounded))
-        return Status::invalid_argument;
-    coefficients_ = rounded;
-    return Status::ok;
+    return coefficients_.setCoefficients(value);
 }
 template <Sample T>
     requires(!std::is_const_v<T>)
@@ -47,23 +42,36 @@ Status Biquad<T>::process(AudioBlock<const T> input, AudioBlock<T> output) noexc
     const auto status = validateProcessBlocks(spec_, input, output);
     if (status != Status::ok)
         return status;
-    const T b0 = static_cast<T>(coefficients_.b0), b1 = static_cast<T>(coefficients_.b1),
-            b2 = static_cast<T>(coefficients_.b2), a1 = static_cast<T>(coefficients_.a1),
-            a2 = static_cast<T>(coefficients_.a2);
+    // Local copies stay in registers: the output could otherwise alias them.
+    const auto coefficients = coefficients_;
     for (std::size_t ch = 0; ch < spec_.channels; ++ch) {
-        auto state = states_[ch];
+        auto cell = cells_[ch];
         auto source = input.channel(ch);
         auto destination = output.channel(ch);
-        for (std::size_t i = 0; i < source.size(); ++i) {
-            const auto sample =
-                detail::biquadSample(source[i], state.z1, state.z2, b0, b1, b2, a1, a2);
-            state.z1 = sample.z1;
-            state.z2 = sample.z2;
-            destination[i] = sample.output;
-        }
-        states_[ch] = state;
+        for (std::size_t i = 0; i < source.size(); ++i)
+            destination[i] = cell.next(coefficients, source[i]);
+        cells_[ch] = cell;
     }
     return Status::ok;
+}
+template <Sample T>
+    requires(!std::is_const_v<T>)
+Status Biquad<T>::saveState(std::size_t channel, BiquadState& state) const noexcept {
+    if (!prepared_)
+        return Status::not_prepared;
+    if (channel >= cells_.size())
+        return Status::channel_mismatch;
+    state = cells_[channel].saveState();
+    return Status::ok;
+}
+template <Sample T>
+    requires(!std::is_const_v<T>)
+Status Biquad<T>::restoreState(std::size_t channel, const BiquadState& state) noexcept {
+    if (!prepared_)
+        return Status::not_prepared;
+    if (channel >= cells_.size())
+        return Status::channel_mismatch;
+    return cells_[channel].restoreState(state);
 }
 template class Biquad<float>;
 template class Biquad<double>;

@@ -4,7 +4,7 @@ title: Hilbert
 description: Signaux en quadrature FIR à retard commun pour le traitement du signal analytique.
 section: Référence API
 kind: api
-order: 1146
+order: 1147
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::HilbertTransform

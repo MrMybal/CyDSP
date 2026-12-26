@@ -5,20 +5,14 @@ namespace cydsp::detail {
 template <class T>
 CYDSP_KERNEL_LINKAGE constexpr bool roundBiquad(const BiquadCoefficients& value,
                                                 BiquadCoefficients& result) noexcept {
-    if (!value.isStable())
+    PreparedBiquad<T> next;
+    if (next.setCoefficients(value) != Status::ok)
         return false;
-    constexpr auto maximum = static_cast<double>(std::numeric_limits<T>::max());
-    for (const auto coefficient : {value.b0, value.b1, value.b2, value.a1, value.a2})
-        if (coefficient < -maximum || coefficient > maximum)
-            return false;
-    const BiquadCoefficients next{static_cast<T>(value.b0), static_cast<T>(value.b1),
-                                  static_cast<T>(value.b2), static_cast<T>(value.a1),
-                                  static_cast<T>(value.a2)};
-    if (!next.isStable())
-        return false;
-    result = next;
+    result = next.coefficients();
     return true;
 }
+// Same operations as BiquadCell::next, kept here because the wide-ISA files compile this copy:
+// it needs their local linkage, which a public inline function cannot have.
 template <class T> struct BiquadSample {
     T output, z1, z2;
 };

@@ -4,7 +4,7 @@ title: Version
 description: Compile-time version constants and macros for matching headers to the library.
 section: API reference
 kind: api
-order: 1118
+order: 1119
 revision: 1
 parent: api-core
 symbol: cydsp::versionMajor

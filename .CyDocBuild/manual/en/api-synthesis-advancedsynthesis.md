@@ -4,7 +4,7 @@ title: AdvancedSynthesis
 description: FM/PM, hard sync, unison, multisegment envelopes, sample-and-hold LFO and procedural sources.
 section: API reference
 kind: api
-order: 1182
+order: 1184
 revision: 1
 parent: api-synthesis
 symbol: cydsp::EnvelopeSegment

@@ -4,7 +4,7 @@ title: ContactExciter
 description: Excitation de contact en force/vitesse/impulsion pour impacts, glissement, roulement et archet.
 section: Référence API
 kind: api
-order: 1183
+order: 1185
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::ContactExciter

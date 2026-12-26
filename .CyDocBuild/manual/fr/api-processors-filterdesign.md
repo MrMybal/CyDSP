@@ -4,7 +4,7 @@ title: FilterDesign
 description: Conception passe-bas/haut Butterworth, Chebyshev I/II, elliptique et Bessel.
 section: Référence API
 kind: api
-order: 1142
+order: 1143
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::IirFamily

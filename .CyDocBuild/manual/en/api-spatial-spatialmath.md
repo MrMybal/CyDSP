@@ -4,7 +4,7 @@ title: SpatialMath
 description: Metre/radian source/listener geometry, media, distance, Doppler, directivity and material response.
 section: API reference
 kind: api
-order: 1176
+order: 1178
 revision: 1
 parent: api-spatial
 symbol: cydsp::Vec3

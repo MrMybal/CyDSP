@@ -4,7 +4,7 @@ title: SpscQueue
 description: Communication à capacité fixe entre un producteur et un consommateur, avec stockage conservé.
 section: Référence API
 kind: api
-order: 1116
+order: 1117
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::SpscQueue

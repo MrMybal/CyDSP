@@ -4,7 +4,7 @@ title: Multirate
 description: Integer FIR rate conversion and dyadic analysis/synthesis filter banks.
 section: API reference
 kind: api
-order: 1151
+order: 1152
 revision: 1
 parent: api-processors
 symbol: cydsp::RateConversion

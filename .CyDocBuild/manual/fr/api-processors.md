@@ -18,7 +18,7 @@ parent: api
 | [AsyncConvolver.h](doc:api-processors-asyncconvolver) | Un producteur prépare les IR pendant qu’un consommateur audio utilise les plans conservés sans attente. |
 | [AudioGraph.h](doc:api-processors-audiograph) | Traitement de DAG monobus préparé, scratch conservé et callbacks empruntés. |
 | [BandGain.h](doc:api-processors-bandgain) | Gains de propagation trois bandes préparés sur les fondations de filtrage existantes. |
-| [Biquad.h](doc:api-processors-biquad) | Coefficients normalisés stables, conceptions paramétrique/shelving et biquad multicanal préparé. |
+| [Biquad.h](doc:api-processors-biquad) | Coefficients normalisés stables, conceptions paramétrique/shelving, biquad multicanal préparé et cellule pour boucles par échantillon. |
 | [BiquadBank.h](doc:api-processors-biquadbank) | Coefficients et historiques indépendants par voix, avec SIMD entre voix indépendantes. |
 | [BiquadCascade.h](doc:api-processors-biquadcascade) | Cascade de sections biquad validées avec historiques indépendants par canal. |
 | [ChannelMatrix.h](doc:api-processors-channelmatrix) | Matrices de routage indexées par sortie, rampes de gain et alias exacts entre canaux. |
@@ -33,7 +33,7 @@ parent: api
 | [FilterDesign.h](doc:api-processors-filterdesign) | Conception passe-bas/haut Butterworth, Chebyshev I/II, elliptique et Bessel. |
 | [Fir.h](doc:api-processors-fir) | Filtrage FIR causal ; le tap zéro multiplie l’échantillon courant. |
 | [Gain.h](doc:api-processors-gain) | Gain linéaire avec rampe avançant une fois par frame pour tous les canaux. |
-| [Generators.h](doc:api-processors-generators) | Oscillateurs et enveloppes ADSR avec traitement par échantillon et par bloc. |
+| [Generators.h](doc:api-processors-generators) | Oscillateurs, enveloppes ADSR linéaires et exponentielles, avec traitement par échantillon et par bloc. |
 | [Hilbert.h](doc:api-processors-hilbert) | Signaux en quadrature FIR à retard commun pour le traitement du signal analytique. |
 | [HybridConvolver.h](doc:api-processors-hybridconvolver) | Tête directe immédiate et queue FFT sans latence de bloc ajoutée. |
 | [MatrixConvolver.h](doc:api-processors-matrixconvolver) | Routes d’impulsions MIMO avec transformations d’entrée et couverture des sorties partagées. |
@@ -44,6 +44,7 @@ parent: api
 | [NonuniformConvolver.h](doc:api-processors-nonuniformconvolver) | Partitions précoces et tardives de tailles différentes pour réduire le coût des longues IR. |
 | [Oversampler.h](doc:api-processors-oversampler) | Voies montantes/descendantes FIR, FIR demi-bande ou IIR préparées, avec leur latence. |
 | [PartitionedConvolver.h](doc:api-processors-partitionedconvolver) | Partitions FFT uniformes avec latence de bloc explicite et queue finie. |
+| [PhaseWaveforms.h](doc:api-processors-phasewaveforms) | Sinus, triangle, scie et impulsion PolyBLEP sans état, pour une phase gérée par l’appelant. |
 | [PitchEffects.h](doc:api-processors-pitcheffects) | Correction vers une hauteur cible et harmonisation multivoix par moteurs à délais ou spectraux. |
 | [PolynomialInterpolator.h](doc:api-processors-polynomialinterpolator) | Lecteurs d’échantillons polynomiaux Lagrange/Catmull–Rom. |
 | [RealFft.h](doc:api-processors-realfft) | Transformations réelles exposant les bins de DC à Nyquist, avec inverse normalisée. |

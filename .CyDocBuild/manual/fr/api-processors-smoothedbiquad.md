@@ -4,7 +4,7 @@ title: SmoothedBiquad
 description: Fondu entre états de filtres stables, sans interpolation de coefficients potentiellement instables.
 section: Référence API
 kind: api
-order: 1163
+order: 1165
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::SmoothedBiquad

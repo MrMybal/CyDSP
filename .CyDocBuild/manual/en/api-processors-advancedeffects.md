@@ -4,7 +4,7 @@ title: AdvancedEffects
 description: Filtered/modulated multitap echoes, amplitude modulation, plate and spring reverbs.
 section: API reference
 kind: api
-order: 1125
+order: 1126
 revision: 1
 parent: api-processors
 symbol: cydsp::DelayEffectMode

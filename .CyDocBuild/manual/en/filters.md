@@ -5,7 +5,7 @@ description: Choose biquads, cascades, FIR, TPT or ladder processing.
 section: Audio processing / Filters and levels
 kind: guide
 order: 10
-revision: 2
+revision: 3
 previous: mixing
 next: filter-design
 ---
@@ -28,6 +28,27 @@ cydsp::Status prepareLowPass(cydsp::Biquad<float>& filter) noexcept {
 
 Biquad shares coefficients across channels with independent histories. BiquadBank gives each channel/voice its own coefficients and can vectorize independent voices. A cascade applies ordered sections; an empty cascade bypasses. Parameter edits preserve histories unless the specific transition/reset contract says otherwise.
 
+## One sample at a time {#sample}
+
+A feedback loop needs each output before the next input. `BiquadCell` runs the same arithmetic as `Biquad` on one sample, without a block:
+
+```cpp
+#include <cydsp/CyDSP.h>
+// settings is shared by the voices; memory belongs to this one.
+float filterWithFeedback(const cydsp::PreparedBiquad<float>& settings,
+                         cydsp::BiquadCell<float>& memory, float input,
+                         float feedback, float& previous) noexcept {
+    previous = memory.next(settings, input + feedback * previous);
+    return previous;
+}
+```
+
+Call `PreparedBiquad::setCoefficients` when the design changes, not at every sample. It rejects unstable values and keeps the previous ones. The memory is kept when coefficients change. In a long loop, work on a local copy of the cell and write it back at the end.
+
+`saveState` and `restoreState` move a filter memory to another cell or `Biquad` channel of the same sample type. Call them between blocks on the processing thread. A refused state leaves the destination unchanged.
+
+Avoid calling `Biquad::process` with one-frame blocks: each call validates the buffers again. Your program compiles the cell with its own options; fast-math or FMA contraction can change its last bits.
+
 ## Automation and alternatives {#alternatives}
 
 SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-duration target during a fade coalesces to the latest following target; zero-duration edits cancel transitions. Reset clears state and snaps to the latest target.
@@ -38,6 +59,7 @@ SmoothedBiquad and SmoothedBiquadCascade crossfade stable banks. A new nonzero-d
 
 ## Public API {#api}
 
+- [cydsp/core/ProcessorState.h](doc:api-core-processorstate)
 - [cydsp/processors/Biquad.h](doc:api-processors-biquad)
 - [cydsp/processors/BiquadBank.h](doc:api-processors-biquadbank)
 - [cydsp/processors/BiquadCascade.h](doc:api-processors-biquadcascade)

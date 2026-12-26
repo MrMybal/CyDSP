@@ -250,6 +250,9 @@ implementation does not inherit the complete upstream r8brain quality/performanc
 Biquad validates pole stability after sample-type rounding. The original Biquad
 recurrence remains scalar and direct coefficient edits are immediate. BiquadBank
 adds explicit voice-parallel processing; SmoothedBiquad adds output transitions.
+Biquad runs BiquadCell::next, the public inline recurrence, on one cell per channel.
+The wide-ISA kernels keep their private copy in detail/BiquadAlgorithm.h: a shared inline
+function emitted from their units could be selected by the linker for an older CPU.
 DelayLine can optionally ramp the read delay once per frame, using the same progression helper as Gain; immediate
 delay edits remain available. Delay ramps change pitch and are not band-limited
 modulation. IR transitions require explicit staging/activation; SmoothedBiquadCascade provides full multi-section EQ output transitions. No denormal policy, audio sanitization,
@@ -454,6 +457,21 @@ longer use libm secants, a proximity threshold or a constant-channel shortcut.
 
 Measured results and precision limits of this pass: [detailed hotspot report](DetailedHotspotOptimization.fr.md).
 
+
+## Sample-level primitives
+
+`PreparedBiquad`, `PhaseWaveforms.h` and `ExponentialAdsr` are header arithmetic for loops
+that need each output before the next input. Settings are validated when they change and
+shared; the memory of a voice is a separate copyable value. Edge cases are settled at
+preparation, because one extra comparison per sample was enough to spill registers in a
+voice loop. `CYDSP_ALWAYS_INLINE` marks the functions that MSVC otherwise leaves as calls.
+`detail::polyBlep` wraps the public correction without forcing its expansion: the block
+oscillators select a waveform at every sample and are faster with a call.
+
+This code follows the compile options of the client. It matches the library bit for bit
+unless the client enables fast-math or FMA contraction. Saved states carry named values and
+a `StateFormat`; the format version changes when a field changes meaning.
+[Guide](SamplePrimitives.fr.md), [reference voice](../examples/ReferenceVoice.h).
 
 ## Prepared automation and nonlinear quality
 

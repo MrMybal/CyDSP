@@ -4,7 +4,7 @@ title: Doppler
 description: Doppler through prepared variable-rate resampling and explicit stream counts.
 section: API reference
 kind: api
-order: 1171
+order: 1173
 revision: 1
 parent: api-spatial
 symbol: cydsp::DopplerResampler

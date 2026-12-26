@@ -25,6 +25,12 @@
   mixed float/double dots convert samples before double multiplication.
 - Biquad a0=1; a1/a2 feedback is subtracted. Frequencies are strictly between zero
   and Nyquist; Q is finite and positive. EQ gains are dB; shelf slope is (0,1].
+- Phase waveforms take a phase in cycles, wrapped to [0,1), and an increment in cycles per
+  sample within [0,0.5]; another increment gives 0. Triangle is -1 at phase 0.
+- ExponentialAdsr uses time constants in seconds, not stage durations. A stage ends on the
+  step that reaches its level. noteOn and noteOff start from the current level.
+- saveState/restoreState belong to the processing owner, between blocks. A refused state
+  leaves its destination unchanged.
 - BiquadBank channels are independent voices with independent coefficients.
   Coefficient setters preserve histories. prepare starts identity voices; reset
   clears state while retaining coefficients. SIMD runs across voices.

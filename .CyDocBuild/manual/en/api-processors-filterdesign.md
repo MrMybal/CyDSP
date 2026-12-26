@@ -4,7 +4,7 @@ title: FilterDesign
 description: Butterworth, Chebyshev I/II, elliptic and Bessel low/high-pass designs.
 section: API reference
 kind: api
-order: 1142
+order: 1143
 revision: 1
 parent: api-processors
 symbol: cydsp::IirFamily

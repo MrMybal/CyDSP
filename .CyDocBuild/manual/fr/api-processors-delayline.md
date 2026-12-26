@@ -4,7 +4,7 @@ title: DelayLine
 description: Délai fractionnaire préparé avec changements de retard contrôlés.
 section: Référence API
 kind: api
-order: 1136
+order: 1137
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::DelayLine

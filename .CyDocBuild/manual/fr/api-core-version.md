@@ -4,7 +4,7 @@ title: Version
 description: Constantes et macros de version pour faire correspondre les en-têtes et la bibliothèque.
 section: Référence API
 kind: api
-order: 1118
+order: 1119
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::versionMajor

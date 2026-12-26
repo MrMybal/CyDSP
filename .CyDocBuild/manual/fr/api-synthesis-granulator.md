@@ -4,7 +4,7 @@ title: Granulator
 description: Voix de grains bornées sur samples préparés et nuages planifiés reproductibles.
 section: Référence API
 kind: api
-order: 1184
+order: 1186
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::Granulator

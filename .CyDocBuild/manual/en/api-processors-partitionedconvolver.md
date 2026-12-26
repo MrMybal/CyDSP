@@ -4,7 +4,7 @@ title: PartitionedConvolver
 description: Uniform FFT partitions with explicit block latency and finite tail.
 section: API reference
 kind: api
-order: 1155
+order: 1156
 revision: 1
 parent: api-processors
 symbol: cydsp::PartitionedConvolver

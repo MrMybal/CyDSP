@@ -4,7 +4,7 @@ title: Fir
 description: Filtrage FIR causal ; le tap zéro multiplie l’échantillon courant.
 section: Référence API
 kind: api
-order: 1143
+order: 1144
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Fir

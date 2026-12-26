@@ -4,7 +4,7 @@ title: SpectralPitch
 description: Transposition par vocodeur de phase avec phases liées entre canaux, compensation de formants et protection des transitoires.
 section: Référence API
 kind: api
-order: 1180
+order: 1182
 sourceRevision: 1
 parent: api-spectral
 symbol: cydsp::SpectralPitchParameters

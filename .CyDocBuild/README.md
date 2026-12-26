@@ -49,7 +49,7 @@ must resolve the standard library and platform headers. The extractor does not
 execute DSP code. Review its catalog and translated notes, then regenerate.
 
 The build rejects stale header hashes or an unexpected generator/archive hash.
-Verification checks 144 page pairs, all 90 public headers, declaration coverage,
+Verification checks 146 page pairs, all 92 public headers, declaration coverage,
 page/anchor/path parity, local assets, notices and isolated assistant instructions.
 Use `python tools/verify.py --baseline internal/before-0.2.0-manifest.json` to also
 compare old public addresses when a pre-migration manifest has been retained.

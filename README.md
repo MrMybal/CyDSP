@@ -23,6 +23,8 @@
 > **Upgrading from 0.4.7?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [unreleased changes](VERSION.md) alter the layout of several C++ classes even though the package version is unchanged.
 >
 > These changes fix ADSR automation, sample loops and graph bypass fades. The compact SOFA reader rejects malformed files more reliably. See the [performance measurements](docs/Measurements.md) for FIR filtering, oversampling and other processors.
+>
+> New [sample-level primitives](docs/SamplePrimitives.fr.md) (guide in French) let you write a synthesis voice with your own loop: biquad cell, waveforms driven by your phase, exponential envelope and state transfer.
 
 ## About CyDSP
 

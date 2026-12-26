@@ -4,7 +4,7 @@ title: BiquadCascade
 description: Cascade of validated biquad sections with independent channel histories.
 section: API reference
 kind: api
-order: 1132
+order: 1133
 revision: 1
 parent: api-processors
 symbol: cydsp::BiquadCascade

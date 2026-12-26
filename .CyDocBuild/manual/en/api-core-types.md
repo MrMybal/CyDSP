@@ -4,7 +4,7 @@ title: Types
 description: Sample types, processing dimensions, status values and arithmetic policies.
 section: API reference
 kind: api
-order: 1117
+order: 1118
 revision: 1
 parent: api-core
 symbol: cydsp::Sample

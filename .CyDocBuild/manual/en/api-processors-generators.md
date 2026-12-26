@@ -1,16 +1,16 @@
 ---
 id: api-processors-generators
 title: Generators
-description: Oscillators and ADSR envelopes with sample and block processing.
+description: Oscillators, linear and exponential ADSR envelopes, with sample and block processing.
 section: API reference
 kind: api
-order: 1145
+order: 1146
 revision: 1
 parent: api-processors
 symbol: cydsp::AdsrParameters
 ---
 
-Oscillators and ADSR envelopes with sample and block processing.
+Oscillators, linear and exponential ADSR envelopes, with sample and block processing.
 
 ## Include {#include}
 
@@ -144,6 +144,212 @@ double value() const noexcept;
 Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
 
 Return: `double` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+## `ExponentialAdsrParameters` {#symbol-exponentialadsrparameters}
+
+```cpp
+struct ExponentialAdsrParameters;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `attackTimeConstant` | `double` | `0.007` | Value/configuration in the declared type; apply the linked module contract. |
+| `decayTimeConstant` | `double` | `0.02` | Value/configuration in the declared type; apply the linked module contract. |
+| `sustain` | `double` | `0.7` | Value/configuration in the declared type; apply the linked module contract. |
+| `releaseTimeConstant` | `double` | `0.04` | Value/configuration in the declared type; apply the linked module contract. |
+| `attackTarget` | `double` | `1.3` | Value/configuration in the declared type; apply the linked module contract. |
+| `decayTolerance` | `double` | `1e-4` | Value/configuration in the declared type; apply the linked module contract. |
+| `releaseFloor` | `double` | `1e-5` | Value/configuration in the declared type; apply the linked module contract. |
+
+## `PreparedExponentialAdsr` {#symbol-preparedexponentialadsr}
+
+```cpp
+class PreparedExponentialAdsr;
+```
+
+### `PreparedExponentialAdsr::prepare` {#symbol-preparedexponentialadsr-prepare}
+
+```cpp
+Status prepare(double sampleRate, std::size_t stepFrames = 1) noexcept;
+```
+
+Prepare outside the audio callback; check Status before using the new configuration.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `sampleRate` | `double` | — | Frequency in Hz; use the supported sample-rate/Nyquist range. |
+| `stepFrames` | `std::size_t` | `1` | Frame count or offset; one frame contains one sample per channel. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `PreparedExponentialAdsr::setParameters` {#symbol-preparedexponentialadsr-setparameters}
+
+```cpp
+Status setParameters(const ExponentialAdsrParameters&) noexcept;
+```
+
+Apply control on the processing owner between calls, or under the explicit producer contract. Check any returned Status.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `argument 1` | `const ExponentialAdsrParameters &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `Status` — Check Status; ok reports success.
+
+### `PreparedExponentialAdsr::parameters` {#symbol-preparedexponentialadsr-parameters}
+
+```cpp
+const ExponentialAdsrParameters& parameters() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `const ExponentialAdsrParameters &` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `PreparedExponentialAdsr::stepFrames` {#symbol-preparedexponentialadsr-stepframes}
+
+```cpp
+std::size_t stepFrames() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `std::size_t` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+## `EnvelopeStage` {#symbol-envelopestage}
+
+```cpp
+enum class EnvelopeStage { idle, attack, decay, sustain, release };
+```
+
+## `ExponentialAdsrState` {#symbol-exponentialadsrstate}
+
+```cpp
+struct ExponentialAdsrState;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `format` | `StateFormat` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `stage` | `EnvelopeStage` | `EnvelopeStage::idle` | Value/configuration in the declared type; apply the linked module contract. |
+| `level` | `double` | `0` | Value/configuration in the declared type; apply the linked module contract. |
+
+## `ExponentialAdsr` {#symbol-exponentialadsr}
+
+```cpp
+class ExponentialAdsr;
+```
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `stateFormat` | `StateFormat` | `{StateKind::exponentialAdsr, StatePrecision::float64, 1}` | Value/configuration in the declared type; apply the linked module contract. |
+
+### `ExponentialAdsr::noteOn` {#symbol-exponentialadsr-noteon}
+
+```cpp
+void noteOn() noexcept;
+```
+
+Apply control on the processing owner between calls, or under the explicit producer contract. Check any returned Status.
+
+### `ExponentialAdsr::noteOff` {#symbol-exponentialadsr-noteoff}
+
+```cpp
+void noteOff() noexcept;
+```
+
+Apply control on the processing owner between calls, or under the explicit producer contract. Check any returned Status.
+
+### `ExponentialAdsr::reset` {#symbol-exponentialadsr-reset}
+
+```cpp
+void reset() noexcept;
+```
+
+Clear/restart signal history while retaining prepared storage; parameters and transition behavior follow the module contract.
+
+### `ExponentialAdsr::next` {#symbol-exponentialadsr-next}
+
+```cpp
+CYDSP_ALWAYS_INLINE double next(const PreparedExponentialAdsr& prepared) noexcept;
+```
+
+Advances signal state for the supplied samples. Respect prepared dimensions, alias rules and owner serialization.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `prepared` | `const PreparedExponentialAdsr &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `double` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::next` {#symbol-exponentialadsr-next-2}
+
+```cpp
+double next(const PreparedExponentialAdsr&, double fraction) noexcept;
+```
+
+Advances signal state for the supplied samples. Respect prepared dimensions, alias rules and owner serialization.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `argument 1` | `const PreparedExponentialAdsr &` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `fraction` | `double` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `double` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::value` {#symbol-exponentialadsr-value}
+
+```cpp
+double value() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `double` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::stage` {#symbol-exponentialadsr-stage}
+
+```cpp
+EnvelopeStage stage() const noexcept;
+```
+
+Stage outside realtime processing; retained assets/contexts must satisfy the transition lifetime.
+
+Return: `EnvelopeStage` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::active` {#symbol-exponentialadsr-active}
+
+```cpp
+bool active() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `bool` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::saveState` {#symbol-exponentialadsr-savestate}
+
+```cpp
+ExponentialAdsrState saveState() const noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+Return: `ExponentialAdsrState` — Returned value/view; respect borrowed lifetime and the units named by this API.
+
+### `ExponentialAdsr::restoreState` {#symbol-exponentialadsr-restorestate}
+
+```cpp
+Status restoreState(const ExponentialAdsrState&) noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `argument 1` | `const ExponentialAdsrState &` | — | Value/configuration in the declared type; apply the linked module contract. |
+
+Return: `Status` — Check Status; ok reports success.
 
 ## `Waveform` {#symbol-waveform}
 

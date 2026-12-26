@@ -5,7 +5,7 @@ description: Build the static libraries and use their CMake targets.
 section: Start here
 kind: guide
 order: 1
-revision: 4
+revision: 5
 previous: overview
 next: quickstart
 parent: overview
@@ -47,7 +47,7 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.4.7.** The development headers change the size of `Fir` and `Adsr` while the package still reports 0.4.7. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
+**Upgrading from 0.4.7.** The development headers change the size of `Fir`, `Adsr` and `Biquad` while the package still reports 0.4.7. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
 
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
 

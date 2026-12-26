@@ -3,6 +3,7 @@
 #include "cydsp/core/AudioBuffer.h"
 #include "cydsp/core/AudioLayout.h"
 #include "cydsp/core/Cpu.h"
+#include "cydsp/core/ProcessorState.h"
 #include "cydsp/core/Types.h"
 #include "cydsp/core/Version.h"
 #include "cydsp/math/VectorOps.h"
@@ -33,6 +34,7 @@
 #include "cydsp/math/DspMath.h"
 #include "cydsp/processors/Dynamics.h"
 #include "cydsp/processors/Generators.h"
+#include "cydsp/processors/PhaseWaveforms.h"
 #include "cydsp/processors/TptFilter.h"
 
 #include "cydsp/processors/Mixing.h"

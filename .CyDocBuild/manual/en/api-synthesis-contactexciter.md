@@ -4,7 +4,7 @@ title: ContactExciter
 description: Force/velocity/impulse contact excitation for impacts, sliding, rolling and bowing.
 section: API reference
 kind: api
-order: 1183
+order: 1185
 revision: 1
 parent: api-synthesis
 symbol: cydsp::ContactExciter
