@@ -4,7 +4,7 @@ title: Intégrer un DAW, plugin ou jeu
 description: Raccorder callbacks, contrôles et scènes possédés par l’application.
 section: Bien démarrer
 kind: guide
-order: 39
+order: 42
 sourceRevision: 3
 previous: contracts
 next: graphs

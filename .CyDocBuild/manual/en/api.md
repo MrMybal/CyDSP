@@ -20,6 +20,7 @@ Choose a module below. Each header page contains its public types, fields, metho
 - [Sound generation](doc:api-synthesis)
 - [Spatial audio](doc:api-spatial)
 - [Audio analysis](doc:api-analysis)
+- [Neural networks](doc:api-neural)
 - [cydsp/CyDSP.h](doc:api-cydsp)
 
 [Processing contracts](doc:contracts)

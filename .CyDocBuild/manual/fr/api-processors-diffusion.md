@@ -4,7 +4,7 @@ title: Diffusion
 description: Diffusion par passe-tout de Schroeder et mixage orthogonal Hadamard/Householder.
 section: Référence API
 kind: api
-order: 1141
+order: 1146
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::OrthogonalMix

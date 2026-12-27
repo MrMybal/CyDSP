@@ -55,8 +55,16 @@ struct CompressorCurve {
     double thresholdDb, ratio, kneeDb, lower, upper, threshold, slope;
     bool limiter;
 };
+// Dense networks, see DenseKernels.h. The same values whatever the processor.
+struct DenseKernels {
+    void (*addRows)(const float*, std::size_t, const float*, std::size_t, std::size_t, float*,
+                    std::size_t) noexcept;
+    void (*tanh)(float*, std::size_t) noexcept;
+    void (*ramp)(float*, std::size_t, float, float, float, float) noexcept;
+};
 struct VectorTable {
     CpuBackend backend;
+    DenseKernels dense;
     Kernels<float> f32;
     Kernels<double> f64;
     double (*dotMixed)(const float*, const double*, std::size_t) noexcept;

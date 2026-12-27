@@ -4,10 +4,10 @@ title: Physical and contact synthesis
 description: Excite modal banks, strings and waveguides with explicit units.
 section: Sound generation
 kind: guide
-order: 26
+order: 27
 revision: 1
 previous: sources
-next:
+next: sound-models
 parent: synthesis
 ---
 

@@ -4,7 +4,7 @@ title: NeuralHrtf
 description: Champ directionnel HRTF neuronal natif expérimental et rendu binaural préparé.
 section: Référence API
 kind: api
-order: 1180
+order: 1186
 sourceRevision: 1
 parent: api-spatial
 symbol: cydsp::neuralHrtfMaxSections

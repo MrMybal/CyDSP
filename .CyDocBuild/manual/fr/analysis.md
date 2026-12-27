@@ -4,8 +4,8 @@ title: Analyse spectrale et musicale
 description: Interpréter bandes FFT/PSD, constant-Q, hauteur et estimations musicales.
 section: Analyse et restauration
 kind: guide
-order: 29
-sourceRevision: 2
+order: 32
+sourceRevision: 3
 previous: metering
 next: diagnostics
 parent: metering
@@ -27,8 +27,32 @@ MusicalAnalyzer utilise YIN accéléré par FFT pour hauteur/confiance monophoni
 
 Appelez `MusicalAnalyzer::setCallback` après chaque `prepare` réussi. Un analyseur non préparé ignore cet appel et une nouvelle préparation efface le callback précédent.
 
+## Tempo et tonalité d’un son entier {#whole-sound}
+
+`SoundAnalyzer` reçoit un son par morceaux de toute taille, sur un thread de travail, puis répond pour l’ensemble. MusicalAnalyzer, ci-dessus, suit au contraire un signal en direct.
+
+```cpp
+#include <algorithm>
+#include <atomic>
+#include <cydsp/CyDSP.h>
+cydsp::Status analyzeSound(cydsp::AudioBlock<const float> sound, double sampleRate,
+                           const std::atomic<bool>& cancel, cydsp::SoundAnalysis& result) {
+    cydsp::SoundAnalyzer<float> analyzer;
+    auto status = analyzer.prepare({sampleRate, 4096, sound.channels()}, sound.frames());
+    for (std::size_t at = 0; status == cydsp::Status::ok && at < sound.frames(); at += 4096) {
+        if (cancel) return cydsp::Status::would_block;
+        const auto count = std::min<std::size_t>(4096, sound.frames() - at);
+        status = analyzer.process(sound.subBlock(at, count));
+    }
+    return status == cydsp::Status::ok ? analyzer.analyze(result, &cancel) : status;
+}
+```
+
+`bpm` vaut 0 quand le son n’a pas de tempo régulier : bruit, accord tenu, coups irréguliers. `firstBeat` est en frames. `halfConfidence` et `doubleConfidence` indiquent si la moitié ou le double du tempo conviendrait aussi, pour pouvoir les proposer. `attacks()` donne les attaques dans l’ordre, avec leur force. La tonalité est accompagnée de l’accord en cents. Le tempo est cherché entre 60 et 200 BPM, sauf si vous choisissez une autre plage d’au moins une octave et demie.
+
 ## API publique {#api}
 
 - [cydsp/analysis/ConstantQAnalyzer.h](doc:api-analysis-constantqanalyzer)
 - [cydsp/analysis/MusicalAnalyzer.h](doc:api-analysis-musicalanalyzer)
+- [cydsp/analysis/SoundAnalyzer.h](doc:api-analysis-soundanalyzer)
 - [cydsp/analysis/SpectrumAnalyzer.h](doc:api-analysis-spectrumanalyzer)

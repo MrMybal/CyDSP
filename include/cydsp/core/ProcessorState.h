@@ -5,7 +5,7 @@ namespace cydsp {
 // A saved state holds the plain values needed to continue a signal in another instance: no
 // pointer, no object bytes. The numbers below never change meaning, so a host may write the
 // fields one by one outside the module; restoreState checks them again on the way back.
-enum class StateKind : std::uint32_t { biquad = 1, exponentialAdsr = 2 };
+enum class StateKind : std::uint32_t { biquad = 1, exponentialAdsr = 2, delay = 3 };
 enum class StatePrecision : std::uint32_t { float32 = 1, float64 = 2 };
 // The default format matches no processor: a state has to come from saveState or be filled in.
 struct StateFormat {

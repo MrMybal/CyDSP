@@ -9,9 +9,12 @@ C++20. CyDSP n’a aucune dépendance vers CyAPL ou CyDAW.
 | --- | --- | --- |
 | Filtre biquad mono | `PreparedBiquad<T>`, `BiquadCell<T>` | `cydsp/processors/Biquad.h` |
 | Coefficients d’un filtre | `designBiquad`, `designPeakingBiquad`, `designShelfBiquad`, `PeakingBiquadDesigner` | `cydsp/processors/BiquadDesign.h` |
+| Shelf réglé par son Q | `designResonantShelfBiquad` | `cydsp/processors/BiquadDesign.h` |
+| Retard et passe-tout | `DelayCell<T>`, `AllPassCell<T>` | `cydsp/processors/DelayCell.h` |
 | Forme d’onde à phase externe | `sineAtPhase`, `triangleAtPhase`, `sawAtPhase`, `pulseAtPhase`, `centeredPulseAtPhase` | `cydsp/processors/PhaseWaveforms.h` |
 | Enveloppe exponentielle | `PreparedExponentialAdsr`, `ExponentialAdsr` | `cydsp/processors/Generators.h` |
 | Reprise d’état | `StateFormat`, `BiquadState`, `ExponentialAdsrState` | `cydsp/core/ProcessorState.h` |
+| Reprise d’un retard | `DelayState` | `cydsp/processors/DelayCell.h` |
 
 L’[exemple compilé](../examples/ReferenceVoice.h) assemble une scie, une enveloppe, un filtre
 et un gain. Les [mesures](Measurements.md) et la [validation](Validation.md) portent sur cette voix.
@@ -28,7 +31,8 @@ et un gain. Les [mesures](Measurements.md) et la [validation](Validation.md) por
   place et renvoie un `Status`. Les appels par échantillon ne valident rien et ne renvoient pas
   d’erreur.
 - **Temps réel.** Aucune de ces fonctions n’alloue, ne bloque ni ne lève d’exception, y compris la
-  préparation, la sauvegarde et la restauration. Les objets sont copiables et sans pointeur.
+  préparation, la sauvegarde et la restauration. Les objets sont copiables et sans pointeur, sauf
+  `DelayCell` et `AllPassCell`, qui désignent la mémoire de l’appelant.
 - **Fils d’exécution.** Une mémoire de voix n’a qu’un propriétaire. Un réglage partagé peut être lu
   par plusieurs fils tant qu’aucun ne le modifie.
 - **Latence.** Zéro frame pour toutes les primitives (`DspTiming::latencyFrames = 0`).
@@ -199,6 +203,33 @@ par un dans son propre format.
 - Une phase externe n’a pas d’état CyDSP : l’hôte la garde avec ses variables. `VoiceState`, dans
   l’exemple, montre comment réunir filtre, enveloppe, phase et position dans le pas.
 
+## Fiche 5 : retard et passe-tout
+
+```cpp
+std::vector<float> memory(cydsp::DelayCell<float>::memoryFrames(4800)); // préparation
+cydsp::DelayCell<float> line;
+status = line.attach(memory);
+// Dans la boucle, sur une copie locale de la cellule :
+line.push(input);
+output = line.readCubic(age); // age 0 : le dernier échantillon écrit
+```
+
+| | |
+| --- | --- |
+| Mémoire | Celle de l’appelant, une puissance de deux ; `memoryFrames(âge maximal)` donne la taille. Elle doit durer plus longtemps que la cellule et ses copies. |
+| Lectures | `read` (entier), `readLinear`, `readCubic` (Catmull–Rom), `readLagrange`. Mêmes valeurs que `CircularHistory` aux mêmes âges. |
+| Âges | Linéaire à partir de 0, cubique à partir de 1. Rien n’est vérifié : l’appelant borne l’âge. |
+| Passe-tout | `AllPassCell::next`, `nextLinear`, `nextCubic`. Le retard peut changer à chaque échantillon. Avec un retard entier, ce sont les valeurs d’un étage de `Diffuser`. |
+| État | `saveState` écrit les échantillons dans un tampon de l’appelant ; `restoreState` les remet dans une mémoire aussi grande ou plus grande. |
+
+Une réverbération avec 44 lectures cubiques, 8 lectures entières et 28 écritures par frame coûte
+autant que la même boucle écrite à la main, et 2,4 à 2,6 fois moins qu’avec `CircularHistory`
+([mesures](Measurements.md)).
+
+`designResonantShelfBiquad(aigu, fréquence d’échantillonnage, fréquence, q, gain, résultat)` calcule
+un shelf réglé par son Q, pour `PreparedBiquad`. Un Q de 0,707 donne la pente 1 de
+`designShelfBiquad` ; au-dessus, la courbe forme une bosse près de la fréquence.
+
 ## Ce que le futur compilateur peut intégrer
 
 | Primitive | Dans la boucle | Appel natif par bloc |
@@ -227,7 +258,7 @@ Deux enseignements utiles pour ce compilateur, observés avec MSVC 19.40 :
 - **Recompiler ensemble la bibliothèque et tous ses clients.** La disposition privée de
   `Biquad<T>` a changé. Ces ajouts font partie de la 0.5.0, dont les autres changements
   demandaient déjà cette recompilation. `find_package` n’accepte qu’une même version mineure :
-  les clients demandent `CyDSP 0.6.0`.
+  les clients demandent `CyDSP 0.7.0`.
 - Aucune API publique n’est supprimée ni modifiée. Les sorties de `Biquad`, `BiquadBank`,
   `Oscillator`, `ModulatedOscillator` et `Adsr` sont identiques au bit près à celles du code
   précédent, et leur coût n’a pas augmenté.
@@ -239,7 +270,7 @@ Deux enseignements utiles pour ce compilateur, observés avec MSVC 19.40 :
 
 ## Livré et reste à faire
 
-**Livré et testé en C++** : les quatre fiches ci-dessus, la voix de référence, les tests de
+**Livré et testé en C++** : les cinq fiches ci-dessus, la voix de référence, les tests de
 régression, le banc de mesures et le contrôle du paquet installé.
 
 **Non mesuré** : les performances d’un compilateur CyAPL, la fidélité d’un instrument CyDAW entier,
@@ -247,24 +278,14 @@ et l’exécution sur ARM, Linux ou Quest 3 pour ces ajouts.
 
 **Extensions possibles, par ordre conseillé.** Aucune n’est commencée.
 
-1. **Accès aux historiques.** `CircularHistory` sait déjà écrire par frame, lire une position
-   fractionnaire et copier une fenêtre. Ses fonctions sont hors ligne et vérifient chaque lecture.
-   D’après les notes de CyDAW, ReverbPro fait 44 lectures cubiques, 8 lectures entières et 28
-   écritures par frame : c’est le plus gros besoin par échantillon non couvert. Mesurer d’abord
-   cette charge, puis envisager une cellule mono légère sur un stockage préparé.
-2. **Diffusion modulée.** `Diffuser` travaille par bloc avec des retards entiers fixes. Un
-   passe-tout modulé découle du point 1 ; il ne demande pas d’abstraction séparée.
-3. **Shelves résonants pilotés par Q.** `designShelfBiquad` accepte une pente dans `]0, 1]`, donc
-   sans résonance. Il manque seulement une fonction de conception ; `PreparedBiquad` accepte déjà des
-   coefficients calculés par l’appelant. Petit ajout, à faire quand un instrument en a besoin.
-4. **Vectorisation entre voix.** `BiquadBank` calcule les filtres de plusieurs voix ensemble et
+1. **Vectorisation entre voix.** `BiquadBank` calcule les filtres de plusieurs voix ensemble et
    `SourceBatch` groupe des sinus, tables et grains. Dans la voix de référence, séparer les passes
    pour utiliser `BiquadBank` coûte **autant ou plus** que la boucle simple à partir de 16 frames,
    avec MSVC comme avec clang : les passages en mémoire annulent le gain. Il faudrait vectoriser aussi la scie et l’enveloppe. À décider sur le
    profil d’un instrument réel.
-5. **Cascades préparées.** `BiquadCascade` couvre le bloc. Par échantillon, un tableau de cellules et
+2. **Cascades préparées.** `BiquadCascade` couvre le bloc. Par échantillon, un tableau de cellules et
    un tableau de réglages suffisent. Pas d’ajout proposé sans mesure contraire.
-6. **Filtres à rétroaction non linéaire.** `LadderFilter` applique une saturation en entrée, par
+3. **Filtres à rétroaction non linéaire.** `LadderFilter` applique une saturation en entrée, par
    bloc. Une saturation dans la boucle peut déjà s’écrire avec la cellule et un retard d’un
    échantillon. Le reste relève du timbre, donc des bibliothèques musicales.
 

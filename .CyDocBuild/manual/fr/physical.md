@@ -4,10 +4,10 @@ title: Synthèse physique et contacts
 description: Exciter banques modales, cordes et guides avec unités explicites.
 section: Génération sonore
 kind: guide
-order: 26
+order: 27
 sourceRevision: 1
 previous: sources
-next:
+next: sound-models
 parent: synthesis
 ---
 

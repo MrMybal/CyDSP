@@ -4,7 +4,7 @@ title: ChannelLayout
 description: Formats d’enceintes nommés, matrices de conversion, directions des enceintes et poids de sonie.
 section: Référence API
 kind: api
-order: 1136
+order: 1139
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::ChannelLayout

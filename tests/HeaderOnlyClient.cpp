@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cydsp/processors/DelayCell.h>
 namespace {
 using namespace cydsp;
 bool failed = false;
@@ -86,6 +87,34 @@ void waveforms() {
     }
     require(std::abs(sum) < 1e-6, "waveforms have no mean");
 }
+template <class T> void delays() {
+    std::array<T, 64> memory{}, other{}, saved{};
+    DelayCell<T> line;
+    AllPassCell<T> allPass;
+    require(line.attach(memory) == Status::ok && allPass.attach(other) == Status::ok,
+            "delay memory");
+    double energy = 0;
+    for (int i = 0; i < 4000; ++i) {
+        line.push(T(i % 50));
+        const double output = double(allPass.nextCubic(i ? T{} : T{1}, 20.5, 0.6));
+        energy += output * output;
+    }
+    require(line.read(0) == T(49) && std::abs(double(line.readLinear(3.5)) - 45.5) < 1e-6 &&
+                std::abs(double(line.readCubic(3.5)) - 45.5) < 1e-6 &&
+                std::abs(double(line.readLagrange(3.5)) - 45.5) < 1e-6,
+            "DelayCell");
+    // Halfway between two samples, the interpolation takes some of the highest frequencies.
+    require(energy > 0.7 && energy < 1.0001, "AllPassCell");
+    DelayState state;
+    require(line.saveState(state, saved) == Status::ok &&
+                allPass.line().restoreState(state, saved) == Status::ok &&
+                allPass.line().read(7) == line.read(7),
+            "DelayState");
+    BiquadCoefficients shelf;
+    require(designResonantShelfBiquad(true, 48000, 1200, 2, 6, shelf) == Status::ok &&
+                std::abs(magnitude(shelf, 1200, 48000) - std::pow(10, 0.15)) < 1e-9,
+            "designResonantShelfBiquad");
+}
 template <class T> void voice() {
     BiquadCoefficients design;
     examples::VoicePatch<T> patch;
@@ -109,6 +138,8 @@ int main() {
     filters<double>();
     envelopes();
     waveforms();
+    delays<float>();
+    delays<double>();
     voice<float>();
     voice<double>();
     if (failed)

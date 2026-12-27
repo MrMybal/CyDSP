@@ -4,7 +4,7 @@ title: CyDSP
 description: All public DSP modules through one include.
 section: API reference
 kind: api
-order: 1120
+order: 1121
 revision: 1
 parent: api
 ---

@@ -4,7 +4,7 @@ title: VectorOps
 description: Prepared scalar/SIMD copy, gain, mixing, dot products and complex arithmetic.
 section: API reference
 kind: api
-order: 1123
+order: 1125
 revision: 1
 parent: api-math
 symbol: cydsp::VectorOps

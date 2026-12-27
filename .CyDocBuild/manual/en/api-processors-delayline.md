@@ -4,7 +4,7 @@ title: DelayLine
 description: Prepared fractional delay with controlled delay changes.
 section: API reference
 kind: api
-order: 1140
+order: 1145
 revision: 1
 parent: api-processors
 symbol: cydsp::DelayLine

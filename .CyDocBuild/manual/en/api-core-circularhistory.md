@@ -4,7 +4,7 @@ title: CircularHistory
 description: One prepared signal history shared by independent integer and fractional readers.
 section: API reference
 kind: api
-order: 1113
+order: 1114
 revision: 1
 parent: api-core
 symbol: cydsp::CircularHistory

@@ -4,7 +4,7 @@ title: ChannelMatrix
 description: Output-major routing matrices, gain ramps and exact cross-channel aliases.
 section: API reference
 kind: api
-order: 1137
+order: 1140
 revision: 1
 parent: api-processors
 symbol: cydsp::ChannelMatrix

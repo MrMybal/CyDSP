@@ -4,7 +4,7 @@ title: ScheduledConvolver
 description: Répartition du travail FFT/MAC tardif sur les frames d’entrée avec attaque immédiate.
 section: Référence API
 kind: api
-order: 1167
+order: 1172
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::ScheduledConvolver

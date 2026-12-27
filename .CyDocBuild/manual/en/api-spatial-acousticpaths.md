@@ -4,7 +4,7 @@ title: AcousticPaths
 description: Stable acoustic-path slots with shared input history, delays and three-band gains.
 section: API reference
 kind: api
-order: 1174
+order: 1180
 revision: 1
 parent: api-spatial
 symbol: cydsp::AcousticPath

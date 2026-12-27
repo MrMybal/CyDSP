@@ -4,7 +4,7 @@ title: Résoudre les problèmes
 description: Diagnostiquer formes, silence, latence, flux et spatialisation.
 section: Référence / Aide et limites
 kind: guide
-order: 40
+order: 43
 sourceRevision: 2
 previous: graphs
 next:

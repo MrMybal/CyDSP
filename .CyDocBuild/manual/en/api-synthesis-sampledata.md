@@ -4,7 +4,7 @@ title: SampleData
 description: Copied in-memory samples, prepared antialiasing mips, interpolation and loop crossfades.
 section: API reference
 kind: api
-order: 1193
+order: 1199
 revision: 1
 parent: api-synthesis
 symbol: cydsp::SampleData

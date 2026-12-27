@@ -4,7 +4,7 @@ title: ChannelLayout
 description: Named speaker layouts, conversion matrices, speaker directions and loudness weights.
 section: API reference
 kind: api
-order: 1136
+order: 1139
 revision: 1
 parent: api-processors
 symbol: cydsp::ChannelLayout

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(CyDSP VERSION 0.6.0 LANGUAGES CXX)
+project(CyDSP VERSION 0.7.0 LANGUAGES CXX)
 if(CMAKE_GENERATOR_PLATFORM STREQUAL "ARM64EC" OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64EC")
     message(FATAL_ERROR "ARM64EC needs a separate CyDSP ABI/dispatch implementation")
 endif()
@@ -37,6 +37,7 @@ add_library(CyDSP STATIC
     src/synthesis/PhysicalModels.cpp
     src/processors/PitchEffects.cpp
     src/analysis/MusicalAnalyzer.cpp
+    src/analysis/SoundAnalyzer.cpp
     src/synthesis/AdvancedSynthesis.cpp
     src/synthesis/LiveGranulator.cpp
     src/spectral/SpectralEffects.cpp
@@ -70,6 +71,8 @@ add_library(CyDSP STATIC
     src/analysis/LoudnessMeter.cpp
     src/processors/SincInterpolator.cpp
     src/synthesis/SampleData.cpp
+    src/synthesis/SoundModel.cpp
+    src/neural/DenseNetwork.cpp
     src/synthesis/Wavetable.cpp
     src/core/Cpu.cpp
     src/core/AudioValidation.cpp
@@ -80,6 +83,7 @@ add_library(CyDSP STATIC
     src/processors/Convolver.cpp
     src/processors/ChannelLayout.cpp
     src/processors/ChannelMatrix.cpp
+    src/processors/ClipStretch.cpp
     src/processors/SmoothedConvolver.cpp
     src/processors/SmoothedBiquadCascade.cpp
     src/processors/NonuniformConvolver.cpp
@@ -94,6 +98,7 @@ add_library(CyDSP STATIC
     src/processors/PolynomialInterpolator.cpp
     src/processors/FilterDesign.cpp
     src/processors/TptFilter.cpp
+    src/processors/VariableSpeedPlayer.cpp
     src/processors/Mixing.cpp
     src/processors/Oversampler.cpp
     src/processors/Fir.cpp
@@ -138,7 +143,7 @@ if(CYDSP_ENABLE_SIMD)
             set(cydsp_avx512 1)
             target_sources(CyDSP PRIVATE src/math/Avx512.cpp)
             if(MSVC)
-                set_source_files_properties(src/math/Avx512.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX512")
+                set_source_files_properties(src/math/Avx512.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX512;/Zc:inline")
             else()
                 # Clang models FMA as a prerequisite of AVX-512F; -mno-fma disables AVX-512.
                 # The target-wide -ffp-contract=off still forbids fused contraction.
@@ -146,7 +151,9 @@ if(CYDSP_ENABLE_SIMD)
             endif()
         endif()
         if(MSVC)
-            set_source_files_properties(src/math/Avx2.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+            # Without /Zc:inline, which only Visual Studio projects set, MSVC keeps unused copies of
+            # standard inline functions: the linker could give these wide copies to generic code.
+            set_source_files_properties(src/math/Avx2.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX2;/Zc:inline")
             if(CMAKE_SIZEOF_VOID_P EQUAL 4)
                 set_source_files_properties(src/math/Sse2.cpp PROPERTIES COMPILE_OPTIONS "/arch:SSE2")
             endif()
@@ -244,6 +251,12 @@ set(cydsp_test_sources
  tests/Regression.cpp
  tests/RoutingRegression.cpp
  tests/SamplePrimitivesRegression.cpp
+ tests/DelayCellRegression.cpp
+ tests/ClipStretchRegression.cpp
+ tests/VariableSpeedRegression.cpp
+ tests/SoundAnalyzerRegression.cpp
+ tests/SoundModelRegression.cpp
+ tests/DenseNetworkRegression.cpp
  tests/SchedulingRegression.cpp
  tests/StretchFftRegression.cpp
 )
@@ -271,7 +284,7 @@ if(CYDSP_COMPILE_CHECKS)
  endforeach()
  add_library(cydsp_header_checks OBJECT ${header_sources})
  target_link_libraries(cydsp_header_checks PRIVATE CyDSP::CyDSP)
- add_library(cydsp_contract_checks OBJECT ${cydsp_test_sources} examples/Processing.cpp examples/GranulationAndAnalysis.cpp examples/SpatialAndDaw.cpp examples/AdvancedAudio.cpp examples/ReferenceVoice.cpp)
+ add_library(cydsp_contract_checks OBJECT ${cydsp_test_sources} examples/Processing.cpp examples/GranulationAndAnalysis.cpp examples/SpatialAndDaw.cpp examples/AdvancedAudio.cpp examples/ReferenceVoice.cpp examples/InstrumentModels.cpp)
  target_link_libraries(cydsp_contract_checks PRIVATE CyDSP::CyDSP)
  target_include_directories(cydsp_contract_checks PRIVATE src)
  target_compile_definitions(cydsp_contract_checks PRIVATE CYDSP_HAS_SSE2=${cydsp_sse2} CYDSP_HAS_AVX2=${cydsp_avx2} CYDSP_HAS_NEON=${cydsp_neon} CYDSP_HAS_AVX512=${cydsp_avx512} CYDSP_HAS_SVE=${cydsp_sve})
@@ -279,6 +292,8 @@ if(CYDSP_COMPILE_CHECKS)
  add_library(cydsp_focused_measurement_checks OBJECT tests/FocusedMeasurements.cpp)
  add_library(cydsp_sample_measurement_checks OBJECT tests/SamplePrimitivesMeasurements.cpp)
  add_library(cydsp_graph_measurement_checks OBJECT tests/GraphMeasurements.cpp)
+ add_library(cydsp_instrument_measurement_checks OBJECT tests/InstrumentMeasurements.cpp)
+ target_link_libraries(cydsp_instrument_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_graph_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_sample_measurement_checks PRIVATE CyDSP::CyDSP)
  target_link_libraries(cydsp_focused_measurement_checks PRIVATE CyDSP::CyDSP)
@@ -298,11 +313,13 @@ if(CYDSP_BUILD_MEASUREMENTS)
  target_link_libraries(cydsp_focused_measurements PRIVATE CyDSP::CyDSP)
  add_executable(cydsp_sample_measurements tests/SamplePrimitivesMeasurements.cpp)
  target_link_libraries(cydsp_sample_measurements PRIVATE CyDSP::CyDSP)
+ add_executable(cydsp_instrument_measurements tests/InstrumentMeasurements.cpp)
+ target_link_libraries(cydsp_instrument_measurements PRIVATE CyDSP::CyDSP)
  add_executable(cydsp_measurements tests/Measurements.cpp tests/ExpansionMeasurements.cpp tests/AdvancedExpansionMeasurements.cpp)
  target_link_libraries(cydsp_measurements PRIVATE CyDSP::CyDSP)
  target_include_directories(cydsp_measurements PRIVATE src)
 endif()
-foreach(t IN ITEMS cydsp_graph_measurements cydsp_graph_measurement_checks cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_contract_checks cydsp_header_checks cydsp_measurements cydsp_focused_measurements cydsp_measurement_checks cydsp_focused_measurement_checks cydsp_sample_measurement_checks)
+foreach(t IN ITEMS cydsp_instrument_measurements cydsp_instrument_measurement_checks cydsp_graph_measurements cydsp_graph_measurement_checks cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_contract_checks cydsp_header_checks cydsp_measurements cydsp_focused_measurements cydsp_measurement_checks cydsp_focused_measurement_checks cydsp_sample_measurement_checks)
  if(TARGET ${t})
   if(MSVC)
    target_compile_options(${t} PRIVATE /W4 /permissive- /fp:strict /utf-8)
@@ -312,7 +329,7 @@ foreach(t IN ITEMS cydsp_graph_measurements cydsp_graph_measurement_checks cydsp
  endif()
 endforeach()
 if(CYDSP_SANITIZE_ADDRESS)
- foreach(t IN ITEMS CyDSP CyDSPStretch CyDSPHrtfAssets CyDSPSofa cydsp_sofa_tests cydsp_hrtf_data_tests cydsp_graph_measurements cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_measurements cydsp_focused_measurements)
+ foreach(t IN ITEMS CyDSP CyDSPStretch CyDSPHrtfAssets CyDSPSofa cydsp_sofa_tests cydsp_hrtf_data_tests cydsp_instrument_measurements cydsp_graph_measurements cydsp_sample_measurements cydsp_prepared_measurements cydsp_hotspot_measurements cydsp_tests cydsp_header_only cydsp_measurements cydsp_focused_measurements)
   if(TARGET ${t})
    if(MSVC)
     target_compile_options(${t} PRIVATE /fsanitize=address /Zi)

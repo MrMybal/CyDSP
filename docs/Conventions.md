@@ -81,6 +81,18 @@
   uses only them does not link the library. tests/HeaderOnlyClient.cpp enforces it. Functions
   that the library also calls are CYDSP_ALWAYS_INLINE, so the options of a client cannot
   change the library's own copy.
+- DelayCell and AllPassCell borrow their memory: its size is a power of two, and it outlives the
+  cell and its copies. Pushes and reads check nothing. Age 0 is the last sample pushed.
+- ClipStretch and VariableSpeedPlayer give the same samples whatever the block sizes. Positions
+  are frames of the source. A WindowReader runs on the audio thread: it must not block or
+  allocate, and fills with silence what lies outside the sound.
+- SoundAnalyzer is for a worker thread. No call after prepare allocates; analyze returns
+  would_block when it is cancelled and can be called again.
+- SoundModel and DenseNetwork are immutable after their creation and shared by any number of
+  voices on any threads. A SoundModelVoice borrows its model; a DenseNetworkRunner keeps a
+  shared reference to its network.
+- Dense network kernels use the same operations at every vector width: outputs do not depend on
+  the processor nor on the block size. Weights, inputs and layer outputs stay within 1e15.
 - Channel layouts order their channels by their speaker list. The matrix between two layouts
   is output-major. The LFE has a zero direction and a zero loudness weight.
 

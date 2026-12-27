@@ -4,7 +4,7 @@ title: Quality
 description: Explicit economy, realtimeHigh and offline preparation policies and prepared graph transitions.
 section: API reference
 kind: api
-order: 1109
+order: 1110
 revision: 1
 parent: api-control
 symbol: cydsp::QualityProfile

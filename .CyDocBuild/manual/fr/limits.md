@@ -4,8 +4,8 @@ title: Plateformes, capacités et limites des modèles
 description: Distinguer algorithmes disponibles, cibles et hypothèses des modèles.
 section: Référence / Aide et limites
 kind: guide
-order: 41
-sourceRevision: 5
+order: 44
+sourceRevision: 6
 previous:
 next: licensing
 ---
@@ -23,7 +23,7 @@ next: licensing
 | Windows x86 | Exécution sous MSVC avec SSE2 comme minimum requis. |
 | ARM32 | Mode de compatibilité. Les noyaux en double précision peuvent utiliser le calcul scalaire. L’exécution reste à vérifier pour cette révision. |
 
-Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour les tests des graphes et des formats de canaux, exécutés aussi sous Linux x64. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
+Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour les tests des graphes, des formats de canaux et des processeurs ajoutés dans la 0.7.0, exécutés aussi sous Linux x64. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
 
 ## Capacités préparées {#capacities}
 

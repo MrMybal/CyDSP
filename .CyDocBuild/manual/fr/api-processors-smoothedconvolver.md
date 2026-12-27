@@ -4,7 +4,7 @@ title: SmoothedConvolver
 description: Préparation d’une nouvelle IR hors thread audio, préchauffage et fondu de plans conservés.
 section: Référence API
 kind: api
-order: 1171
+order: 1176
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::SmoothedConvolver

@@ -4,7 +4,7 @@ title: Memory
 description: Détection du recouvrement des plages mémoire empruntées.
 section: Référence API
 kind: api
-order: 1115
+order: 1116
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::memory::overlaps

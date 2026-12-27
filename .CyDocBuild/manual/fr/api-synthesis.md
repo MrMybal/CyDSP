@@ -17,5 +17,6 @@ parent: api
 | [LiveGranulator.h](doc:api-synthesis-livegranulator) | Historique circulaire live préparé, freeze et grains avant/arrière routés indépendamment. |
 | [PhysicalModels.h](doc:api-synthesis-physicalmodels) | Cordes et tubes Karplus–Strong/guides d’ondes, banques modales et modes de membranes/plaques. |
 | [SampleData.h](doc:api-synthesis-sampledata) | Samples copiés en mémoire, mips antirepliement préparés, interpolation et fondus de boucles. |
+| [SoundModel.h](doc:api-synthesis-soundmodel) | Modèles partagés de notes enregistrées, et la voix qui les joue. |
 | [SourceBatch.h](doc:api-synthesis-sourcebatch) | Emplacements de sources fixes, banques de samples/tables partagées, voix sinus SIMD et gains multicanaux. |
 | [Wavetable.h](doc:api-synthesis-wavetable) | Tables préparées par bandes harmoniques et banques d’oscillateurs antirepliement sélectionnées par bloc. |

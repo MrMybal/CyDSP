@@ -4,7 +4,7 @@ title: Version
 description: Constantes et macros de version pour faire correspondre les en-têtes et la bibliothèque.
 section: Référence API
 kind: api
-order: 1119
+order: 1120
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::versionMajor
@@ -43,6 +43,6 @@ inline constexpr int versionPatch = CYDSP_VERSION_PATCH;
 
 ```cpp
 #define CYDSP_VERSION_MAJOR 0
-#define CYDSP_VERSION_MINOR 6
+#define CYDSP_VERSION_MINOR 7
 #define CYDSP_VERSION_PATCH 0
 ```

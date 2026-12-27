@@ -4,7 +4,7 @@ title: SpscQueue
 description: Fixed-capacity single-producer/single-consumer communication with retained storage.
 section: API reference
 kind: api
-order: 1117
+order: 1118
 revision: 1
 parent: api-core
 symbol: cydsp::SpscQueue

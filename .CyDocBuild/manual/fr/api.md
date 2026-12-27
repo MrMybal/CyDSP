@@ -20,6 +20,7 @@ Choisissez un module ci-dessous. Chaque page d’en-tête contient types publics
 - [Génération sonore](doc:api-synthesis)
 - [Audio spatial](doc:api-spatial)
 - [Analyse audio](doc:api-analysis)
+- [Réseaux de neurones](doc:api-neural)
 - [cydsp/CyDSP.h](doc:api-cydsp)
 
 [Contrats de traitement](doc:contracts)

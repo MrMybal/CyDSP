@@ -4,7 +4,7 @@ title: Niveaux, true peak et sonie
 description: Interpréter peak/RMS, crêtes interéchantillons et historique LUFS borné.
 section: Analyse et restauration
 kind: guide
-order: 28
+order: 31
 sourceRevision: 1
 previous:
 next: analysis

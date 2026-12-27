@@ -4,7 +4,7 @@ title: Mixing
 description: Panoramique, lois dry/wet, mise en forme d’onde élémentaire et décalage continu.
 section: Référence API
 kind: api
-order: 1154
+order: 1159
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::PanLaw

@@ -4,7 +4,7 @@ title: AudioBuffer
 description: Owning zero-initialized, 64-byte-aligned planar storage prepared outside the callback.
 section: API reference
 kind: api
-order: 1111
+order: 1112
 revision: 1
 parent: api-core
 symbol: cydsp::AudioBuffer

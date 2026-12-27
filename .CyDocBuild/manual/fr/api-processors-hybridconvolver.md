@@ -4,7 +4,7 @@ title: HybridConvolver
 description: Tête directe immédiate et queue FFT sans latence de bloc ajoutée.
 section: Référence API
 kind: api
-order: 1151
+order: 1156
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::HybridConvolver

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "libraryVersion": "0.6.0",
+  "libraryVersion": "0.7.0",
   "headers": [
     {
       "header": "cydsp/analysis/ConstantQAnalyzer.h",
@@ -1920,6 +1920,312 @@
               "signature": "void reset() noexcept;",
               "parameters": [],
               "returnType": "void",
+              "deleted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "cydsp/analysis/SoundAnalyzer.h",
+      "sha256": "be13fdf8f433557e4cbc450851acd61b08359a5404c82569a44916551ec8d7db",
+      "symbols": [
+        {
+          "name": "cydsp::SoundAnalyzerConfig",
+          "kind": "CXXRecordDecl",
+          "line": 9,
+          "signature": "struct SoundAnalyzerConfig;",
+          "members": [
+            {
+              "name": "cydsp::SoundAnalyzerConfig::minimumBpm",
+              "kind": "FieldDecl",
+              "line": 11,
+              "signature": "double minimumBpm = 60;",
+              "type": "double",
+              "default": "60"
+            },
+            {
+              "name": "cydsp::SoundAnalyzerConfig::maximumBpm",
+              "kind": "FieldDecl",
+              "line": 11,
+              "signature": "double maximumBpm = 200;",
+              "type": "double",
+              "default": "200"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundAttack",
+          "kind": "CXXRecordDecl",
+          "line": 14,
+          "signature": "struct SoundAttack;",
+          "members": [
+            {
+              "name": "cydsp::SoundAttack::frame",
+              "kind": "FieldDecl",
+              "line": 15,
+              "signature": "std::uint64_t frame = 0;",
+              "type": "std::uint64_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAttack::strength",
+              "kind": "FieldDecl",
+              "line": 16,
+              "signature": "float strength = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAttack::bass",
+              "kind": "FieldDecl",
+              "line": 17,
+              "signature": "float bass = 0;",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundAnalysis",
+          "kind": "CXXRecordDecl",
+          "line": 19,
+          "signature": "struct SoundAnalysis;",
+          "members": [
+            {
+              "name": "cydsp::SoundAnalysis::bpm",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "double bpm = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::firstBeat",
+              "kind": "FieldDecl",
+              "line": 23,
+              "signature": "double firstBeat = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::confidence",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double confidence = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::halfConfidence",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double halfConfidence = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::doubleConfidence",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double doubleConfidence = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::hasKey",
+              "kind": "FieldDecl",
+              "line": 27,
+              "signature": "bool hasKey = false;",
+              "type": "bool",
+              "default": "false"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::keyMinor",
+              "kind": "FieldDecl",
+              "line": 27,
+              "signature": "bool keyMinor = false;",
+              "type": "bool",
+              "default": "false"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::keyPitchClass",
+              "kind": "FieldDecl",
+              "line": 28,
+              "signature": "unsigned int keyPitchClass = 0;",
+              "type": "unsigned int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::keyConfidence",
+              "kind": "FieldDecl",
+              "line": 29,
+              "signature": "double keyConfidence = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::tuningCents",
+              "kind": "FieldDecl",
+              "line": 30,
+              "signature": "double tuningCents = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundAnalysis::frames",
+              "kind": "FieldDecl",
+              "line": 31,
+              "signature": "std::uint64_t frames = 0;",
+              "type": "std::uint64_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundAnalyzer",
+          "kind": "CXXRecordDecl",
+          "line": 38,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class SoundAnalyzer;",
+          "members": [
+            {
+              "name": "cydsp::SoundAnalyzer::SoundAnalyzer<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 40,
+              "signature": "SoundAnalyzer();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::~SoundAnalyzer<T>",
+              "kind": "CXXDestructorDecl",
+              "line": 41,
+              "signature": "~SoundAnalyzer();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::SoundAnalyzer<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 42,
+              "signature": "SoundAnalyzer(SoundAnalyzer&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "SoundAnalyzer<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::operator=",
+              "kind": "CXXMethodDecl",
+              "line": 43,
+              "signature": "SoundAnalyzer& operator=(SoundAnalyzer&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "SoundAnalyzer<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "SoundAnalyzer<T> &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 45,
+              "signature": "Status prepare(const ProcessSpec&, std::uint64_t maximumFrames, const SoundAnalyzerConfig& = {}, CpuBackend = CpuBackend::automatic) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const ProcessSpec &",
+                  "default": ""
+                },
+                {
+                  "name": "maximumFrames",
+                  "type": "std::uint64_t",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const SoundAnalyzerConfig &",
+                  "default": "{}"
+                },
+                {
+                  "name": "",
+                  "type": "CpuBackend",
+                  "default": "CpuBackend::automatic"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::process",
+              "kind": "CXXMethodDecl",
+              "line": 49,
+              "signature": "Status process(AudioBlock<const T>) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "AudioBlock<const T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::analyze",
+              "kind": "CXXMethodDecl",
+              "line": 52,
+              "signature": "Status analyze(SoundAnalysis& result, const std::atomic<bool>* cancel = nullptr) noexcept;",
+              "parameters": [
+                {
+                  "name": "result",
+                  "type": "SoundAnalysis &",
+                  "default": ""
+                },
+                {
+                  "name": "cancel",
+                  "type": "const std::atomic<bool> *",
+                  "default": "nullptr"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::attacks",
+              "kind": "CXXMethodDecl",
+              "line": 55,
+              "signature": "std::span<const SoundAttack> attacks() const noexcept;",
+              "parameters": [],
+              "returnType": "std::span<const SoundAttack>",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::reset",
+              "kind": "CXXMethodDecl",
+              "line": 57,
+              "signature": "void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundAnalyzer::backend",
+              "kind": "CXXMethodDecl",
+              "line": 58,
+              "signature": "CpuBackend backend() const noexcept;",
+              "parameters": [],
+              "returnType": "CpuBackend",
               "deleted": false
             }
           ]
@@ -4067,13 +4373,13 @@
     },
     {
       "header": "cydsp/core/ProcessorState.h",
-      "sha256": "633f73676f9283e5712fd9635476e0d470014e658b43970d94092030bbf0c50c",
+      "sha256": "13a4a8f1e66865d3ef41f64f225fd4b9ed7a7136e2954be2aa7e5409464177dd",
       "symbols": [
         {
           "name": "cydsp::StateKind",
           "kind": "EnumDecl",
           "line": 8,
-          "signature": "enum class StateKind { biquad = 1, exponentialAdsr = 2 };"
+          "signature": "enum class StateKind { biquad = 1, exponentialAdsr = 2, delay = 3 };"
         },
         {
           "name": "cydsp::StatePrecision",
@@ -4318,7 +4624,7 @@
     },
     {
       "header": "cydsp/core/Version.h",
-      "sha256": "a0d290bd852848b02fa8abe54dba14de2ea4febf23bb97bfde6b4821a102f040",
+      "sha256": "cde134d3ff1ea248c43fbbf10e41d9b0fc8d2136809f7c42921857318d794622",
       "symbols": [
         {
           "name": "cydsp::versionMajor",
@@ -4352,7 +4658,7 @@
         ],
         [
           "CYDSP_VERSION_MINOR",
-          "6"
+          "7"
         ],
         [
           "CYDSP_VERSION_PATCH",
@@ -4362,7 +4668,7 @@
     },
     {
       "header": "cydsp/CyDSP.h",
-      "sha256": "ea53bc235d3dadc05542b03320b51a8f0978d2312e14e2ec239a05d7c95969d6",
+      "sha256": "81d83a20d7461469e12f86b856e33cce9ae88e8e00c36e758750f27b63042ef4",
       "symbols": []
     },
     {
@@ -4589,6 +4895,107 @@
       "header": "cydsp/math/InlineExp.h",
       "sha256": "fa3eb492ece2b35d87666ce11552ae5b510d3b79f83db37c5490438acdbd5168",
       "symbols": []
+    },
+    {
+      "header": "cydsp/math/Interpolation.h",
+      "sha256": "03fbf848aa3939ac43e7b03809f4e910db05e4de1bd9dc47172380ddd31dce0d",
+      "symbols": [
+        {
+          "name": "cydsp::interpolateLinear",
+          "kind": "FunctionDecl",
+          "line": 6,
+          "signature": "CYDSP_ALWAYS_INLINE constexpr double interpolateLinear(double b, double c, double t) noexcept;",
+          "parameters": [
+            {
+              "name": "b",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "c",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "t",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::interpolateLagrange",
+          "kind": "FunctionDecl",
+          "line": 11,
+          "signature": "CYDSP_ALWAYS_INLINE constexpr double interpolateLagrange(double a, double b, double c, double d, double t) noexcept;",
+          "parameters": [
+            {
+              "name": "a",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "b",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "c",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "d",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "t",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        },
+        {
+          "name": "cydsp::interpolateCatmullRom",
+          "kind": "FunctionDecl",
+          "line": 16,
+          "signature": "CYDSP_ALWAYS_INLINE constexpr double interpolateCatmullRom(double a, double b, double c, double d, double t) noexcept;",
+          "parameters": [
+            {
+              "name": "a",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "b",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "c",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "d",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "t",
+              "type": "double",
+              "default": ""
+            }
+          ],
+          "returnType": "double",
+          "deleted": false
+        }
+      ]
     },
     {
       "header": "cydsp/math/VectorOps.h",
@@ -5208,6 +5615,293 @@
           ],
           "returnType": "Status",
           "deleted": false
+        }
+      ]
+    },
+    {
+      "header": "cydsp/neural/DenseNetwork.h",
+      "sha256": "9548ea7d19f252895e558a3d526f65e68c7216bf07f8cd903c9cf73157adc075",
+      "symbols": [
+        {
+          "name": "cydsp::NeuralActivation",
+          "kind": "EnumDecl",
+          "line": 11,
+          "signature": "enum class NeuralActivation { linear, relu, leakyRelu, tanh, sigmoid, softsign, silu };"
+        },
+        {
+          "name": "cydsp::NeuralNetworkInfo",
+          "kind": "CXXRecordDecl",
+          "line": 20,
+          "signature": "struct NeuralNetworkInfo;",
+          "members": [
+            {
+              "name": "cydsp::NeuralNetworkInfo::inputs",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "std::size_t inputs = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::outputs",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "std::size_t outputs = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::layers",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "std::size_t layers = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::parameters",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "std::size_t parameters = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::multiplications",
+              "kind": "FieldDecl",
+              "line": 24,
+              "signature": "std::size_t multiplications = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::activations",
+              "kind": "FieldDecl",
+              "line": 24,
+              "signature": "std::size_t activations = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::NeuralNetworkInfo::runnerBytes",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "std::size_t runnerBytes = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::DenseNetwork",
+          "kind": "CXXRecordDecl",
+          "line": 36,
+          "signature": "class DenseNetwork;",
+          "members": [
+            {
+              "name": "cydsp::DenseNetwork::formatVersion",
+              "kind": "VarDecl",
+              "line": 38,
+              "signature": "inline static constexpr std::uint32_t formatVersion = 1;",
+              "type": "std::uint32_t",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::DenseNetwork::maximumWidth",
+              "kind": "VarDecl",
+              "line": 39,
+              "signature": "inline static constexpr std::size_t maximumWidth = 4096;",
+              "type": "std::size_t",
+              "default": "4096"
+            },
+            {
+              "name": "cydsp::DenseNetwork::maximumLayers",
+              "kind": "VarDecl",
+              "line": 39,
+              "signature": "inline static constexpr std::size_t maximumLayers = 256;",
+              "type": "std::size_t",
+              "default": "256"
+            },
+            {
+              "name": "cydsp::DenseNetwork::maximumParameters",
+              "kind": "VarDecl",
+              "line": 40,
+              "signature": "inline static constexpr std::size_t maximumParameters = std::size_t{1} << 26;",
+              "type": "std::size_t",
+              "default": "std::size_t{1} << 26"
+            },
+            {
+              "name": "cydsp::DenseNetwork::maximumValue",
+              "kind": "VarDecl",
+              "line": 43,
+              "signature": "inline static constexpr float maximumValue = 1e15f;",
+              "type": "float",
+              "default": "1e15f"
+            },
+            {
+              "name": "cydsp::DenseNetwork::load",
+              "kind": "CXXMethodDecl",
+              "line": 46,
+              "signature": "static Status load(std::span<const std::byte>, std::shared_ptr<const DenseNetwork>& result) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "std::span<const std::byte>",
+                  "default": ""
+                },
+                {
+                  "name": "result",
+                  "type": "std::shared_ptr<const DenseNetwork> &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetwork::info",
+              "kind": "CXXMethodDecl",
+              "line": 48,
+              "signature": "const NeuralNetworkInfo& info() const noexcept;",
+              "parameters": [],
+              "returnType": "const NeuralNetworkInfo &",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::DenseNetworkRunner",
+          "kind": "CXXRecordDecl",
+          "line": 66,
+          "signature": "class DenseNetworkRunner;",
+          "members": [
+            {
+              "name": "cydsp::DenseNetworkRunner::DenseNetworkRunner",
+              "kind": "CXXConstructorDecl",
+              "line": 68,
+              "signature": "DenseNetworkRunner();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::~DenseNetworkRunner",
+              "kind": "CXXDestructorDecl",
+              "line": 69,
+              "signature": "~DenseNetworkRunner();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::DenseNetworkRunner",
+              "kind": "CXXConstructorDecl",
+              "line": 70,
+              "signature": "DenseNetworkRunner(DenseNetworkRunner&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "DenseNetworkRunner &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::operator=",
+              "kind": "CXXMethodDecl",
+              "line": 71,
+              "signature": "DenseNetworkRunner& operator=(DenseNetworkRunner&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "DenseNetworkRunner &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "DenseNetworkRunner &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 72,
+              "signature": "Status prepare(std::shared_ptr<const DenseNetwork>, CpuBackend = CpuBackend::automatic) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "std::shared_ptr<const DenseNetwork>",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "CpuBackend",
+                  "default": "CpuBackend::automatic"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::process",
+              "kind": "CXXMethodDecl",
+              "line": 75,
+              "signature": "Status process(std::span<const float> inputs, std::span<float> outputs) noexcept;",
+              "parameters": [
+                {
+                  "name": "inputs",
+                  "type": "std::span<const float>",
+                  "default": ""
+                },
+                {
+                  "name": "outputs",
+                  "type": "std::span<float>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::process",
+              "kind": "CXXMethodDecl",
+              "line": 77,
+              "signature": "Status process(AudioBlock<const float> inputs, AudioBlock<float> outputs) noexcept;",
+              "parameters": [
+                {
+                  "name": "inputs",
+                  "type": "AudioBlock<const float>",
+                  "default": ""
+                },
+                {
+                  "name": "outputs",
+                  "type": "AudioBlock<float>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::info",
+              "kind": "CXXMethodDecl",
+              "line": 79,
+              "signature": "NeuralNetworkInfo info() const noexcept;",
+              "parameters": [],
+              "returnType": "NeuralNetworkInfo",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DenseNetworkRunner::backend",
+              "kind": "CXXMethodDecl",
+              "line": 80,
+              "signature": "CpuBackend backend() const noexcept;",
+              "parameters": [],
+              "returnType": "CpuBackend",
+              "deleted": false
+            }
+          ]
         }
       ]
     },
@@ -8664,7 +9358,7 @@
     },
     {
       "header": "cydsp/processors/BiquadDesign.h",
-      "sha256": "2848621025b597182c8711cddf57b2b96380f132108ea4617b236b2d5afc5f50",
+      "sha256": "602a6f6ab52acf6410392e3bdddfb62e5ceb00924f9c7d5779dc0526f6307306",
       "symbols": [
         {
           "name": "cydsp::BiquadType",
@@ -8802,7 +9496,7 @@
         {
           "name": "cydsp::designShelfBiquad",
           "kind": "FunctionDecl",
-          "line": 106,
+          "line": 123,
           "signature": "CYDSP_ALWAYS_INLINE Status designShelfBiquad(bool high, double sampleRate, double frequency, double slope, double gain, BiquadCoefficients& result) noexcept;",
           "parameters": [
             {
@@ -8840,15 +9534,55 @@
           "deleted": false
         },
         {
+          "name": "cydsp::designResonantShelfBiquad",
+          "kind": "FunctionDecl",
+          "line": 138,
+          "signature": "CYDSP_ALWAYS_INLINE Status designResonantShelfBiquad(bool high, double sampleRate, double frequency, double q, double gain, BiquadCoefficients& result) noexcept;",
+          "parameters": [
+            {
+              "name": "high",
+              "type": "bool",
+              "default": ""
+            },
+            {
+              "name": "sampleRate",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "frequency",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "q",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "gain",
+              "type": "double",
+              "default": ""
+            },
+            {
+              "name": "result",
+              "type": "BiquadCoefficients &",
+              "default": ""
+            }
+          ],
+          "returnType": "Status",
+          "deleted": false
+        },
+        {
           "name": "cydsp::PeakingBiquadDesigner",
           "kind": "CXXRecordDecl",
-          "line": 130,
+          "line": 148,
           "signature": "class PeakingBiquadDesigner;",
           "members": [
             {
               "name": "cydsp::PeakingBiquadDesigner::prepare",
               "kind": "CXXMethodDecl",
-              "line": 132,
+              "line": 150,
               "signature": "CYDSP_ALWAYS_INLINE Status prepare(double sampleRate, double frequencyHz, double q) noexcept;",
               "parameters": [
                 {
@@ -8873,7 +9607,7 @@
             {
               "name": "cydsp::PeakingBiquadDesigner::design",
               "kind": "CXXMethodDecl",
-              "line": 134,
+              "line": 152,
               "signature": "CYDSP_ALWAYS_INLINE Status design(double gainDb, BiquadCoefficients&) const noexcept;",
               "parameters": [
                 {
@@ -8893,7 +9627,7 @@
             {
               "name": "cydsp::PeakingBiquadDesigner::designFor",
               "kind": "CXXMethodDecl",
-              "line": 137,
+              "line": 155,
               "signature": "template <Sample T> [[nodiscard]] Status designFor(double gainDb, BiquadCoefficients& output) const noexcept;",
               "parameters": [
                 {
@@ -8915,7 +9649,7 @@
         {
           "name": "cydsp::prepare",
           "kind": "CXXMethodDecl",
-          "line": 154,
+          "line": 172,
           "signature": "CYDSP_ALWAYS_INLINE Status PeakingBiquadDesigner::prepare(double sampleRate, double frequency, double q) noexcept;",
           "parameters": [
             {
@@ -8940,7 +9674,7 @@
         {
           "name": "cydsp::design",
           "kind": "CXXMethodDecl",
-          "line": 168,
+          "line": 186,
           "signature": "CYDSP_ALWAYS_INLINE Status PeakingBiquadDesigner::design(double gain, BiquadCoefficients& result) const noexcept;",
           "parameters": [
             {
@@ -9411,6 +10145,403 @@
       ]
     },
     {
+      "header": "cydsp/processors/ClipStretch.h",
+      "sha256": "2041b91eae79726ec90c09a68513596b1c2b8148444a35551115a15d425adafa",
+      "symbols": [
+        {
+          "name": "cydsp::ClipStretchMode",
+          "kind": "EnumDecl",
+          "line": 14,
+          "signature": "enum class ClipStretchMode { beats, texture };"
+        },
+        {
+          "name": "cydsp::StretchPoint",
+          "kind": "CXXRecordDecl",
+          "line": 16,
+          "signature": "struct StretchPoint;",
+          "members": [
+            {
+              "name": "cydsp::StretchPoint::sourceFrame",
+              "kind": "FieldDecl",
+              "line": 17,
+              "signature": "double sourceFrame = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::StretchPoint::pitchSemitones",
+              "kind": "FieldDecl",
+              "line": 17,
+              "signature": "double pitchSemitones = 0;",
+              "type": "double",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::StretchTimeline",
+          "kind": "CXXRecordDecl",
+          "line": 21,
+          "signature": "struct StretchTimeline;",
+          "members": [
+            {
+              "name": "cydsp::StretchTimeline::context",
+              "kind": "FieldDecl",
+              "line": 22,
+              "signature": "const void * context = nullptr;",
+              "type": "const void *",
+              "default": "nullptr"
+            },
+            {
+              "name": "cydsp::StretchTimeline::at",
+              "kind": "FieldDecl",
+              "line": 23,
+              "signature": "StretchPoint (*)(const void *, double) noexcept at = nullptr;",
+              "type": "StretchPoint (*)(const void *, double) noexcept",
+              "default": "nullptr"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::StretchAnchor",
+          "kind": "CXXRecordDecl",
+          "line": 25,
+          "signature": "struct StretchAnchor;",
+          "members": [
+            {
+              "name": "cydsp::StretchAnchor::outputFrame",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double outputFrame = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::StretchAnchor::sourceFrame",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double sourceFrame = 0;",
+              "type": "double",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::StretchAnchor::pitchSemitones",
+              "kind": "FieldDecl",
+              "line": 26,
+              "signature": "double pitchSemitones = 0;",
+              "type": "double",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::StretchAnchors",
+          "kind": "CXXRecordDecl",
+          "line": 30,
+          "signature": "class StretchAnchors;",
+          "members": [
+            {
+              "name": "cydsp::StretchAnchors::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 33,
+              "signature": "Status prepare(std::span<const StretchAnchor>) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "std::span<const StretchAnchor>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::StretchAnchors::at",
+              "kind": "CXXMethodDecl",
+              "line": 34,
+              "signature": "StretchPoint at(double outputFrame) const noexcept;",
+              "parameters": [
+                {
+                  "name": "outputFrame",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "StretchPoint",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::StretchAnchors::timeline",
+              "kind": "CXXMethodDecl",
+              "line": 36,
+              "signature": "StretchTimeline timeline() const noexcept;",
+              "parameters": [],
+              "returnType": "StretchTimeline",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::ClipStretchConfig",
+          "kind": "CXXRecordDecl",
+          "line": 41,
+          "signature": "struct ClipStretchConfig;",
+          "members": [
+            {
+              "name": "cydsp::ClipStretchConfig::mode",
+              "kind": "FieldDecl",
+              "line": 42,
+              "signature": "ClipStretchMode mode = ClipStretchMode::beats;",
+              "type": "ClipStretchMode",
+              "default": "ClipStretchMode::beats"
+            },
+            {
+              "name": "cydsp::ClipStretchConfig::minimumSpeed",
+              "kind": "FieldDecl",
+              "line": 45,
+              "signature": "double minimumSpeed = 0.25;",
+              "type": "double",
+              "default": "0.25"
+            },
+            {
+              "name": "cydsp::ClipStretchConfig::maximumSpeed",
+              "kind": "FieldDecl",
+              "line": 45,
+              "signature": "double maximumSpeed = 4;",
+              "type": "double",
+              "default": "4"
+            },
+            {
+              "name": "cydsp::ClipStretchConfig::maximumPitchSemitones",
+              "kind": "FieldDecl",
+              "line": 47,
+              "signature": "double maximumPitchSemitones = 12;",
+              "type": "double",
+              "default": "12"
+            },
+            {
+              "name": "cydsp::ClipStretchConfig::transitionFrames",
+              "kind": "FieldDecl",
+              "line": 49,
+              "signature": "std::size_t transitionFrames = 64;",
+              "type": "std::size_t",
+              "default": "64"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::ClipStretch",
+          "kind": "CXXRecordDecl",
+          "line": 55,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class ClipStretch;",
+          "members": [
+            {
+              "name": "cydsp::ClipStretch::ClipStretch<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 57,
+              "signature": "ClipStretch();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::~ClipStretch<T>",
+              "kind": "CXXDestructorDecl",
+              "line": 58,
+              "signature": "~ClipStretch();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::ClipStretch<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 59,
+              "signature": "ClipStretch(ClipStretch&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "ClipStretch<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::operator=",
+              "kind": "CXXMethodDecl",
+              "line": 60,
+              "signature": "ClipStretch& operator=(ClipStretch&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "ClipStretch<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "ClipStretch<T> &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 62,
+              "signature": "Status prepare(const ProcessSpec& input, std::size_t maximumOutputFrames, const ClipStretchConfig& = {}, CpuBackend = CpuBackend::automatic) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "const ProcessSpec &",
+                  "default": ""
+                },
+                {
+                  "name": "maximumOutputFrames",
+                  "type": "std::size_t",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const ClipStretchConfig &",
+                  "default": "{}"
+                },
+                {
+                  "name": "",
+                  "type": "CpuBackend",
+                  "default": "CpuBackend::automatic"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::prime",
+              "kind": "CXXMethodDecl",
+              "line": 68,
+              "signature": "Status prime(AudioBlock<const T> history, const StretchTimeline&, std::uint64_t outputFirst) noexcept;",
+              "parameters": [
+                {
+                  "name": "history",
+                  "type": "AudioBlock<const T>",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const StretchTimeline &",
+                  "default": ""
+                },
+                {
+                  "name": "outputFirst",
+                  "type": "std::uint64_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::process",
+              "kind": "CXXMethodDecl",
+              "line": 73,
+              "signature": "Status process(AudioBlock<const T> input, AudioBlock<T> output, const StretchTimeline&) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "AudioBlock<const T>",
+                  "default": ""
+                },
+                {
+                  "name": "output",
+                  "type": "AudioBlock<T>",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const StretchTimeline &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::inputNeeded",
+              "kind": "CXXMethodDecl",
+              "line": 76,
+              "signature": "double inputNeeded(const StretchTimeline&, std::uint64_t outputEnd) const noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const StretchTimeline &",
+                  "default": ""
+                },
+                {
+                  "name": "outputEnd",
+                  "type": "std::uint64_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::inputLatency",
+              "kind": "CXXMethodDecl",
+              "line": 79,
+              "signature": "std::size_t inputLatency() const noexcept;",
+              "parameters": [],
+              "returnType": "std::size_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::outputLatency",
+              "kind": "CXXMethodDecl",
+              "line": 82,
+              "signature": "std::size_t outputLatency() const noexcept;",
+              "parameters": [],
+              "returnType": "std::size_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::nextInputFrame",
+              "kind": "CXXMethodDecl",
+              "line": 84,
+              "signature": "std::int64_t nextInputFrame() const noexcept;",
+              "parameters": [],
+              "returnType": "std::int64_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::nextOutputFrame",
+              "kind": "CXXMethodDecl",
+              "line": 85,
+              "signature": "std::uint64_t nextOutputFrame() const noexcept;",
+              "parameters": [],
+              "returnType": "std::uint64_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::reset",
+              "kind": "CXXMethodDecl",
+              "line": 86,
+              "signature": "void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::ClipStretch::backend",
+              "kind": "CXXMethodDecl",
+              "line": 87,
+              "signature": "CpuBackend backend() const noexcept;",
+              "parameters": [],
+              "returnType": "CpuBackend",
+              "deleted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "header": "cydsp/processors/ComplexFft.h",
       "sha256": "6a72d5e849484996fcb0bedf4160bcf7724784bb1ba2e3fc1c4cd218feffd823",
       "symbols": [
@@ -9813,6 +10944,355 @@
               "signature": "std::size_t partitionFrames() const noexcept;",
               "parameters": [],
               "returnType": "std::size_t",
+              "deleted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "cydsp/processors/DelayCell.h",
+      "sha256": "b0e9bca794dc0dc107f31350f78812077eae671d2d1b403b7f663f17794716f0",
+      "symbols": [
+        {
+          "name": "cydsp::DelayState",
+          "kind": "CXXRecordDecl",
+          "line": 11,
+          "signature": "struct DelayState;",
+          "members": [
+            {
+              "name": "cydsp::DelayState::format",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "StateFormat format;",
+              "type": "StateFormat",
+              "default": ""
+            },
+            {
+              "name": "cydsp::DelayState::frames",
+              "kind": "FieldDecl",
+              "line": 13,
+              "signature": "std::uint64_t frames = 0;",
+              "type": "std::uint64_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::DelayCell",
+          "kind": "CXXRecordDecl",
+          "line": 21,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class DelayCell;",
+          "members": [
+            {
+              "name": "cydsp::DelayCell::stateFormat",
+              "kind": "VarDecl",
+              "line": 23,
+              "signature": "inline static constexpr StateFormat stateFormat = {StateKind::delay, statePrecision<T>, 1};",
+              "type": "StateFormat",
+              "default": "{StateKind::delay, statePrecision<T>, 1}"
+            },
+            {
+              "name": "cydsp::DelayCell::memoryFrames",
+              "kind": "CXXMethodDecl",
+              "line": 25,
+              "signature": "static constexpr std::size_t memoryFrames(std::size_t maximumAge) noexcept;",
+              "parameters": [
+                {
+                  "name": "maximumAge",
+                  "type": "std::size_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "std::size_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::attach",
+              "kind": "CXXMethodDecl",
+              "line": 30,
+              "signature": "constexpr Status attach(std::span<T> memory) noexcept;",
+              "parameters": [
+                {
+                  "name": "memory",
+                  "type": "std::span<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::capacity",
+              "kind": "CXXMethodDecl",
+              "line": 38,
+              "signature": "constexpr std::size_t capacity() const noexcept;",
+              "parameters": [],
+              "returnType": "std::size_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::push",
+              "kind": "CXXMethodDecl",
+              "line": 42,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr void push(T input) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "T",
+                  "default": ""
+                }
+              ],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::read",
+              "kind": "CXXMethodDecl",
+              "line": 47,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T read(std::size_t age) const noexcept;",
+              "parameters": [
+                {
+                  "name": "age",
+                  "type": "std::size_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::readLinear",
+              "kind": "CXXMethodDecl",
+              "line": 51,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T readLinear(double age) const noexcept;",
+              "parameters": [
+                {
+                  "name": "age",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::readCubic",
+              "kind": "CXXMethodDecl",
+              "line": 57,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T readCubic(double age) const noexcept;",
+              "parameters": [
+                {
+                  "name": "age",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::readLagrange",
+              "kind": "CXXMethodDecl",
+              "line": 63,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T readLagrange(double age) const noexcept;",
+              "parameters": [
+                {
+                  "name": "age",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::reset",
+              "kind": "CXXMethodDecl",
+              "line": 70,
+              "signature": "constexpr void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::saveState",
+              "kind": "CXXMethodDecl",
+              "line": 76,
+              "signature": "constexpr Status saveState(DelayState& state, std::span<T> samples) const noexcept;",
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": "DelayState &",
+                  "default": ""
+                },
+                {
+                  "name": "samples",
+                  "type": "std::span<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::DelayCell::restoreState",
+              "kind": "CXXMethodDecl",
+              "line": 89,
+              "signature": "constexpr Status restoreState(const DelayState& state, std::span<const T> samples) noexcept;",
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": "const DelayState &",
+                  "default": ""
+                },
+                {
+                  "name": "samples",
+                  "type": "std::span<const T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::AllPassCell",
+          "kind": "CXXRecordDecl",
+          "line": 116,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class AllPassCell;",
+          "members": [
+            {
+              "name": "cydsp::AllPassCell::memoryFrames",
+              "kind": "CXXMethodDecl",
+              "line": 119,
+              "signature": "static constexpr std::size_t memoryFrames(std::size_t maximumDelay) noexcept;",
+              "parameters": [
+                {
+                  "name": "maximumDelay",
+                  "type": "std::size_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "std::size_t",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::attach",
+              "kind": "CXXMethodDecl",
+              "line": 122,
+              "signature": "constexpr Status attach(std::span<T> memory) noexcept;",
+              "parameters": [
+                {
+                  "name": "memory",
+                  "type": "std::span<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::next",
+              "kind": "CXXMethodDecl",
+              "line": 126,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T next(T input, std::size_t delay, double feedback) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "T",
+                  "default": ""
+                },
+                {
+                  "name": "delay",
+                  "type": "std::size_t",
+                  "default": ""
+                },
+                {
+                  "name": "feedback",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::nextLinear",
+              "kind": "CXXMethodDecl",
+              "line": 131,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T nextLinear(T input, double delay, double feedback) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "T",
+                  "default": ""
+                },
+                {
+                  "name": "delay",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "feedback",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::nextCubic",
+              "kind": "CXXMethodDecl",
+              "line": 136,
+              "signature": "CYDSP_ALWAYS_INLINE constexpr T nextCubic(T input, double delay, double feedback) noexcept;",
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": "T",
+                  "default": ""
+                },
+                {
+                  "name": "delay",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "feedback",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "T",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::line",
+              "kind": "CXXMethodDecl",
+              "line": 141,
+              "signature": "constexpr DelayCell<T>& line() noexcept;",
+              "parameters": [],
+              "returnType": "DelayCell<T> &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::line",
+              "kind": "CXXMethodDecl",
+              "line": 144,
+              "signature": "constexpr const DelayCell<T>& line() const noexcept;",
+              "parameters": [],
+              "returnType": "const DelayCell<T> &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::AllPassCell::reset",
+              "kind": "CXXMethodDecl",
+              "line": 147,
+              "signature": "constexpr void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
               "deleted": false
             }
           ]
@@ -19208,6 +20688,325 @@
       ]
     },
     {
+      "header": "cydsp/processors/VariableSpeedPlayer.h",
+      "sha256": "0e94cd986ac8f9af3f2502890502670c5768bef95825396c972cb6638a6970fd",
+      "symbols": [
+        {
+          "name": "cydsp::WindowReader",
+          "kind": "CXXRecordDecl",
+          "line": 10,
+          "signature": "template <Sample T> struct WindowReader;",
+          "members": [
+            {
+              "name": "cydsp::WindowReader::context",
+              "kind": "FieldDecl",
+              "line": 11,
+              "signature": "void * context = nullptr;",
+              "type": "void *",
+              "default": "nullptr"
+            },
+            {
+              "name": "cydsp::WindowReader::read",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "Status (*)(void *, std::int64_t, AudioBlock<T>) noexcept read = nullptr;",
+              "type": "Status (*)(void *, std::int64_t, AudioBlock<T>) noexcept",
+              "default": "nullptr"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::VariableSpeedConfig",
+          "kind": "CXXRecordDecl",
+          "line": 14,
+          "signature": "struct VariableSpeedConfig;",
+          "members": [
+            {
+              "name": "cydsp::VariableSpeedConfig::maximumSourceRate",
+              "kind": "FieldDecl",
+              "line": 16,
+              "signature": "double maximumSourceRate = 192000;",
+              "type": "double",
+              "default": "192000"
+            },
+            {
+              "name": "cydsp::VariableSpeedConfig::maximumSpeed",
+              "kind": "FieldDecl",
+              "line": 16,
+              "signature": "double maximumSpeed = 8;",
+              "type": "double",
+              "default": "8"
+            },
+            {
+              "name": "cydsp::VariableSpeedConfig::transitionFrames",
+              "kind": "FieldDecl",
+              "line": 18,
+              "signature": "std::size_t transitionFrames = 0;",
+              "type": "std::size_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::VariableSpeedPlayer",
+          "kind": "CXXRecordDecl",
+          "line": 25,
+          "signature": "template <Sample T> requires(!std::is_const_v<T>) class VariableSpeedPlayer;",
+          "members": [
+            {
+              "name": "cydsp::VariableSpeedPlayer::slowestKept",
+              "kind": "VarDecl",
+              "line": 28,
+              "signature": "inline static constexpr double slowestKept = 0.3;",
+              "type": "double",
+              "default": "0.3"
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::fastestKept",
+              "kind": "VarDecl",
+              "line": 28,
+              "signature": "inline static constexpr double fastestKept = 3;",
+              "type": "double",
+              "default": "3"
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::VariableSpeedPlayer<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 29,
+              "signature": "VariableSpeedPlayer();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::~VariableSpeedPlayer<T>",
+              "kind": "CXXDestructorDecl",
+              "line": 30,
+              "signature": "~VariableSpeedPlayer();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::VariableSpeedPlayer<T>",
+              "kind": "CXXConstructorDecl",
+              "line": 31,
+              "signature": "VariableSpeedPlayer(VariableSpeedPlayer&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "VariableSpeedPlayer<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::operator=",
+              "kind": "CXXMethodDecl",
+              "line": 32,
+              "signature": "VariableSpeedPlayer& operator=(VariableSpeedPlayer&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "VariableSpeedPlayer<T> &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "VariableSpeedPlayer<T> &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 33,
+              "signature": "Status prepare(const ProcessSpec& output, const VariableSpeedConfig& = {}, CpuBackend = CpuBackend::automatic) noexcept;",
+              "parameters": [
+                {
+                  "name": "output",
+                  "type": "const ProcessSpec &",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const VariableSpeedConfig &",
+                  "default": "{}"
+                },
+                {
+                  "name": "",
+                  "type": "CpuBackend",
+                  "default": "CpuBackend::automatic"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::setSource",
+              "kind": "CXXMethodDecl",
+              "line": 39,
+              "signature": "Status setSource(const WindowReader<T>&, double sourceRate) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const WindowReader<T> &",
+                  "default": ""
+                },
+                {
+                  "name": "sourceRate",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::jump",
+              "kind": "CXXMethodDecl",
+              "line": 42,
+              "signature": "Status jump(double frame) noexcept;",
+              "parameters": [
+                {
+                  "name": "frame",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::start",
+              "kind": "CXXMethodDecl",
+              "line": 44,
+              "signature": "Status start(double frame, double speed) noexcept;",
+              "parameters": [
+                {
+                  "name": "frame",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "speed",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::stop",
+              "kind": "CXXMethodDecl",
+              "line": 46,
+              "signature": "Status stop(double frame) noexcept;",
+              "parameters": [
+                {
+                  "name": "frame",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::setLoop",
+              "kind": "CXXMethodDecl",
+              "line": 48,
+              "signature": "Status setLoop(double first, double end) noexcept;",
+              "parameters": [
+                {
+                  "name": "first",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "end",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::clearLoop",
+              "kind": "CXXMethodDecl",
+              "line": 49,
+              "signature": "void clearLoop() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::process",
+              "kind": "CXXMethodDecl",
+              "line": 52,
+              "signature": "Status process(double speed, bool keepPitch, AudioBlock<T> output) noexcept;",
+              "parameters": [
+                {
+                  "name": "speed",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "keepPitch",
+                  "type": "bool",
+                  "default": ""
+                },
+                {
+                  "name": "output",
+                  "type": "AudioBlock<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::position",
+              "kind": "CXXMethodDecl",
+              "line": 54,
+              "signature": "double position() const noexcept;",
+              "parameters": [],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::speed",
+              "kind": "CXXMethodDecl",
+              "line": 55,
+              "signature": "double speed() const noexcept;",
+              "parameters": [],
+              "returnType": "double",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::reset",
+              "kind": "CXXMethodDecl",
+              "line": 57,
+              "signature": "void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::VariableSpeedPlayer::backend",
+              "kind": "CXXMethodDecl",
+              "line": 58,
+              "signature": "CpuBackend backend() const noexcept;",
+              "parameters": [],
+              "returnType": "CpuBackend",
+              "deleted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "header": "cydsp/spatial/AcousticPaths.h",
       "sha256": "5a7f03a4d2ccaa963c56b26b9f12a76a2e43c7d3fc2e2a9588ab79c53bc42497",
       "symbols": [
@@ -28166,6 +29965,839 @@
                 }
               ],
               "returnType": "Status",
+              "deleted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "header": "cydsp/synthesis/SoundModel.h",
+      "sha256": "b8b87d1e6b8137d03a003331c34220672c540ec57fe57964840086576b1f0a1a",
+      "symbols": [
+        {
+          "name": "cydsp::SoundModelString",
+          "kind": "CXXRecordDecl",
+          "line": 10,
+          "signature": "struct SoundModelString;",
+          "members": [
+            {
+              "name": "cydsp::SoundModelString::gain",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "float gain = 0.999f;",
+              "type": "float",
+              "default": "0.999f"
+            },
+            {
+              "name": "cydsp::SoundModelString::pole",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "float pole = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelString::zero",
+              "kind": "FieldDecl",
+              "line": 12,
+              "signature": "float zero = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelString::order",
+              "kind": "FieldDecl",
+              "line": 13,
+              "signature": "int order = 1;",
+              "type": "int",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelString::dispersion",
+              "kind": "FieldDecl",
+              "line": 15,
+              "signature": "float dispersion = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelString::stages",
+              "kind": "FieldDecl",
+              "line": 16,
+              "signature": "int stages = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelString::Dip",
+              "kind": "CXXRecordDecl",
+              "line": 18,
+              "signature": "struct Dip;",
+              "members": [
+                {
+                  "name": "cydsp::SoundModelString::Dip::hz",
+                  "kind": "FieldDecl",
+                  "line": 19,
+                  "signature": "float hz = 0;",
+                  "type": "float",
+                  "default": "0"
+                },
+                {
+                  "name": "cydsp::SoundModelString::Dip::q",
+                  "kind": "FieldDecl",
+                  "line": 19,
+                  "signature": "float q = 1;",
+                  "type": "float",
+                  "default": "1"
+                },
+                {
+                  "name": "cydsp::SoundModelString::Dip::db",
+                  "kind": "FieldDecl",
+                  "line": 19,
+                  "signature": "float db = 0;",
+                  "type": "float",
+                  "default": "0"
+                }
+              ]
+            },
+            {
+              "name": "cydsp::SoundModelString::dips",
+              "kind": "FieldDecl",
+              "line": 21,
+              "signature": "std::vector<Dip> dips;",
+              "type": "std::vector<Dip>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelString::start",
+              "kind": "FieldDecl",
+              "line": 22,
+              "signature": "int start = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelString::excitationDb",
+              "kind": "FieldDecl",
+              "line": 24,
+              "signature": "std::vector<float> excitationDb;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelString::bodyEdges",
+              "kind": "FieldDecl",
+              "line": 24,
+              "signature": "std::vector<float> bodyEdges;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelString::bodyDb",
+              "kind": "FieldDecl",
+              "line": 24,
+              "signature": "std::vector<float> bodyDb;",
+              "type": "std::vector<float>",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundModelZone",
+          "kind": "CXXRecordDecl",
+          "line": 27,
+          "signature": "struct SoundModelZone;",
+          "members": [
+            {
+              "name": "cydsp::SoundModelZone::rootNote",
+              "kind": "FieldDecl",
+              "line": 28,
+              "signature": "int rootNote = 60;",
+              "type": "int",
+              "default": "60"
+            },
+            {
+              "name": "cydsp::SoundModelZone::f0",
+              "kind": "FieldDecl",
+              "line": 29,
+              "signature": "float f0 = 261.63f;",
+              "type": "float",
+              "default": "261.63f"
+            },
+            {
+              "name": "cydsp::SoundModelZone::velocity",
+              "kind": "FieldDecl",
+              "line": 29,
+              "signature": "float velocity = 0.8f;",
+              "type": "float",
+              "default": "0.8f"
+            },
+            {
+              "name": "cydsp::SoundModelZone::gain",
+              "kind": "FieldDecl",
+              "line": 29,
+              "signature": "float gain = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelZone::frameSeconds",
+              "kind": "FieldDecl",
+              "line": 32,
+              "signature": "float frameSeconds = 0.01f;",
+              "type": "float",
+              "default": "0.01f"
+            },
+            {
+              "name": "cydsp::SoundModelZone::frames",
+              "kind": "FieldDecl",
+              "line": 33,
+              "signature": "int frames = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::keyFrames",
+              "kind": "FieldDecl",
+              "line": 34,
+              "signature": "std::vector<int> keyFrames;",
+              "type": "std::vector<int>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::inharmonicity",
+              "kind": "FieldDecl",
+              "line": 37,
+              "signature": "float inharmonicity = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::ratios",
+              "kind": "FieldDecl",
+              "line": 38,
+              "signature": "std::vector<float> ratios;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::onset",
+              "kind": "FieldDecl",
+              "line": 39,
+              "signature": "float onset = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::string",
+              "kind": "FieldDecl",
+              "line": 40,
+              "signature": "SoundModelString string;",
+              "type": "SoundModelString",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::harmonicCount",
+              "kind": "FieldDecl",
+              "line": 42,
+              "signature": "int harmonicCount = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::harmonics",
+              "kind": "FieldDecl",
+              "line": 43,
+              "signature": "std::vector<float> harmonics;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::bandCount",
+              "kind": "FieldDecl",
+              "line": 45,
+              "signature": "int bandCount = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::noiseEdges",
+              "kind": "FieldDecl",
+              "line": 46,
+              "signature": "std::vector<float> noiseEdges;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::noise",
+              "kind": "FieldDecl",
+              "line": 46,
+              "signature": "std::vector<float> noise;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::pitchCents",
+              "kind": "FieldDecl",
+              "line": 47,
+              "signature": "std::vector<float> pitchCents;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::stereoFrames",
+              "kind": "FieldDecl",
+              "line": 51,
+              "signature": "std::vector<int> stereoFrames;",
+              "type": "std::vector<int>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::partialLeft",
+              "kind": "FieldDecl",
+              "line": 52,
+              "signature": "std::vector<float> partialLeft;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::partialRight",
+              "kind": "FieldDecl",
+              "line": 52,
+              "signature": "std::vector<float> partialRight;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::phaseCos",
+              "kind": "FieldDecl",
+              "line": 52,
+              "signature": "std::vector<float> phaseCos;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::phaseSin",
+              "kind": "FieldDecl",
+              "line": 52,
+              "signature": "std::vector<float> phaseSin;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::noiseLeft",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "std::vector<float> noiseLeft;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::noiseRight",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "std::vector<float> noiseRight;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::noiseCoherence",
+              "kind": "FieldDecl",
+              "line": 53,
+              "signature": "std::vector<float> noiseCoherence;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::headLeft",
+              "kind": "FieldDecl",
+              "line": 56,
+              "signature": "std::vector<float> headLeft;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::headRight",
+              "kind": "FieldDecl",
+              "line": 56,
+              "signature": "std::vector<float> headRight;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::headPhase",
+              "kind": "FieldDecl",
+              "line": 56,
+              "signature": "std::vector<float> headPhase;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::headRate",
+              "kind": "FieldDecl",
+              "line": 57,
+              "signature": "float headRate = 48000;",
+              "type": "float",
+              "default": "48000"
+            },
+            {
+              "name": "cydsp::SoundModelZone::headFade",
+              "kind": "FieldDecl",
+              "line": 58,
+              "signature": "int headFade = 0;",
+              "type": "int",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelZone::attack",
+              "kind": "FieldDecl",
+              "line": 60,
+              "signature": "std::vector<float> attack;",
+              "type": "std::vector<float>",
+              "default": ""
+            },
+            {
+              "name": "cydsp::SoundModelZone::attackRate",
+              "kind": "FieldDecl",
+              "line": 61,
+              "signature": "float attackRate = 48000;",
+              "type": "float",
+              "default": "48000"
+            },
+            {
+              "name": "cydsp::SoundModelZone::attackGain",
+              "kind": "FieldDecl",
+              "line": 61,
+              "signature": "float attackGain = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelZone::loopStart",
+              "kind": "FieldDecl",
+              "line": 63,
+              "signature": "int loopStart = -1;",
+              "type": "int",
+              "default": "-1"
+            },
+            {
+              "name": "cydsp::SoundModelZone::loopEnd",
+              "kind": "FieldDecl",
+              "line": 63,
+              "signature": "int loopEnd = -1;",
+              "type": "int",
+              "default": "-1"
+            },
+            {
+              "name": "cydsp::SoundModelZone::release",
+              "kind": "FieldDecl",
+              "line": 65,
+              "signature": "int release = -1;",
+              "type": "int",
+              "default": "-1"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundModel",
+          "kind": "CXXRecordDecl",
+          "line": 68,
+          "signature": "class SoundModel;",
+          "members": [
+            {
+              "name": "cydsp::SoundModel::create",
+              "kind": "CXXMethodDecl",
+              "line": 72,
+              "signature": "static Status create(std::vector<SoundModelZone> zones, std::shared_ptr<const SoundModel>& result) noexcept;",
+              "parameters": [
+                {
+                  "name": "zones",
+                  "type": "std::vector<SoundModelZone>",
+                  "default": ""
+                },
+                {
+                  "name": "result",
+                  "type": "std::shared_ptr<const SoundModel> &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModel::zones",
+              "kind": "CXXMethodDecl",
+              "line": 74,
+              "signature": "std::span<const SoundModelZone> zones() const noexcept;",
+              "parameters": [],
+              "returnType": "std::span<const SoundModelZone>",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModel::partials",
+              "kind": "CXXMethodDecl",
+              "line": 78,
+              "signature": "std::size_t partials() const noexcept;",
+              "parameters": [],
+              "returnType": "std::size_t",
+              "deleted": false
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundModelSettings",
+          "kind": "CXXRecordDecl",
+          "line": 87,
+          "signature": "struct SoundModelSettings;",
+          "members": [
+            {
+              "name": "cydsp::SoundModelSettings::harmonics",
+              "kind": "FieldDecl",
+              "line": 88,
+              "signature": "float harmonics = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::noise",
+              "kind": "FieldDecl",
+              "line": 88,
+              "signature": "float noise = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::attack",
+              "kind": "FieldDecl",
+              "line": 88,
+              "signature": "float attack = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::brightness",
+              "kind": "FieldDecl",
+              "line": 89,
+              "signature": "float brightness = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::formant",
+              "kind": "FieldDecl",
+              "line": 90,
+              "signature": "float formant = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::inharmonicity",
+              "kind": "FieldDecl",
+              "line": 91,
+              "signature": "float inharmonicity = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::pitchCurve",
+              "kind": "FieldDecl",
+              "line": 92,
+              "signature": "float pitchCurve = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::speed",
+              "kind": "FieldDecl",
+              "line": 93,
+              "signature": "float speed = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::releaseSeconds",
+              "kind": "FieldDecl",
+              "line": 94,
+              "signature": "float releaseSeconds = -1;",
+              "type": "float",
+              "default": "-1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::noisePitch",
+              "kind": "FieldDecl",
+              "line": 95,
+              "signature": "float noisePitch = 0;",
+              "type": "float",
+              "default": "0"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::attackPitch",
+              "kind": "FieldDecl",
+              "line": 96,
+              "signature": "float attackPitch = 1;",
+              "type": "float",
+              "default": "1"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::velocityDb",
+              "kind": "FieldDecl",
+              "line": 97,
+              "signature": "float velocityDb = 24;",
+              "type": "float",
+              "default": "24"
+            },
+            {
+              "name": "cydsp::SoundModelSettings::velocityBrightness",
+              "kind": "FieldDecl",
+              "line": 98,
+              "signature": "float velocityBrightness = 3;",
+              "type": "float",
+              "default": "3"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundModelVoiceConfig",
+          "kind": "CXXRecordDecl",
+          "line": 100,
+          "signature": "struct SoundModelVoiceConfig;",
+          "members": [
+            {
+              "name": "cydsp::SoundModelVoiceConfig::maximumPartials",
+              "kind": "FieldDecl",
+              "line": 101,
+              "signature": "std::size_t maximumPartials = 96;",
+              "type": "std::size_t",
+              "default": "96"
+            },
+            {
+              "name": "cydsp::SoundModelVoiceConfig::seed",
+              "kind": "FieldDecl",
+              "line": 102,
+              "signature": "std::uint32_t seed = 0;",
+              "type": "std::uint32_t",
+              "default": "0"
+            }
+          ]
+        },
+        {
+          "name": "cydsp::SoundModelVoice",
+          "kind": "CXXRecordDecl",
+          "line": 106,
+          "signature": "class SoundModelVoice;",
+          "members": [
+            {
+              "name": "cydsp::SoundModelVoice::controlFrames",
+              "kind": "VarDecl",
+              "line": 109,
+              "signature": "inline static constexpr std::size_t controlFrames = 32;",
+              "type": "std::size_t",
+              "default": "32"
+            },
+            {
+              "name": "cydsp::SoundModelVoice::SoundModelVoice",
+              "kind": "CXXConstructorDecl",
+              "line": 110,
+              "signature": "SoundModelVoice();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::~SoundModelVoice",
+              "kind": "CXXDestructorDecl",
+              "line": 111,
+              "signature": "~SoundModelVoice();",
+              "parameters": [],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::SoundModelVoice",
+              "kind": "CXXConstructorDecl",
+              "line": 112,
+              "signature": "SoundModelVoice(SoundModelVoice&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "SoundModelVoice &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::operator=",
+              "kind": "CXXMethodDecl",
+              "line": 113,
+              "signature": "SoundModelVoice& operator=(SoundModelVoice&&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "SoundModelVoice &&",
+                  "default": ""
+                }
+              ],
+              "returnType": "SoundModelVoice &",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::prepare",
+              "kind": "CXXMethodDecl",
+              "line": 114,
+              "signature": "Status prepare(double sampleRate, const SoundModelVoiceConfig& = {}, CpuBackend = CpuBackend::automatic) noexcept;",
+              "parameters": [
+                {
+                  "name": "sampleRate",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const SoundModelVoiceConfig &",
+                  "default": "{}"
+                },
+                {
+                  "name": "",
+                  "type": "CpuBackend",
+                  "default": "CpuBackend::automatic"
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::start",
+              "kind": "CXXMethodDecl",
+              "line": 118,
+              "signature": "Status start(const SoundModel&, const SoundModelSettings&, double note, double velocity) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const SoundModel &",
+                  "default": ""
+                },
+                {
+                  "name": "",
+                  "type": "const SoundModelSettings &",
+                  "default": ""
+                },
+                {
+                  "name": "note",
+                  "type": "double",
+                  "default": ""
+                },
+                {
+                  "name": "velocity",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::release",
+              "kind": "CXXMethodDecl",
+              "line": 120,
+              "signature": "void release() noexcept;",
+              "parameters": [],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::setSettings",
+              "kind": "CXXMethodDecl",
+              "line": 122,
+              "signature": "Status setSettings(const SoundModelSettings&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const SoundModelSettings &",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::setModel",
+              "kind": "CXXMethodDecl",
+              "line": 124,
+              "signature": "void setModel(const SoundModel&) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "const SoundModel &",
+                  "default": ""
+                }
+              ],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::setPitchRatio",
+              "kind": "CXXMethodDecl",
+              "line": 125,
+              "signature": "Status setPitchRatio(double) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "double",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::setPartialLimit",
+              "kind": "CXXMethodDecl",
+              "line": 127,
+              "signature": "void setPartialLimit(std::size_t) noexcept;",
+              "parameters": [
+                {
+                  "name": "",
+                  "type": "std::size_t",
+                  "default": ""
+                }
+              ],
+              "returnType": "void",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::render",
+              "kind": "CXXMethodDecl",
+              "line": 131,
+              "signature": "template <Sample T> requires(!std::is_const_v<T>) [[nodiscard]] Status render(AudioBlock<T> output) noexcept;",
+              "parameters": [
+                {
+                  "name": "output",
+                  "type": "AudioBlock<T>",
+                  "default": ""
+                }
+              ],
+              "returnType": "Status",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::active",
+              "kind": "CXXMethodDecl",
+              "line": 132,
+              "signature": "bool active() const noexcept;",
+              "parameters": [],
+              "returnType": "bool",
+              "deleted": false
+            },
+            {
+              "name": "cydsp::SoundModelVoice::reset",
+              "kind": "CXXMethodDecl",
+              "line": 133,
+              "signature": "void reset() noexcept;",
+              "parameters": [],
+              "returnType": "void",
               "deleted": false
             }
           ]

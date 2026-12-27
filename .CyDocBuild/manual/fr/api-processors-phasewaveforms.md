@@ -4,7 +4,7 @@ title: PhaseWaveforms
 description: Sinus, triangle, scie et impulsion PolyBLEP sans état, pour une phase gérée par l’appelant.
 section: Référence API
 kind: api
-order: 1161
+order: 1166
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::wrapPhase

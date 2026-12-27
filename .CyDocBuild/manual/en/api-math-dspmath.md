@@ -4,7 +4,7 @@ title: DspMath
 description: Decibel conversion, polynomial evaluation, lookup tables and smoothed control values.
 section: API reference
 kind: api
-order: 1121
+order: 1122
 revision: 1
 parent: api-math
 symbol: cydsp::decibelsToGain

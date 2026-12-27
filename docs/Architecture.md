@@ -511,6 +511,40 @@ unless the client enables fast-math or FMA contraction. Saved states carry named
 a `StateFormat`; the format version changes when a field changes meaning.
 [Guide](SamplePrimitives.fr.md), [reference voice](../examples/ReferenceVoice.h).
 
+## Clip playback, sound models and dense networks
+
+**Reading between samples.** ClipStretch and VariableSpeedPlayer share `detail::MovingSinc`: a
+windowed sinc of 16 crossings on each side, in a table of 512 phases, whose cutoff follows the
+speed. It costs more than a four-point curve and keeps aliasing far lower
+([measurements](Measurements.md)). A whole position at speed 1 copies the source.
+
+**ClipStretch.** The sound is first stretched at its own pitch, then read faster or slower.
+`beats` cuts it at attacks found over all channels together and plays each slice as it is.
+`texture` overlaps long windows with one random phase per bin, the same for every channel. The
+timeline is read on a fixed grid that starts at prime(), hence outputs that do not depend on
+the blocks.
+
+**VariableSpeedPlayer.** Each way through the source is a head. Every change starts a second
+head and crossfades. When the pitch is kept, two grains follow each other, the second one placed
+where it best continues the first.
+
+**SoundAnalyzer.** The rise of the spectrum gives attacks and a novelty curve. A tempo is
+accepted only when the curve repeats at it over the whole sound; otherwise there is none. Notes
+are folded onto twelve classes after estimating the tuning, then compared with 24 keys.
+
+**SoundModel.** create() checks every table once, so that voices check none. A voice works in
+steps of 32 frames, whatever the blocks: at each step it reads the tables, sets the amplitude
+ramps and the frequency of four phasors per partial, and adds noise shaped by an FFT. What
+depends only on the settings is cached until they change. The string is a loop of its own:
+`Waveguide` lacks the loss shelf, the body cuts and the choice of the first harmonics that a
+model describes.
+
+**DenseNetwork.** Weights are stored input by input. A layer is a bias plus rows added in order,
+either for all outputs of one frame or for all frames of one output: the sums are the same bit
+for bit, and the runner takes the way with fewer rows to add. `detail/DenseKernels.h` holds
+three kernels written once for all vector widths, without FMA. The tanh is a quotient of
+polynomials within 4e-7 of the exact value; sigmoid and silu derive from it.
+
 ## Prepared automation and nonlinear quality
 
 `PeakingBiquadDesigner` prepares the sample rate, frequency and Q once, then designs

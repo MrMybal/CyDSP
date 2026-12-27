@@ -4,7 +4,7 @@ title: CyDSP
 description: Tous les modules DSP publics au moyen d’un seul include.
 section: Référence API
 kind: api
-order: 1120
+order: 1121
 sourceRevision: 1
 parent: api
 ---

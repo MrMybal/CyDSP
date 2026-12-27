@@ -4,7 +4,7 @@ title: EchoCanceller
 description: Independent microphone NLMS paths with aligned mono reference and linked double-talk gating.
 section: API reference
 kind: api
-order: 1143
+order: 1148
 revision: 1
 parent: api-processors
 symbol: cydsp::EchoCanceller

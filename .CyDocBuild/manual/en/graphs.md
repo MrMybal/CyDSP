@@ -4,7 +4,7 @@ title: DSP graphs and latency compensation
 description: Connect prepared processors, explicit sidechains and retained transitions.
 section: Realtime integration
 kind: guide
-order: 33
+order: 36
 revision: 4
 previous: integration
 next: troubleshooting

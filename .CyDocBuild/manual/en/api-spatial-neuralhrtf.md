@@ -4,7 +4,7 @@ title: NeuralHrtf
 description: Experimental native directional HRTF field and prepared binaural renderer.
 section: API reference
 kind: api
-order: 1180
+order: 1186
 revision: 1
 parent: api-spatial
 symbol: cydsp::neuralHrtfMaxSections

@@ -4,7 +4,7 @@ title: Wavetable
 description: Prepared harmonic-band tables and block-selected antialiasing oscillator banks.
 section: API reference
 kind: api
-order: 1195
+order: 1202
 revision: 1
 parent: api-synthesis
 symbol: cydsp::Wavetable

@@ -4,7 +4,7 @@ title: Licence et notices des composants
 description: Conserver la MIT CyDSP et les notices des composants numériques adaptés.
 section: Référence / Aide et limites
 kind: guide
-order: 42
+order: 45
 sourceRevision: 2
 previous: limits
 next:

@@ -4,7 +4,7 @@ title: Hilbert
 description: Matched-delay FIR quadrature signals for analytic-signal processing.
 section: API reference
 kind: api
-order: 1150
+order: 1155
 revision: 1
 parent: api-processors
 symbol: cydsp::HilbertTransform

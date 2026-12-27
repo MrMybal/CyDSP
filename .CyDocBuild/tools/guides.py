@@ -3,7 +3,7 @@ PAGES=[]
 def add(id,en_title,fr_title,en_desc,fr_desc,parent,en,fr,revision=1):
     PAGES.append(dict(id=id,title=(en_title,fr_title),description=(en_desc,fr_desc),parent=parent,body=(en.strip(),fr.strip()),revision=revision))
 
-add('overview','CyDSP 0.6.0','CyDSP 0.6.0','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
+add('overview','CyDSP 0.7.0','CyDSP 0.7.0','Choose and combine numerical audio processors.','Choisir et assembler les traitements audio numériques.',None,r'''
 ## What you can build {#purpose}
 
 CyDSP is a C++20 audio digital signal processing library. Use its float/double processors in an effect, synthesizer, DAW, game or audio engine. It supplies filters, dynamics, convolution, spectral processing, synthesis, sampling, analysis, restoration and 3D sound through prepared storage and a common planar API.
@@ -30,7 +30,7 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 
 CyDSP processes in-memory audio. Your application supplies the audio callback, stream ownership and surrounding services. CyAudioCore is one project using its public API. You can link CyDSP directly into another application.
 
-Version 0.6.0 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
+Version 0.7.0 is in development. [Platform and model limits](doc:limits) distinguish available algorithms from targets requiring execution validation. Keep the [MIT and component notices](doc:licensing) with redistributed software.
 ''',r'''
 ## Ce que vous pouvez construire {#purpose}
 
@@ -58,8 +58,8 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
-La version 0.6.0 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
-''',revision=5)
+La version 0.7.0 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
+''',revision=6)
 
 add('installation','Build and link CyDSP','Compiler et lier CyDSP','Build the static libraries and use their CMake targets.','Compiler les bibliothèques statiques et utiliser leurs cibles CMake.','overview',r'''
 ## Requirements {#requirements}
@@ -91,14 +91,14 @@ Production builds create static libraries; native tests and measurements are opt
 Point `CMAKE_PREFIX_PATH` at the absolute install prefix. After defining the application's target:
 
 ```cmake
-find_package(CyDSP 0.6.0 CONFIG REQUIRED)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.5.0.** Version 0.6.0 moves the filter designs and the exponential envelope into the headers, and adds fields to `DspNode`. Request `CyDSP 0.6.0` in `find_package`: a request for 0.5 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
+**Upgrading from 0.6.0.** Version 0.7.0 only adds processors; existing calls stay the same. Request `CyDSP 0.7.0` in `find_package`: a request for 0.6 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
 
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
 
@@ -132,18 +132,18 @@ Les builds de production créent des bibliothèques statiques ; tests natifs et 
 Faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation absolu. Après définition de la cible de l’application :
 
 ```cmake
-find_package(CyDSP 0.6.0 CONFIG REQUIRED)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
 
-**Mise à jour depuis la 0.5.0.** La version 0.6.0 déplace la conception des filtres et l’enveloppe exponentielle dans les en-têtes, et ajoute des champs à `DspNode`. Demandez `CyDSP 0.6.0` dans `find_package` : une demande en 0.5 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
+**Mise à jour depuis la 0.6.0.** La version 0.7.0 ajoute seulement des processeurs ; les appels existants ne changent pas. Demandez `CyDSP 0.7.0` dans `find_package` : une demande en 0.6 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=7)
+''',revision=8)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -575,6 +575,8 @@ Call `PreparedBiquad::setCoefficients` when the design changes, not at every sam
 
 `PreparedBiquad`, `BiquadCell` and the designs of `BiquadDesign.h` are complete in the headers. A program that uses only the sample-level primitives does not link the library.
 
+`designShelfBiquad` takes a slope up to 1, without a bump. `designResonantShelfBiquad` takes a Q: 0.707 is the slope 1, and a higher Q raises the response beside the frequency.
+
 Avoid calling `Biquad::process` with one-frame blocks: each call validates the buffers again. Your program compiles the cell with its own options; fast-math or FMA contraction can change its last bits.
 
 ## Automation and alternatives {#alternatives}
@@ -624,6 +626,8 @@ Appelez `PreparedBiquad::setCoefficients` quand le réglage change, pas à chaqu
 
 `PreparedBiquad`, `BiquadCell` et les conceptions de `BiquadDesign.h` sont complets dans les en-têtes. Un programme qui n’utilise que les primitives par échantillon ne lie pas la bibliothèque.
 
+`designShelfBiquad` prend une pente d’au plus 1, sans bosse. `designResonantShelfBiquad` prend un Q : 0,707 correspond à la pente 1, et un Q plus grand relève la réponse près de la fréquence.
+
 Évitez d’appeler `Biquad::process` avec des blocs d’une seule frame : chaque appel revalide les buffers. Votre programme compile la cellule avec ses propres options ; `fast-math` ou la contraction FMA peuvent changer ses derniers bits.
 
 ## Automation et autres filtres {#alternatives}
@@ -633,7 +637,7 @@ SmoothedBiquad et SmoothedBiquadCascade fondent des banques stables. Une nouvell
 `Fir` multiplie l’échantillon courant par `h[0]` sans ajouter de latence de bloc. AVX2 et AVX-512 traitent des groupes de 16 échantillons par canal. Le découpage du flux en blocs peut modifier les derniers bits. Utilisez une tolérance numérique pour comparer les rendus obtenus avec différentes tailles de bloc.
 
 `TptFilter` et `LadderFilter` proposent des filtres à variables d’état et en échelle. `LinkwitzRiley` sépare les bandes en double précision même pour un signal `float`. La [conception des filtres](doc:filter-design) couvre les familles d’ordre élevé et les bandes FIR complémentaires. Le retard de groupe d’un IIR dépend de la fréquence.
-''',revision=4)
+''',revision=5)
 
 add('filter-design','Filter design and multiband banks','Conception des filtres et banques multibandes','Prepare higher-order IIR, linear/minimum-phase FIR and splits.','Préparer IIR d’ordre élevé, FIR linéaires/minimales et séparations.','filters',r'''
 ## IIR families {#iir}
@@ -741,6 +745,31 @@ Interpolation quality and the allowed read range are separate. Keep positions in
 MultiTapDelay routes up to 4096 input/output taps within prepared channel/delay capacity. Delay is in frames. setTaps crossfades complete configurations; editing during transition returns transition_in_progress. Fading readers avoids the pitch glide of continuously moving a delay read head.
 
 DelayEffect deliberately modulates read position for flanger, vibrato and wow/flutter; choose delay/depth/rate/mix rather than relying on a mode name as a hidden preset. See [effects](doc:effects). A changing physical propagation delay already produces Doppler: avoid applying the same pitch change twice.
+
+## Delays inside your loop {#cells}
+
+`DelayCell` is one channel of delay on memory that you own, for a loop that needs each output before the next input, such as a feedback network. It gives the values of CircularHistory at the same ages. Age 0 is the last sample pushed.
+
+```cpp
+#include <cydsp/CyDSP.h>
+#include <vector>
+struct ModulatedEcho {
+    std::vector<float> memory;
+    cydsp::DelayCell<float> line;
+    cydsp::Status prepare(std::size_t longest) { // Allocates.
+        memory.resize(cydsp::DelayCell<float>::memoryFrames(longest));
+        return line.attach(memory);
+    }
+    // age: from 2 to the longest one.
+    float next(float input, double age, float feedback) noexcept {
+        const auto delayed = line.readCubic(age - 1);
+        line.push(input + feedback * delayed);
+        return delayed;
+    }
+};
+```
+
+`readLinear` accepts ages from 0, the cubic reads from 1. Here the read comes before the push, hence `age - 1`, and 2 as the shortest age. Nothing is checked at each sample. `AllPassCell` is a Schroeder all-pass whose delay may move at every sample. In a long loop, work on a local copy of the cell: the copy uses the same memory. Both are complete in the headers.
 ''',r'''
 ## Historique partagé {#history}
 
@@ -753,7 +782,32 @@ Qualité d’interpolation et plage de lecture autorisée sont distinctes. Garde
 MultiTapDelay route jusqu’à 4096 taps entrée/sortie dans les capacités de canaux/retards préparées. Le retard est en frames. setTaps fond des configurations complètes ; une édition pendant la transition retourne transition_in_progress. Le fondu entre lecteurs évite le glissement de hauteur d’une tête déplacée en continu.
 
 DelayEffect module volontairement la position pour flanger, vibrato et wow/flutter ; réglez délai/profondeur/vitesse/mix sans considérer le mode comme un preset caché. Consultez les [effets](doc:effects). Un retard de propagation physique variable produit déjà du Doppler : évitez d’appliquer deux fois la même variation de hauteur.
-''')
+
+## Retards dans votre boucle {#cells}
+
+`DelayCell` est un canal de retard sur une mémoire qui vous appartient, pour une boucle qui a besoin de chaque sortie avant l’entrée suivante, comme un réseau à rétroaction. Il donne les valeurs de CircularHistory aux mêmes âges. L’âge 0 est le dernier échantillon écrit.
+
+```cpp
+#include <cydsp/CyDSP.h>
+#include <vector>
+struct ModulatedEcho {
+    std::vector<float> memory;
+    cydsp::DelayCell<float> line;
+    cydsp::Status prepare(std::size_t longest) { // Alloue.
+        memory.resize(cydsp::DelayCell<float>::memoryFrames(longest));
+        return line.attach(memory);
+    }
+    // age : de 2 au plus long.
+    float next(float input, double age, float feedback) noexcept {
+        const auto delayed = line.readCubic(age - 1);
+        line.push(input + feedback * delayed);
+        return delayed;
+    }
+};
+```
+
+`readLinear` accepte les âges à partir de 0, les lectures cubiques à partir de 1. Ici, la lecture précède l’écriture, d’où `age - 1`, et 2 comme âge le plus court. Rien n’est vérifié à chaque échantillon. `AllPassCell` est un passe-tout de Schroeder dont le retard peut bouger à chaque échantillon. Dans une longue boucle, travaillez sur une copie locale de la cellule : elle utilise la même mémoire. Les deux sont complets dans les en-têtes.
+''',revision=2)
 
 add('effects','Delay and modulation effects','Effets de délai et modulation','Configure chorus, phaser, echoes, flanger and amplitude modulation.','Configurer chorus, phaser, échos, flanger et modulation d’amplitude.','delay',r'''
 ## Select behavior and capacity {#configure}
@@ -1073,6 +1127,132 @@ setLoop utilise `[first,end)` avec fondu optionnel ; 0/0 désactive la boucle. P
 `render(position, ratio, mode, output, inside)` choisit le mip une fois par bloc, écrit tous les canaux et avance la position possédée par l’appelant. Les sorties supplémentaires répètent le dernier canal source. Les lectures au-delà de la fin deviennent nulles et avancent encore. inside compte le préfixe lu avant la fin. Les requêtes invalides préservent position/sortie. L’application gère fin de sample et ordonnancement des voix d’instrument.
 ''')
 
+add('playback','Clip stretching and variable speed','Étirement de clips et vitesse variable','Stretch drums and textures, or play a sound at any speed.','Étirer batteries et textures, ou lire un son à toute vitesse.','sampling',r'''
+## Which one {#which}
+
+| Need | Use |
+| --- | --- |
+| A drum loop at another tempo, sharp attacks | `ClipStretch`, `beats` |
+| A pad or a noise, up to very long stretches | `ClipStretch`, `texture` |
+| A melody, a voice, a full mix | `TimeStretch`, in the optional `CyDSP::Stretch` |
+| A turntable: speed that changes, stops, goes backwards | `VariableSpeedPlayer` |
+| A note of a sampler | [SampleData](doc:sampling) |
+
+## Stretch a clip {#stretch}
+
+You describe the way through the source: which source frame each output frame plays, and its transposition. `StretchAnchors` makes it out of points; a function of yours can do it too. The source never goes back.
+
+```cpp
+#include <array>
+#include <cydsp/CyDSP.h>
+struct DrumClip {
+    cydsp::StretchAnchors anchors;
+    cydsp::ClipStretch<float> stretch;
+    cydsp::Status prepare(const cydsp::ProcessSpec& input, std::size_t maximumOutput) {
+        // Two bars of source at 100 BPM played at 120 BPM, at 48 kHz.
+        const std::array<cydsp::StretchAnchor, 2> points{{{0, 0, 0}, {192000, 230400, 0}}};
+        auto status = anchors.prepare(points);
+        if (status != cydsp::Status::ok) return status;
+        cydsp::ClipStretchConfig config;
+        config.mode = cydsp::ClipStretchMode::beats;
+        config.minimumSpeed = 0.5;
+        config.maximumSpeed = 2;
+        return stretch.prepare(input, maximumOutput, config);
+    }
+};
+```
+
+To start or to jump, call `prime` with the source frames that begin `inputLatency()` before the target. Then, for each block, give `process` the source frames up to `inputNeeded`. If they are not there yet, it returns `would_block` and nothing changes. Past the end of the source, give silence.
+
+All channels are cut or turned together, so a surround image stays in place. The output does not depend on the block sizes. `texture` is not transparent, even at normal speed.
+
+## Play at any speed {#speed}
+
+`VariableSpeedPlayer` asks your `WindowReader` for the frames it needs, forwards or backwards, in any order. This function runs on the audio thread: it must not block or allocate, and it writes silence outside the sound.
+
+```cpp
+#include <cydsp/CyDSP.h>
+// A decoded sound, kept alive by the host.
+cydsp::Status readWindow(void* context, std::int64_t first,
+                         cydsp::AudioBlock<float> into) noexcept {
+    const auto& sound = *static_cast<const cydsp::AudioBlock<const float>*>(context);
+    for (std::size_t ch = 0; ch < into.channels(); ++ch)
+        for (std::size_t i = 0; i < into.frames(); ++i) {
+            const auto at = first + std::int64_t(i);
+            const bool inside = at >= 0 && at < std::int64_t(sound.frames());
+            into.channel(ch)[i] = inside ? sound.channel(ch)[std::size_t(at)] : 0.f;
+        }
+    return cydsp::Status::ok;
+}
+```
+
+Give it with `setSource`, then call `process(speed, keepPitch, output)` for each block. The speed goes from one block's value to the next one's across the block. At speed 1 and at the rate of the source, the output is the source, sample for sample. `jump`, `setLoop` and any change of reading crossfade, 3 ms by default.
+
+With `keepPitch`, the pitch is kept forwards between 0.3 and 3 times the speed; elsewhere it follows the speed, as on a turntable. An attack may then move by up to 10 ms at speeds near 1, and 25 ms at speed 1.5. Playing at another speed costs more than a four-point interpolation, because it filters what would alias: see the [measurements](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
+''',r'''
+## Lequel choisir {#which}
+
+| Besoin | Utilisez |
+| --- | --- |
+| Une boucle de batterie à un autre tempo, attaques nettes | `ClipStretch`, `beats` |
+| Une nappe ou un bruit, jusqu’à de très longs étirements | `ClipStretch`, `texture` |
+| Une mélodie, une voix, un mix complet | `TimeStretch`, dans `CyDSP::Stretch`, optionnel |
+| Une platine : la vitesse change, s’arrête, repart en arrière | `VariableSpeedPlayer` |
+| Une note d’échantillonneur | [SampleData](doc:sampling) |
+
+## Étirer un clip {#stretch}
+
+Vous décrivez le chemin dans la source : quelle frame de la source chaque frame de sortie joue, et sa transposition. `StretchAnchors` le construit à partir de points ; une fonction de votre programme convient aussi. La source ne revient jamais en arrière.
+
+```cpp
+#include <array>
+#include <cydsp/CyDSP.h>
+struct DrumClip {
+    cydsp::StretchAnchors anchors;
+    cydsp::ClipStretch<float> stretch;
+    cydsp::Status prepare(const cydsp::ProcessSpec& input, std::size_t maximumOutput) {
+        // Deux mesures à 100 BPM jouées à 120 BPM, à 48 kHz.
+        const std::array<cydsp::StretchAnchor, 2> points{{{0, 0, 0}, {192000, 230400, 0}}};
+        auto status = anchors.prepare(points);
+        if (status != cydsp::Status::ok) return status;
+        cydsp::ClipStretchConfig config;
+        config.mode = cydsp::ClipStretchMode::beats;
+        config.minimumSpeed = 0.5;
+        config.maximumSpeed = 2;
+        return stretch.prepare(input, maximumOutput, config);
+    }
+};
+```
+
+Pour démarrer ou sauter, appelez `prime` avec les frames de la source qui commencent `inputLatency()` avant la cible. Donnez ensuite à `process`, pour chaque bloc, les frames de la source jusqu’à `inputNeeded`. Si elles manquent, il renvoie `would_block` et rien ne change. Après la fin de la source, donnez du silence.
+
+Tous les canaux sont coupés ou tournés ensemble : une image surround reste en place. La sortie ne dépend pas de la taille des blocs. `texture` n’est pas transparent, même à vitesse normale.
+
+## Lire à toute vitesse {#speed}
+
+`VariableSpeedPlayer` demande à votre `WindowReader` les frames nécessaires, en avant ou en arrière, dans n’importe quel ordre. Cette fonction s’exécute sur le thread audio : elle ne doit ni bloquer ni allouer, et elle écrit du silence en dehors du son.
+
+```cpp
+#include <cydsp/CyDSP.h>
+// Un son décodé, que l’hôte garde en vie.
+cydsp::Status readWindow(void* context, std::int64_t first,
+                         cydsp::AudioBlock<float> into) noexcept {
+    const auto& sound = *static_cast<const cydsp::AudioBlock<const float>*>(context);
+    for (std::size_t ch = 0; ch < into.channels(); ++ch)
+        for (std::size_t i = 0; i < into.frames(); ++i) {
+            const auto at = first + std::int64_t(i);
+            const bool inside = at >= 0 && at < std::int64_t(sound.frames());
+            into.channel(ch)[i] = inside ? sound.channel(ch)[std::size_t(at)] : 0.f;
+        }
+    return cydsp::Status::ok;
+}
+```
+
+Donnez-la avec `setSource`, puis appelez `process(vitesse, hauteurGardée, sortie)` à chaque bloc. La vitesse passe de la valeur d’un bloc à celle du suivant au cours du bloc. À la vitesse 1 et au taux de la source, la sortie est la source, échantillon pour échantillon. `jump`, `setLoop` et tout changement de lecture passent par un fondu, de 3 ms par défaut.
+
+Avec `keepPitch`, la hauteur est gardée en avant entre 0,3 et 3 fois la vitesse ; ailleurs, elle suit la vitesse, comme sur une platine. Une attaque peut alors bouger de 10 ms au plus près de la vitesse 1, et de 25 ms à la vitesse 1,5. Lire à une autre vitesse coûte plus qu’une interpolation à quatre points, car le lecteur filtre ce qui se replierait : voir les [mesures](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
+''')
+
 add('granular','Sample and live granulation','Granulation de samples et du direct','Schedule bounded grains and reproducible clouds.','Planifier des grains bornés et des nuages reproductibles.','synthesis',r'''
 ## Sample grains {#sample}
 
@@ -1163,6 +1343,150 @@ ContactExciter produit une excitation mono d’impact/glissement/roulement/arche
 Les demi-sinus d’impact conservent l’impulsion discrète demandée avant le bloqueur DC à 20 Hz. Le glissement utilise un état de bristle borné ; l’archet ajoute une friction de Stribeck et peut recevoir la vitesse de surface du résonateur. Le roulement déclenche des micro-contacts sur les aspérités. reset(seed) rend les textures reproductibles. Le gain convertit les grandeurs physiques en niveau audio. Aucun moteur de collisions ni solveur de solides n’est créé.
 ''')
 
+add('sound-models','Recorded notes as sound models','Notes enregistrées en modèles sonores','Play an instrument from tables of partials and noise.','Jouer un instrument depuis des tables de partiels et de bruit.','synthesis',r'''
+## What a model holds {#model}
+
+A `SoundModel` describes recorded notes by their parts instead of their samples: the level of each partial over time, the noise by bands, the pitch curve, and the first moments of the recording. Each note is a `SoundModelZone`. You can then change the pitch, the brightness, the duration or the noise separately.
+
+CyDSP plays models. It neither makes them out of recordings nor reads their files: that belongs to your application or to a library above CyDSP.
+
+`SoundModel::create` checks every table once. False data returns `invalid_argument`. The model never changes afterwards, and any number of voices on any threads can share it.
+
+```cpp
+#include <cmath>
+#include <cydsp/CyDSP.h>
+#include <memory>
+#include <vector>
+// A plain decaying note: ten partials, two seconds, one row each 10 ms.
+cydsp::Status makeModel(std::shared_ptr<const cydsp::SoundModel>& model) {
+    cydsp::SoundModelZone zone;
+    zone.rootNote = 57;
+    zone.f0 = 220;
+    zone.frames = 200;
+    zone.harmonicCount = 10;
+    for (int row = 0; row < zone.frames; ++row)
+        for (int k = 1; k <= zone.harmonicCount; ++k)
+            zone.harmonics.push_back(float(0.2 / k * std::exp(-0.02 * k * row)));
+    return cydsp::SoundModel::create({zone}, model);
+}
+```
+
+## Play it {#voice}
+
+One `SoundModelVoice` plays one note. Prepare as many voices as your polyphony, each with its own `seed` so that their noises differ. The voice borrows the model: keep it alive until the note ends.
+
+- `start(model, settings, note, velocity)` blends the zones around that note and velocity.
+- `release()` ends a looped or held note, over `releaseSeconds` or as recorded.
+- `setSettings` and `setPitchRatio` act while the note plays, without a click. They are read every 32 frames, whatever the blocks.
+- `setPartialLimit` lightens the load at any time: partials are most of the cost.
+- `render` writes one or two channels. `active()` tells when the note has ended.
+
+A zone may describe a plucked string instead of partials: a loop with its losses, its stiffness and its body. The [compiled example](https://github.com/MrMybal/CyDSP/blob/main/examples/InstrumentModels.cpp) is a complete 16-voice instrument.
+''',r'''
+## Ce que contient un modèle {#model}
+
+Un `SoundModel` décrit des notes enregistrées par leurs éléments et non par leurs échantillons : le niveau de chaque partiel au cours du temps, le bruit par bandes, la courbe de hauteur et les premiers instants de l’enregistrement. Chaque note est une `SoundModelZone`. On peut alors changer séparément la hauteur, la brillance, la durée ou le bruit.
+
+CyDSP joue les modèles. Il ne les crée pas à partir d’enregistrements et ne lit pas leurs fichiers : c’est le rôle de votre application ou d’une bibliothèque au-dessus de CyDSP.
+
+`SoundModel::create` vérifie chaque table une fois. Des données fausses renvoient `invalid_argument`. Le modèle ne change plus ensuite, et toutes les voix, sur tous les threads, peuvent le partager.
+
+```cpp
+#include <cmath>
+#include <cydsp/CyDSP.h>
+#include <memory>
+#include <vector>
+// Une simple note qui décroît : dix partiels, deux secondes, une ligne toutes les 10 ms.
+cydsp::Status makeModel(std::shared_ptr<const cydsp::SoundModel>& model) {
+    cydsp::SoundModelZone zone;
+    zone.rootNote = 57;
+    zone.f0 = 220;
+    zone.frames = 200;
+    zone.harmonicCount = 10;
+    for (int row = 0; row < zone.frames; ++row)
+        for (int k = 1; k <= zone.harmonicCount; ++k)
+            zone.harmonics.push_back(float(0.2 / k * std::exp(-0.02 * k * row)));
+    return cydsp::SoundModel::create({zone}, model);
+}
+```
+
+## Le jouer {#voice}
+
+Un `SoundModelVoice` joue une note. Préparez autant de voix que votre polyphonie, chacune avec sa propre `seed` pour que leurs bruits diffèrent. La voix emprunte le modèle : gardez-le en vie jusqu’à la fin de la note.
+
+- `start(modèle, réglages, note, vélocité)` mélange les zones autour de cette note et de cette vélocité.
+- `release()` termine une note tenue ou en boucle, en `releaseSeconds` ou comme à l’enregistrement.
+- `setSettings` et `setPitchRatio` agissent pendant la note, sans clic. Ils sont lus toutes les 32 frames, quels que soient les blocs.
+- `setPartialLimit` allège le calcul à tout moment : les partiels en sont la plus grande part.
+- `render` écrit un ou deux canaux. `active()` indique quand la note est finie.
+
+Une zone peut décrire une corde pincée au lieu de partiels : une boucle avec ses pertes, sa raideur et son corps. L’[exemple compilé](https://github.com/MrMybal/CyDSP/blob/main/examples/InstrumentModels.cpp) est un instrument complet à 16 voix.
+''')
+
+add('neural-networks','Small neural networks','Petits réseaux de neurones','Load trained dense layers and run them in real time.','Charger des couches denses entraînées et les calculer en temps réel.','synthesis',r'''
+## Load a network {#load}
+
+`DenseNetwork` holds dense layers, each with an activation: linear, relu, leakyRelu, tanh, sigmoid, softsign or silu. `load` reads it from memory; your application reads the file. Recurrent and convolution layers are not available.
+
+The data carries a version, its size and a checksum. A truncated or damaged file, sizes that do not match, or weights that are not numbers are refused, and the previous network stays.
+
+```cpp
+#include <cydsp/CyDSP.h>
+#include <memory>
+#include <span>
+cydsp::Status loadEffect(std::span<const std::byte> file, cydsp::DenseNetworkRunner& runner) {
+    std::shared_ptr<const cydsp::DenseNetwork> network;
+    auto status = cydsp::DenseNetwork::load(file, network);
+    if (status != cydsp::Status::ok) return status;
+    // 32 inputs, one output: what this effect was trained for.
+    if (network->info().inputs != 32 || network->info().outputs != 1)
+        return cydsp::Status::channel_mismatch;
+    return runner.prepare(network);
+}
+```
+
+`info()` announces the cost before you run anything: multiplications and activations per frame, and memory per runner.
+
+To export a trained network, use `pack()` in [dense_reference.py](https://github.com/MrMybal/CyDSP/blob/main/tests/data/neural/dense_reference.py). The format is described in `DenseNetwork.h`.
+
+## Run it {#run}
+
+Weights are shared; each voice or thread has its own `DenseNetworkRunner`. After `prepare`, no call allocates. `process` takes one frame, or a block where each channel is one input or output. Both give identical values, on every processor. Use blocks when the outputs do not feed the inputs: a long block costs up to three times less per frame.
+
+Values that are not numbers are refused. Outputs are always finite.
+''',r'''
+## Charger un réseau {#load}
+
+`DenseNetwork` contient des couches denses, chacune avec une activation : linear, relu, leakyRelu, tanh, sigmoid, softsign ou silu. `load` le lit depuis la mémoire ; votre application lit le fichier. Les couches récurrentes et de convolution ne sont pas disponibles.
+
+Les données portent une version, leur taille et une somme de contrôle. Un fichier tronqué ou abîmé, des tailles incohérentes ou des poids qui ne sont pas des nombres sont refusés, et le réseau précédent reste en place.
+
+```cpp
+#include <cydsp/CyDSP.h>
+#include <memory>
+#include <span>
+cydsp::Status loadEffect(std::span<const std::byte> file, cydsp::DenseNetworkRunner& runner) {
+    std::shared_ptr<const cydsp::DenseNetwork> network;
+    auto status = cydsp::DenseNetwork::load(file, network);
+    if (status != cydsp::Status::ok) return status;
+    // 32 entrées, une sortie : ce pour quoi cet effet a été entraîné.
+    if (network->info().inputs != 32 || network->info().outputs != 1)
+        return cydsp::Status::channel_mismatch;
+    return runner.prepare(network);
+}
+```
+
+`info()` annonce le coût avant tout calcul : multiplications et activations par frame, et mémoire par instance.
+
+Pour exporter un réseau entraîné, utilisez `pack()` dans [dense_reference.py](https://github.com/MrMybal/CyDSP/blob/main/tests/data/neural/dense_reference.py). Le format est décrit dans `DenseNetwork.h`.
+
+## Le calculer {#run}
+
+Les poids sont partagés ; chaque voix ou thread a son propre `DenseNetworkRunner`. Après `prepare`, aucun appel n’alloue. `process` prend une frame, ou un bloc dont chaque canal est une entrée ou une sortie. Les deux donnent des valeurs identiques, sur tous les processeurs. Utilisez des blocs quand les sorties ne nourrissent pas les entrées : un long bloc coûte jusqu’à trois fois moins par frame.
+
+Les valeurs qui ne sont pas des nombres sont refusées. Les sorties sont toujours finies.
+''')
+
 add('pitch','Pitch, duration and formants','Hauteur, durée et formants','Choose delay-head, spectral or optional stretch processing.','Choisir le traitement à têtes de délai, spectral ou Stretch optionnel.','overview',r'''
 ## Select an engine {#engines}
 
@@ -1243,6 +1567,29 @@ ConstantQAnalyzer uses direct variable-length Hann-windowed complex projections.
 MusicalAnalyzer uses FFT-accelerated YIN for monophonic pitch/confidence, plus onset, tempo/beat, chroma, MFCC and key estimates. Choose N large enough for the minimum pitch; analysis starts after N samples. Key classes are 0=C through 11=B. Tempo, attacks and tonal key are heuristic and need confidence gating. A noexcept callback can receive completed features; it follows the same allocation-free owner contract as processing.
 
 Call `MusicalAnalyzer::setCallback` after each successful `prepare`. An unprepared analyzer ignores the call and a new preparation clears the previous callback.
+
+## Tempo and key of a whole sound {#whole-sound}
+
+`SoundAnalyzer` takes a sound in pieces of any size, on a worker thread, then answers for all of it. MusicalAnalyzer above follows a live signal instead.
+
+```cpp
+#include <algorithm>
+#include <atomic>
+#include <cydsp/CyDSP.h>
+cydsp::Status analyzeSound(cydsp::AudioBlock<const float> sound, double sampleRate,
+                           const std::atomic<bool>& cancel, cydsp::SoundAnalysis& result) {
+    cydsp::SoundAnalyzer<float> analyzer;
+    auto status = analyzer.prepare({sampleRate, 4096, sound.channels()}, sound.frames());
+    for (std::size_t at = 0; status == cydsp::Status::ok && at < sound.frames(); at += 4096) {
+        if (cancel) return cydsp::Status::would_block;
+        const auto count = std::min<std::size_t>(4096, sound.frames() - at);
+        status = analyzer.process(sound.subBlock(at, count));
+    }
+    return status == cydsp::Status::ok ? analyzer.analyze(result, &cancel) : status;
+}
+```
+
+`bpm` is 0 when the sound has no steady tempo: noise, a held chord, irregular hits. `firstBeat` is in frames. `halfConfidence` and `doubleConfidence` tell whether half or twice the tempo would fit too, so that you can offer them. `attacks()` lists the attacks in order, with their strength. The key comes with the tuning in cents. The tempo is looked for from 60 to 200 BPM unless you choose another range of at least an octave and a half.
 ''',r'''
 ## Spectre et unités des bandes {#spectrum}
 
@@ -1259,7 +1606,30 @@ ConstantQAnalyzer utilise des projections complexes directes à fenêtres Hann d
 MusicalAnalyzer utilise YIN accéléré par FFT pour hauteur/confiance monophoniques, puis attaques, tempo/battements, chroma, MFCC et tonalité. Choisissez N assez grand pour la hauteur minimale ; l’analyse commence après N échantillons. Les classes tonales vont de 0=do à 11=si. Tempo, attaques et tonalité sont heuristiques et exigent un contrôle de confiance. Un callback noexcept reçoit les caractéristiques complètes ; il suit le même contrat de propriétaire et d’absence d’allocation que le traitement.
 
 Appelez `MusicalAnalyzer::setCallback` après chaque `prepare` réussi. Un analyseur non préparé ignore cet appel et une nouvelle préparation efface le callback précédent.
-''',revision=2)
+
+## Tempo et tonalité d’un son entier {#whole-sound}
+
+`SoundAnalyzer` reçoit un son par morceaux de toute taille, sur un thread de travail, puis répond pour l’ensemble. MusicalAnalyzer, ci-dessus, suit au contraire un signal en direct.
+
+```cpp
+#include <algorithm>
+#include <atomic>
+#include <cydsp/CyDSP.h>
+cydsp::Status analyzeSound(cydsp::AudioBlock<const float> sound, double sampleRate,
+                           const std::atomic<bool>& cancel, cydsp::SoundAnalysis& result) {
+    cydsp::SoundAnalyzer<float> analyzer;
+    auto status = analyzer.prepare({sampleRate, 4096, sound.channels()}, sound.frames());
+    for (std::size_t at = 0; status == cydsp::Status::ok && at < sound.frames(); at += 4096) {
+        if (cancel) return cydsp::Status::would_block;
+        const auto count = std::min<std::size_t>(4096, sound.frames() - at);
+        status = analyzer.process(sound.subBlock(at, count));
+    }
+    return status == cydsp::Status::ok ? analyzer.analyze(result, &cancel) : status;
+}
+```
+
+`bpm` vaut 0 quand le son n’a pas de tempo régulier : bruit, accord tenu, coups irréguliers. `firstBeat` est en frames. `halfConfidence` et `doubleConfidence` indiquent si la moitié ou le double du tempo conviendrait aussi, pour pouvoir les proposer. `attacks()` donne les attaques dans l’ordre, avec leur force. La tonalité est accompagnée de l’accord en cents. Le tempo est cherché entre 60 et 200 BPM, sauf si vous choisissez une autre plage d’au moins une octave et demie.
+''',revision=3)
 
 add('diagnostics','Responses and measurement signals','Réponses et signaux de mesure','Measure phase, coherence, distortion, sweeps and IR decay.','Mesurer phase, cohérence, distorsion, sweeps et décroissance d’IR.','analysis',r'''
 ## Frequency and distortion measurements {#response}
@@ -1795,7 +2165,7 @@ add('limits','Platforms, capacities and model limits','Plateformes, capacités e
 | Windows x86 | MSVC runtime coverage with an SSE2 baseline. |
 | ARM32 | Compatibility path. Double-precision kernels can fall back to scalar. Execution remains to be checked for this revision. |
 
-The Linux results above predate version 0.6.0, except for the graph and channel-layout tests, which also ran on Linux x64. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
+The Linux results above predate version 0.6.0, except for the tests of graphs, channel layouts and of the processors added in 0.7.0, which also ran on Linux x64. Build for the target ABI and measure performance with your content, backend, quality settings and block sizes.
 
 ## Prepared capacities {#capacities}
 
@@ -1826,7 +2196,7 @@ The optional [SADIE II selection](doc:sofa#bundled) carries its own Apache-2.0 d
 | Windows x86 | Exécution sous MSVC avec SSE2 comme minimum requis. |
 | ARM32 | Mode de compatibilité. Les noyaux en double précision peuvent utiliser le calcul scalaire. L’exécution reste à vérifier pour cette révision. |
 
-Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour les tests des graphes et des formats de canaux, exécutés aussi sous Linux x64. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
+Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour les tests des graphes, des formats de canaux et des processeurs ajoutés dans la 0.7.0, exécutés aussi sous Linux x64. Compilez pour l’ABI cible et mesurez les performances avec vos contenus, votre backend, vos réglages de qualité et vos tailles de bloc.
 
 ## Capacités préparées {#capacities}
 
@@ -1843,7 +2213,7 @@ Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour l
 ## Interpréter les modèles {#models}
 
 La [sélection SADIE II optionnelle](doc:sofa#bundled) possède sa propre licence de données Apache-2.0. L’adaptation à l’auditeur et les droits des autres banques relèvent de l’application. Binaural analytique, diffraction sur écran mince, transferts de pièces, physique des contacts et estimations musicales sont des modèles réduits/heuristiques. True peak et sonie ne sont pas présentés comme des produits broadcast certifiés. L’annulation d’écho est linéaire et exige horloges/référence alignées. Choisissez les limites de chaque configuration et évaluez des contenus réalistes sans extrapoler depuis un signal synthétique unique.
-''',revision=5)
+''',revision=6)
 
 add('licensing','License and component notices','Licence et notices des composants','Retain CyDSP MIT and the notices for adapted numerical components.','Conserver la MIT CyDSP et les notices des composants numériques adaptés.','overview',r'''
 ## CyDSP {#license}
@@ -1911,7 +2281,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Installed package:
-find_package(CyDSP 0.6.0 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 A separately configured game build may enable HrtfAssets alone and consume decoded caches without either file-format reader.
@@ -2068,7 +2438,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Depuis un paquet installé :
-find_package(CyDSP 0.6.0 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 Une compilation distincte pour le jeu peut activer seulement HrtfAssets et charger les caches décodés sans aucun lecteur de format.
@@ -2207,7 +2577,7 @@ python scripts/make_hrtf_colab.py reconstruit le couple notebook/paquet source. 
 
 Ce sont des budgets de filtres expérimentaux, pas des modes de qualité publics du renderer C++ ni des ratios de vitesse audio CPU mesurés. Présenter les erreurs spectrales sur grilles logarithmique et linéaire, les bandes graves/aiguës et l’ITD. Une meilleure moyenne ne garantit pas une amélioration à chaque fréquence. Le renderer SOFA mesuré reste disponible ; cette procédure ne revendique pas de qualité d’écoute, de phase complète ou d’auditeur inconnu.
 
-''',revision=4)
+''',revision=5)
 
 # Original HOA/analytic-HRIR additions; paired public anchors.
 for page in PAGES:

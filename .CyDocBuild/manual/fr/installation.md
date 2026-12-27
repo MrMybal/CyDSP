@@ -5,7 +5,7 @@ description: Compiler les bibliothèques statiques et utiliser leurs cibles CMak
 section: Bien démarrer
 kind: guide
 order: 1
-sourceRevision: 7
+sourceRevision: 8
 previous: overview
 next: quickstart
 parent: overview
@@ -40,14 +40,14 @@ Les builds de production créent des bibliothèques statiques ; tests natifs et 
 Faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation absolu. Après définition de la cible de l’application :
 
 ```cmake
-find_package(CyDSP 0.6.0 CONFIG REQUIRED)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
 
-**Mise à jour depuis la 0.5.0.** La version 0.6.0 déplace la conception des filtres et l’enveloppe exponentielle dans les en-têtes, et ajoute des champs à `DspNode`. Demandez `CyDSP 0.6.0` dans `find_package` : une demande en 0.5 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
+**Mise à jour depuis la 0.6.0.** La version 0.7.0 ajoute seulement des processeurs ; les appels existants ne changent pas. Demandez `CyDSP 0.7.0` dans `find_package` : une demande en 0.6 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
 
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 

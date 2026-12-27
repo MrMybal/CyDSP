@@ -4,7 +4,7 @@ title: BiquadDesign
 description: Biquad, peaking and shelf designs complete in the header, usable without the library.
 section: API reference
 kind: api
-order: 1135
+order: 1138
 revision: 1
 parent: api-processors
 symbol: cydsp::BiquadType
@@ -100,6 +100,25 @@ Use the declared inputs and returned type with the module contract below; getter
 | `sampleRate` | `double` | — | Frequency in Hz; use the supported sample-rate/Nyquist range. |
 | `frequency` | `double` | — | Frequency in Hz; use the supported sample-rate/Nyquist range. |
 | `slope` | `double` | — | Value/configuration in the declared type; apply the linked module contract. |
+| `gain` | `double` | — | Linear amplitude multiplier; follow the processor bounds and mixing law. |
+| `result` | `BiquadCoefficients &` | — | Mutable reference; inspect the declaration and guide for output/state ownership. |
+
+Return: `Status` — Check Status; ok reports success.
+
+## `designResonantShelfBiquad` {#symbol-designresonantshelfbiquad}
+
+```cpp
+CYDSP_ALWAYS_INLINE Status designResonantShelfBiquad(bool high, double sampleRate, double frequency, double q, double gain, BiquadCoefficients& result) noexcept;
+```
+
+Use the declared inputs and returned type with the module contract below; getters do not synchronize access.
+
+| Parameter | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `high` | `bool` | — | Explicit true/false option or predicate. |
+| `sampleRate` | `double` | — | Frequency in Hz; use the supported sample-rate/Nyquist range. |
+| `frequency` | `double` | — | Frequency in Hz; use the supported sample-rate/Nyquist range. |
+| `q` | `double` | — | Positive finite filter quality factor. |
 | `gain` | `double` | — | Linear amplitude multiplier; follow the processor bounds and mixing law. |
 | `result` | `BiquadCoefficients &` | — | Mutable reference; inspect the declaration and guide for output/state ownership. |
 

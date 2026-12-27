@@ -4,7 +4,7 @@ title: AudioLayout
 description: Convert between planar blocks and frame-major interleaved spans without allocation.
 section: API reference
 kind: api
-order: 1112
+order: 1113
 revision: 1
 parent: api-core
 symbol: cydsp::interleave

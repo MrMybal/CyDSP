@@ -4,7 +4,7 @@ title: SincInterpolator
 description: Prepared windowed-sinc interpolation for fractional positions.
 section: API reference
 kind: api
-order: 1168
+order: 1173
 revision: 1
 parent: api-processors
 symbol: cydsp::SincInterpolator

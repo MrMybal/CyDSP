@@ -1,4 +1,6 @@
 #define CYDSP_ISA_UNIT 1
+#define CYDSP_DENSE_X86 128
+#include "detail/DenseKernels.h"
 #include "detail/Scalar.h"
 #include "detail/VectorTable.h"
 #include <immintrin.h>
@@ -404,6 +406,7 @@ void fftStageF64(double* data, const double* weights, std::size_t count, std::si
 const VectorTable& sse2Table() noexcept {
     static constexpr VectorTable table{
         CpuBackend::sse2,
+        {addRowsF32, tanhF32, rampF32},
         {multiplyF32, complexMacF32, butterflyF32, copyF32, scaleF32, addScaledF32, fillF32, dotF32,
          biquadBankF32, gainChainF32, fftStageF32},
         {multiplyF64, complexMacF64, butterflyF64, copyF64, scaleF64, addScaledF64, fillF64, dotF64,

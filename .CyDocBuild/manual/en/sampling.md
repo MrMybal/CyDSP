@@ -7,7 +7,7 @@ kind: guide
 order: 23
 revision: 1
 previous: synthesis
-next: granular
+next: playback
 parent: synthesis
 ---
 

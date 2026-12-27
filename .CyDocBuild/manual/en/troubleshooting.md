@@ -4,7 +4,7 @@ title: Troubleshooting
 description: Diagnose shape, silence, latency, streaming and spatial issues.
 section: Reference / Help and limits
 kind: guide
-order: 40
+order: 43
 revision: 2
 previous: graphs
 next:

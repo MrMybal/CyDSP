@@ -4,7 +4,7 @@ title: Biquad
 description: Biquad multicanal préparé et cellule pour boucles par échantillon.
 section: Référence API
 kind: api
-order: 1132
+order: 1135
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Biquad

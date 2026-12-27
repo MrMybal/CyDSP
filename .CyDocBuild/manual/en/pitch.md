@@ -4,7 +4,7 @@ title: Pitch, duration and formants
 description: Choose delay-head, spectral or optional stretch processing.
 section: Audio processing / Time and frequency
 kind: guide
-order: 27
+order: 30
 revision: 1
 previous: resampling
 next:

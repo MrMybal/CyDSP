@@ -4,7 +4,7 @@ title: Parameters
 description: Stable parameter IDs, normalized mappings and sample-offset events rendered as control blocks.
 section: API reference
 kind: api
-order: 1108
+order: 1109
 revision: 1
 parent: api-control
 symbol: cydsp::ParameterUnit

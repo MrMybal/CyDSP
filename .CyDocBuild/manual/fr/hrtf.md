@@ -4,7 +4,7 @@ title: Préparer et partager les HRTF
 description: Séparer les onsets, convertir les FIR et partager les banques préparées immuables.
 section: Audio spatial
 kind: guide
-order: 37
+order: 40
 sourceRevision: 1
 previous: binaural
 next: sofa

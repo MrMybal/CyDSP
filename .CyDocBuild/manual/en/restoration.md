@@ -4,7 +4,7 @@ title: Noise, hum and click restoration
 description: Use spectral attenuation, notches, repair and adaptive filters.
 section: Analysis and restoration
 kind: guide
-order: 31
+order: 34
 revision: 1
 previous: diagnostics
 next: echo

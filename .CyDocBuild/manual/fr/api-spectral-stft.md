@@ -4,7 +4,7 @@ title: Stft
 description: Analyse/synthèse causale par recouvrement-addition pondéré et callback spectral sans allocation.
 section: Référence API
 kind: api
-order: 1187
+order: 1193
 sourceRevision: 1
 parent: api-spectral
 symbol: cydsp::Stft

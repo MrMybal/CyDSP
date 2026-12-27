@@ -24,8 +24,10 @@ parent: api
 | [BiquadDesign.h](doc:api-processors-biquaddesign) | Biquad, peaking and shelf designs complete in the header, usable without the library. |
 | [ChannelLayout.h](doc:api-processors-channellayout) | Named speaker layouts, conversion matrices, speaker directions and loudness weights. |
 | [ChannelMatrix.h](doc:api-processors-channelmatrix) | Output-major routing matrices, gain ramps and exact cross-channel aliases. |
+| [ClipStretch.h](doc:api-processors-clipstretch) | Streaming stretch of drums and textures along a speed and pitch curve. |
 | [ComplexFft.h](doc:api-processors-complexfft) | Complex transforms with explicit forward/inverse direction and backend selection. |
 | [Convolver.h](doc:api-processors-convolver) | Select a prepared convolution strategy and its partition configuration. |
+| [DelayCell.h](doc:api-processors-delaycell) | Per-sample delay and modulated all-pass on memory of the caller, complete in the header. |
 | [DelayLine.h](doc:api-processors-delayline) | Prepared fractional delay with controlled delay changes. |
 | [Diffusion.h](doc:api-processors-diffusion) | Schroeder allpass diffusion and orthogonal Hadamard/Householder mixing. |
 | [Dynamics.h](doc:api-processors-dynamics) | Compressor, expander and gate with peak/RMS detection, sidechain and prepared look-ahead. |
@@ -60,3 +62,4 @@ parent: api
 | [SmoothedConvolver.h](doc:api-processors-smoothedconvolver) | Stage a new impulse off the audio thread, prewarm it and crossfade retained plans. |
 | [TimeStretch.h](doc:api-processors-timestretch) | Optional time, pitch and formant stretching in the separate CyDSP::Stretch target. |
 | [TptFilter.h](doc:api-processors-tptfilter) | TPT state-variable and ladder filters, Linkwitz–Riley splitting and additional filter designs. |
+| [VariableSpeedPlayer.h](doc:api-processors-variablespeedplayer) | Plays a sound at any speed, backwards included, with the pitch kept or not. |

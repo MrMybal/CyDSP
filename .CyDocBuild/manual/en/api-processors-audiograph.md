@@ -4,7 +4,7 @@ title: AudioGraph
 description: Prepared single-bus DAG processing, retained scratch and borrowed callbacks.
 section: API reference
 kind: api
-order: 1130
+order: 1133
 revision: 1
 parent: api-processors
 symbol: cydsp::AudioGraph

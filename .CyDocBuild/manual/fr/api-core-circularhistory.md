@@ -4,7 +4,7 @@ title: CircularHistory
 description: Un historique préparé partagé par des lecteurs entiers et fractionnaires indépendants.
 section: Référence API
 kind: api
-order: 1113
+order: 1114
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::CircularHistory

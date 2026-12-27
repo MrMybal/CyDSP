@@ -4,7 +4,7 @@ title: TruePeakMeter
 description: Estimation suréchantillonnée des crêtes interéchantillons avec retard de reconstruction explicite.
 section: Référence API
 kind: api
-order: 1107
+order: 1108
 sourceRevision: 1
 parent: api-analysis
 symbol: cydsp::TruePeakMeter

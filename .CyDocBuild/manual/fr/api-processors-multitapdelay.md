@@ -4,7 +4,7 @@ title: MultiTapDelay
 description: Taps entrée/sortie bornés, fondu de configurations et délai fractionnaire Thiran séquentiel.
 section: Référence API
 kind: api
-order: 1157
+order: 1162
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::MultiTapDelay

@@ -4,7 +4,7 @@ title: Memory
 description: Byte-range overlap detection for borrowed spans.
 section: API reference
 kind: api
-order: 1115
+order: 1116
 revision: 1
 parent: api-core
 symbol: cydsp::memory::overlaps

@@ -4,7 +4,7 @@ title: TruePeakMeter
 description: Oversampled intersample-peak estimation with explicit reconstruction delay.
 section: API reference
 kind: api
-order: 1107
+order: 1108
 revision: 1
 parent: api-analysis
 symbol: cydsp::TruePeakMeter

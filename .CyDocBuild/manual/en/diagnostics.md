@@ -4,7 +4,7 @@ title: Responses and measurement signals
 description: Measure phase, coherence, distortion, sweeps and IR decay.
 section: Analysis and restoration
 kind: guide
-order: 30
+order: 33
 revision: 1
 previous: analysis
 next: restoration

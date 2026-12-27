@@ -4,7 +4,7 @@ title: SmoothedBiquad
 description: Crossfade between stable filter states rather than interpolating potentially unstable coefficients.
 section: API reference
 kind: api
-order: 1169
+order: 1174
 revision: 1
 parent: api-processors
 symbol: cydsp::SmoothedBiquad

@@ -4,7 +4,7 @@ title: HarmonicPercussive
 description: Causal time/frequency median separation with complementary harmonic/percussive outputs.
 section: API reference
 kind: api
-order: 1184
+order: 1190
 revision: 1
 parent: api-spectral
 symbol: cydsp::HarmonicPercussive

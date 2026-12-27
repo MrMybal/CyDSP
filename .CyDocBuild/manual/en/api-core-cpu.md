@@ -4,7 +4,7 @@ title: Cpu
 description: CPU/OS capability detection, compiled backends and explicit backend names.
 section: API reference
 kind: api
-order: 1114
+order: 1115
 revision: 1
 parent: api-core
 symbol: cydsp::Architecture

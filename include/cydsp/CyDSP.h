@@ -6,6 +6,7 @@
 #include "cydsp/core/ProcessorState.h"
 #include "cydsp/core/Types.h"
 #include "cydsp/core/Version.h"
+#include "cydsp/math/Interpolation.h"
 #include "cydsp/math/VectorOps.h"
 #include "cydsp/math/Window.h"
 #include "cydsp/processors/AsyncConvolver.h"
@@ -16,8 +17,10 @@
 #include "cydsp/processors/BiquadDesign.h"
 #include "cydsp/processors/ChannelLayout.h"
 #include "cydsp/processors/ChannelMatrix.h"
+#include "cydsp/processors/ClipStretch.h"
 #include "cydsp/processors/ComplexFft.h"
 #include "cydsp/processors/Convolver.h"
+#include "cydsp/processors/DelayCell.h"
 #include "cydsp/processors/DelayLine.h"
 #include "cydsp/processors/Fir.h"
 #include "cydsp/processors/Gain.h"
@@ -38,6 +41,7 @@
 #include "cydsp/processors/Generators.h"
 #include "cydsp/processors/PhaseWaveforms.h"
 #include "cydsp/processors/TptFilter.h"
+#include "cydsp/processors/VariableSpeedPlayer.h"
 
 #include "cydsp/processors/Mixing.h"
 #include "cydsp/processors/Oversampler.h"
@@ -71,6 +75,7 @@
 
 
 #include "cydsp/synthesis/SampleData.h"
+#include "cydsp/synthesis/SoundModel.h"
 
 #include "cydsp/core/Memory.h"
 
@@ -118,6 +123,7 @@
 #include "cydsp/synthesis/LiveGranulator.h"
 
 #include "cydsp/analysis/MusicalAnalyzer.h"
+#include "cydsp/analysis/SoundAnalyzer.h"
 
 #include "cydsp/processors/PitchEffects.h"
 
@@ -139,3 +145,4 @@
 #include "cydsp/processors/EchoCanceller.h"
 #include "cydsp/control/Quality.h"
 #include "cydsp/spatial/NeuralHrtf.h"
+#include "cydsp/neural/DenseNetwork.h"

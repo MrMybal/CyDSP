@@ -4,7 +4,7 @@ title: TimeStretch
 description: Étirement de durée, hauteur et formants optionnel dans la cible CyDSP::Stretch.
 section: Référence API
 kind: api
-order: 1172
+order: 1177
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::TimeStretch

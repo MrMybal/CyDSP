@@ -4,7 +4,7 @@ title: PitchEffects
 description: Correction vers une hauteur cible et harmonisation multivoix par moteurs à délais ou spectraux.
 section: Référence API
 kind: api
-order: 1162
+order: 1167
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::PitchEffects

@@ -4,7 +4,7 @@ title: Wavetable
 description: Tables préparées par bandes harmoniques et banques d’oscillateurs antirepliement sélectionnées par bloc.
 section: Référence API
 kind: api
-order: 1195
+order: 1202
 sourceRevision: 1
 parent: api-synthesis
 symbol: cydsp::Wavetable

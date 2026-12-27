@@ -4,7 +4,7 @@ title: LiveGraph
 description: A graph whose nodes, connections and external buses change while it plays.
 section: API reference
 kind: api
-order: 1152
+order: 1157
 revision: 1
 parent: api-processors
 symbol: cydsp::LiveGraph

@@ -5,7 +5,7 @@ description: Choisir biquads, cascades, FIR, TPT ou ladder.
 section: Traitement audio / Filtres et niveaux
 kind: guide
 order: 10
-sourceRevision: 4
+sourceRevision: 5
 previous: mixing
 next: filter-design
 ---
@@ -48,6 +48,8 @@ Appelez `PreparedBiquad::setCoefficients` quand le réglage change, pas à chaqu
 `saveState` et `restoreState` transfèrent la mémoire d’un filtre vers une autre cellule ou un canal de `Biquad` du même type d’échantillon. Appelez-les entre deux blocs, sur le thread de traitement. Un état refusé laisse la destination inchangée.
 
 `PreparedBiquad`, `BiquadCell` et les conceptions de `BiquadDesign.h` sont complets dans les en-têtes. Un programme qui n’utilise que les primitives par échantillon ne lie pas la bibliothèque.
+
+`designShelfBiquad` prend une pente d’au plus 1, sans bosse. `designResonantShelfBiquad` prend un Q : 0,707 correspond à la pente 1, et un Q plus grand relève la réponse près de la fréquence.
 
 Évitez d’appeler `Biquad::process` avec des blocs d’une seule frame : chaque appel revalide les buffers. Votre programme compile la cellule avec ses propres options ; `fast-math` ou la contraction FMA peuvent changer ses derniers bits.
 

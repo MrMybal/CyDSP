@@ -4,7 +4,7 @@ title: Multirate
 description: Conversion de fréquence FIR entière et bancs dyadiques d’analyse/synthèse.
 section: Référence API
 kind: api
-order: 1156
+order: 1161
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::RateConversion

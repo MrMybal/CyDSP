@@ -4,7 +4,7 @@ title: SpectralEffects
 description: STFT freeze, vocoder, morph/filter effects and a Hilbert-based frequency shifter.
 section: API reference
 kind: api
-order: 1185
+order: 1191
 revision: 1
 parent: api-spectral
 symbol: cydsp::SpectralEffects

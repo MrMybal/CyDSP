@@ -4,7 +4,7 @@ title: Rendu binaural et sur enceintes
 description: Choisir binaural analytique, HRIR mesurées ou dispositions VBAP.
 section: Audio spatial
 kind: guide
-order: 36
+order: 39
 sourceRevision: 1
 previous: acoustics
 next: hrtf

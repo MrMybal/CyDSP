@@ -4,7 +4,7 @@ title: Quality
 description: Politiques explicites economy, realtimeHigh et offline, et transitions entre graphes préparés.
 section: Référence API
 kind: api
-order: 1109
+order: 1110
 sourceRevision: 1
 parent: api-control
 symbol: cydsp::QualityProfile

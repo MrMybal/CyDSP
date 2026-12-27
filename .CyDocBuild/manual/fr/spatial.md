@@ -4,7 +4,7 @@ title: Coordonnées 3D et propagation
 description: Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.
 section: Audio spatial
 kind: guide
-order: 34
+order: 37
 sourceRevision: 1
 previous:
 next: acoustics

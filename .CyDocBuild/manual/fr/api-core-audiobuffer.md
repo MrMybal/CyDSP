@@ -4,7 +4,7 @@ title: AudioBuffer
 description: Stockage planaire propriétaire, initialisé à zéro et aligné sur 64 octets, préparé hors callback.
 section: Référence API
 kind: api
-order: 1111
+order: 1112
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::AudioBuffer

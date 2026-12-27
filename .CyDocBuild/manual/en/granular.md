@@ -4,9 +4,9 @@ title: Sample and live granulation
 description: Schedule bounded grains and reproducible clouds.
 section: Sound generation
 kind: guide
-order: 24
+order: 25
 revision: 2
-previous: sampling
+previous: playback
 next: sources
 parent: synthesis
 ---

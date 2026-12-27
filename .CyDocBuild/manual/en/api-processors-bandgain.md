@@ -4,7 +4,7 @@ title: BandGain
 description: Prepared three-band propagation gains using the existing filter foundations.
 section: API reference
 kind: api
-order: 1131
+order: 1134
 revision: 1
 parent: api-processors
 symbol: cydsp::BandGain

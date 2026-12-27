@@ -4,7 +4,7 @@ title: Integrate a DAW, plugin or game
 description: Connect application-owned callbacks, controls and spatial scenes.
 section: Start here
 kind: guide
-order: 39
+order: 42
 revision: 3
 previous: contracts
 next: graphs

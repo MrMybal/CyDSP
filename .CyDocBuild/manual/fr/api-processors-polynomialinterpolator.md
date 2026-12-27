@@ -4,7 +4,7 @@ title: PolynomialInterpolator
 description: Lecteurs d’échantillons polynomiaux Lagrange/Catmull–Rom.
 section: Référence API
 kind: api
-order: 1163
+order: 1168
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::PolynomialInterpolator

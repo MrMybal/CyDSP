@@ -4,7 +4,7 @@ title: AudioBlock
 description: Vues planaires empruntées, sous-blocs et validation des formes et recouvrements.
 section: Référence API
 kind: api
-order: 1110
+order: 1111
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::AudioBlock

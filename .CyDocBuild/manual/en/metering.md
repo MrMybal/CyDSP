@@ -4,7 +4,7 @@ title: Levels, true peak and loudness
 description: Interpret peak/RMS, intersample peaks and bounded LUFS history.
 section: Analysis and restoration
 kind: guide
-order: 28
+order: 31
 revision: 1
 previous:
 next: analysis

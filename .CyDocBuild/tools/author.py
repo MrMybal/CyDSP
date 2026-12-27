@@ -12,7 +12,8 @@ GROUPS={
 'spectral':('Spectral processing','Traitement spectral'),
 'synthesis':('Sound generation','Génération sonore'),
 'spatial':('Spatial audio','Audio spatial'),
-'analysis':('Audio analysis','Analyse audio')}
+'analysis':('Audio analysis','Analyse audio'),
+'neural':('Neural networks','Réseaux de neurones')}
 
 # Tree placement and reading order are independent; neither changes public routes.
 GUIDE_SECTIONS = [
@@ -20,7 +21,7 @@ GUIDE_SECTIONS = [
     (('Realtime integration', 'Intégration temps réel'), 'contracts buffers threading parameters simd quality graphs'),
     (('Audio processing / Filters and levels', 'Traitement audio / Filtres et niveaux'), 'mixing filters filter-design dynamics advanced-dynamics'),
     (('Audio processing / Time and frequency', 'Traitement audio / Temps et fréquence'), 'delay effects reverb convolution convolution-options fft spectral resampling pitch'),
-    (('Sound generation', 'Génération sonore'), 'synthesis sampling granular sources physical'),
+    (('Sound generation', 'Génération sonore'), 'synthesis sampling playback granular sources physical sound-models neural-networks'),
     (('Analysis and restoration', 'Analyse et restauration'), 'metering analysis diagnostics restoration echo'),
     (('Spatial audio', 'Audio spatial'), 'spatial acoustics binaural hrtf sofa ambisonics neural-hrtf'),
     (('Reference / Help and limits', 'Référence / Aide et limites'), 'troubleshooting limits licensing'),
@@ -32,7 +33,7 @@ READING_PATHS = [
     'mixing filters filter-design dynamics advanced-dynamics',
     'delay effects reverb convolution convolution-options',
     'fft spectral resampling pitch',
-    'synthesis sampling granular sources physical',
+    'synthesis sampling playback granular sources physical sound-models neural-networks',
     'metering analysis diagnostics restoration echo',
     'spatial acoustics binaural hrtf sofa ambisonics',
     'neural-hrtf', 'limits licensing',

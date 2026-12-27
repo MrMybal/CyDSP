@@ -4,7 +4,7 @@ title: Ambisonics et binaural HOA
 description: Encoder, tourner et décoder les ordres zéro à sept ACN/SN3D.
 section: Audio spatial
 kind: guide
-order: 38
+order: 41
 sourceRevision: 2
 previous: sofa
 next:

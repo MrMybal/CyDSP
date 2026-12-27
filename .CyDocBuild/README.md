@@ -26,7 +26,7 @@ Only the graph reader is enabled; Three.js and the other media readers are unuse
 
 ## Author and generate
 
-- tools/guides.py: 45 English/French usage guides.
+- tools/guides.py: 48 English/French usage guides.
 - tools/header_notes.py: explanation and usage-guide mapping for every public header.
 - api/catalog.json: Clang-extracted public declarations, defaults and header hashes.
 - tools/author.py: writes source Markdown, domain sections, independent reading paths
@@ -49,7 +49,7 @@ must resolve the standard library and platform headers. The extractor does not
 execute DSP code. Review its catalog and translated notes, then regenerate.
 
 The build rejects stale header hashes or an unexpected generator/archive hash.
-Verification checks 146 page pairs, all 92 public headers, declaration coverage,
+Verification checks 161 page pairs, all 103 public headers, declaration coverage,
 page/anchor/path parity, local assets, notices and isolated assistant instructions.
 Use `python tools/verify.py --baseline internal/before-0.2.0-manifest.json` to also
 compare old public addresses when a pre-migration manifest has been retained.

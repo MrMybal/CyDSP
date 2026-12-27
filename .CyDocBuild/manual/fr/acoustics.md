@@ -4,7 +4,7 @@ title: Chemins, matériaux, pièces et diffraction
 description: Rendre chemins et bus de pièces préparés depuis la géométrie de l’hôte.
 section: Audio spatial
 kind: guide
-order: 35
+order: 38
 sourceRevision: 1
 previous: spatial
 next: binaural

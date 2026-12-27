@@ -4,7 +4,7 @@ title: Types
 description: Types d’échantillons, dimensions de traitement, états et politiques de calcul.
 section: Référence API
 kind: api
-order: 1118
+order: 1119
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::Sample

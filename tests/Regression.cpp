@@ -1,5 +1,11 @@
 void channelLayoutRegression();
 void liveGraphRegression();
+void delayCellRegression();
+void clipStretchRegression();
+void variableSpeedRegression();
+void soundAnalyzerRegression();
+void soundModelRegression();
+void denseNetworkRegression();
 void variableSincRealtimeRegression();
 void dawExpansionRegression();
 #include <array>
@@ -210,6 +216,12 @@ int main() {
         restorationDiagnosticsRegression();
         correctionsRegression();
         samplePrimitivesRegression();
+        delayCellRegression();
+        clipStretchRegression();
+        variableSpeedRegression();
+        soundAnalyzerRegression();
+        soundModelRegression();
+        denseNetworkRegression();
         musicalPhysicalRegression();
         creativeRegression();
         advancedDynamicsRegression();

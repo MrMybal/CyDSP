@@ -4,7 +4,7 @@ title: Prepare and share HRTFs
 description: Separate onsets, convert FIR rates and retain immutable prepared banks.
 section: Spatial audio
 kind: guide
-order: 37
+order: 40
 revision: 1
 previous: binaural
 next: sofa

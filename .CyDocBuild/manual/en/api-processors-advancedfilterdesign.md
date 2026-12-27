@@ -4,7 +4,7 @@ title: AdvancedFilterDesign
 description: High-order band designs, FIR equalization and minimum-phase FIR conversion.
 section: API reference
 kind: api
-order: 1128
+order: 1131
 revision: 1
 parent: api-processors
 symbol: cydsp::IirBandDesign

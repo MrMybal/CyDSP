@@ -1,9 +1,26 @@
-# CyDSP 0.6.0
+# CyDSP 0.7.0
 
 
 **EN DÉVELOPPEMENT.** Distribution sous forme de sources ; aucune release binaire publiée.
 
 ## Changements
+
+### 0.7.0
+
+Ajouts :
+
+- `DelayCell` et `AllPassCell` : un retard mono sur la mémoire de l’appelant, pour les boucles qui calculent un échantillon à la fois. Lecture entière, linéaire ou cubique, passe-tout dont le retard bouge à chaque échantillon, état sauvegardé et restauré. Les valeurs sont celles de `CircularHistory`. En-têtes seuls. `designResonantShelfBiquad` règle un shelf par son Q.
+- `ClipStretch` : étirement en flux, avec des courbes de vitesse et de hauteur. `beats` garde les attaques nettes, `texture` étire les nappes et les bruits. Tous les canaux restent alignés.
+- `VariableSpeedPlayer` : lecture à toute vitesse, avant, arrière ou à l’arrêt, avec ou sans maintien de la hauteur. Les sauts, les boucles et les changements passent par un fondu. L’hôte fournit les échantillons par une fonction de lecture.
+- `SoundAnalyzer` : tempo, premier temps, attaques et tonalité d’un son entier, donné par morceaux. Répond « pas de tempo » quand il n’y en a pas. L’analyse peut être interrompue.
+- `SoundModel` et `SoundModelVoice` : un modèle sonore partagé (partiels, bruit, attaque, boucles, corde) et la voix qui le joue. C’est le calcul temps réel de CyASM.
+- `DenseNetwork` et `DenseNetworkRunner` : un réseau de couches denses chargé depuis la mémoire, contrôlé, partagé entre les voix, calculé par échantillon ou par bloc. C’est le calcul temps réel de CyNAM.
+
+Correction :
+
+- Avec MSVC et Ninja, des fonctions standard compilées pour AVX2 ou AVX-512 pouvaient être utilisées par le code générique, qui risquait alors de s’arrêter sur un processeur sans ces instructions. Les projets Visual Studio n’étaient pas touchés.
+
+Aucune fonction publique n’est retirée ni modifiée. `find_package` n’accepte qu’une même version mineure : les consommateurs demandent `CyDSP 0.7.0` et se recompilent. [État des dix besoins de CYNAPHOR](docs/CynaphorDelivery.fr.md).
 
 ### 0.6.0
 

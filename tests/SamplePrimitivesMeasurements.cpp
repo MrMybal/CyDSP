@@ -448,6 +448,126 @@ const char* compiler() {
 #endif
 }
 } // namespace
+// ---- Delay reads of a large algorithmic reverberator: per frame, 44 cubic reads at moving ages,
+// 8 whole ones and 28 writes, over 28 lines.
+constexpr std::size_t delayLines = 28, cubicReads = 44, wholeReads = 8, delayMemory = 8192;
+template <class T> struct DelayLoad {
+    std::array<double, cubicReads> base{}, depth{};
+    std::array<std::size_t, wholeReads> whole{};
+    std::vector<double> sweep = std::vector<double>(1024);
+    std::vector<T> input = std::vector<T>(1024);
+    DelayLoad() {
+        std::mt19937 random(11);
+        std::uniform_real_distribution<double> at(300, 7000), noise(-1, 1);
+        for (std::size_t i = 0; i < cubicReads; ++i) {
+            base[i] = at(random);
+            depth[i] = 2 + 20 * std::abs(noise(random));
+        }
+        for (auto& age : whole)
+            age = std::size_t(at(random));
+        for (std::size_t i = 0; i < sweep.size(); ++i) {
+            sweep[i] = std::sin(2 * std::numbers::pi * double(i) / double(sweep.size()));
+            input[i] = T(noise(random));
+        }
+    }
+};
+// Each line stores the input plus a little of what was read from the line before it.
+template <class T, class Cubic, class Whole, class Push>
+void delayFrame(const DelayLoad<T>& load, std::size_t frame, T& output, Cubic cubic, Whole whole,
+                Push push) {
+    const double move = load.sweep[frame % load.sweep.size()];
+    std::array<T, delayLines> heard{};
+    for (std::size_t i = 0; i < cubicReads; ++i)
+        heard[i % delayLines] += cubic(i % delayLines, load.base[i] + load.depth[i] * move);
+    for (std::size_t i = 0; i < wholeReads; ++i)
+        heard[i] += whole(i, load.whole[i]);
+    T sum{};
+    for (std::size_t line = 0; line < delayLines; ++line) {
+        push(line, load.input[frame % load.input.size()] +
+                       T(.3) * heard[(line + delayLines - 1) % delayLines]);
+        sum += heard[line];
+    }
+    output = sum;
+}
+template <class T> void delays(const std::string& type) {
+    constexpr std::size_t frames = 64;
+    const auto load = std::make_shared<DelayLoad<T>>();
+    std::vector<Variant> variants;
+    const auto add = [&](const char* name, auto body) {
+        auto output = std::make_shared<std::vector<T>>(frames);
+        auto position = std::make_shared<std::size_t>(0);
+        variants.push_back({name,
+                            [=] {
+                                body(*load, *position, output->data());
+                                *position += frames;
+                                sink = double(output->back());
+                            },
+                            [=] { return values(*output); }});
+    };
+    struct Direct {
+        std::vector<T> memory = std::vector<T>(delayLines * delayMemory);
+        std::size_t head = 0;
+    };
+    const auto direct = std::make_shared<Direct>();
+    add("direct", [direct](const DelayLoad<T>& l, std::size_t at, T* out) {
+        T* const memory = direct->memory.data();
+        auto head = direct->head;
+        const auto sample = [&](std::size_t line, std::size_t age) {
+            return double(memory[line * delayMemory + ((head - age) & (delayMemory - 1))]);
+        };
+        for (std::size_t i = 0; i < frames; ++i) {
+            const auto next = (head + 1) & (delayMemory - 1);
+            delayFrame(
+                l, at + i, out[i],
+                [&](std::size_t line, double age) {
+                    const auto j = std::size_t(age);
+                    const double t = age - double(j), a = sample(line, j - 1), b = sample(line, j),
+                                 c = sample(line, j + 1), d = sample(line, j + 2);
+                    return T(b + .5 * t *
+                                     (c - a +
+                                      t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))));
+                },
+                [&](std::size_t line, std::size_t age) { return T(sample(line, age)); },
+                [&](std::size_t line, T value) { memory[line * delayMemory + next] = value; });
+            head = next;
+        }
+        direct->head = head;
+    });
+    struct Cells {
+        std::vector<T> memory = std::vector<T>(delayLines * delayMemory);
+        std::array<DelayCell<T>, delayLines> lines{};
+    };
+    const auto cells = std::make_shared<Cells>();
+    for (std::size_t line = 0; line < delayLines; ++line)
+        ok(cells->lines[line].attach({cells->memory.data() + line * delayMemory, delayMemory}));
+    add("cell", [cells](const DelayLoad<T>& l, std::size_t at, T* out) {
+        auto lines = cells->lines;
+        for (std::size_t i = 0; i < frames; ++i)
+            delayFrame(
+                l, at + i, out[i],
+                [&](std::size_t line, double age) { return lines[line].readCubic(age); },
+                [&](std::size_t line, std::size_t age) { return lines[line].read(age); },
+                [&](std::size_t line, T value) { lines[line].push(value); });
+        cells->lines = lines;
+    });
+    const auto histories = std::make_shared<std::vector<CircularHistory<T>>>(delayLines);
+    for (auto& history : *histories)
+        ok(history.prepare(1, delayMemory));
+    add("CircularHistory", [histories](const DelayLoad<T>& l, std::size_t at, T* out) {
+        auto& lines = *histories;
+        for (std::size_t i = 0; i < frames; ++i)
+            delayFrame(
+                l, at + i, out[i],
+                [&](std::size_t line, double age) {
+                    return lines[line].read(0, age, HistoryInterpolation::catmullRom);
+                },
+                [&](std::size_t line, std::size_t age) {
+                    return lines[line].read(0, double(age), HistoryInterpolation::nearest);
+                },
+                [&](std::size_t line, T value) { (void)lines[line].pushFrame({&value, 1}); });
+    });
+    measure("reverbDelays", type, 1, frames, std::move(variants));
+}
 int main(int argc, char** argv) {
     try {
         if (argc > 1)
@@ -464,6 +584,8 @@ int main(int argc, char** argv) {
         filters<double>("double");
         voices<float>("float");
         voices<double>("double");
+        delays<float>("float");
+        delays<double>("double");
         operations();
         std::cout << "\n]}\n";
         return 0;

@@ -4,7 +4,7 @@ title: MultiTapDelay
 description: Bounded input/output taps, crossfaded configurations and sequential Thiran fractional delay.
 section: API reference
 kind: api
-order: 1157
+order: 1162
 revision: 1
 parent: api-processors
 symbol: cydsp::MultiTapDelay

@@ -4,7 +4,7 @@ title: HybridConvolver
 description: Immediate direct head plus FFT tail without added block latency.
 section: API reference
 kind: api
-order: 1151
+order: 1156
 revision: 1
 parent: api-processors
 symbol: cydsp::HybridConvolver

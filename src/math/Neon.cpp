@@ -1,7 +1,9 @@
 #define CYDSP_ISA_UNIT 1
+#define CYDSP_DENSE_NEON 1
 #if defined(__aarch64__) || defined(_M_ARM64)
 #include "detail/CurveSimd.h"
 #endif
+#include "detail/DenseKernels.h"
 #include "detail/Scalar.h"
 #include "detail/VectorTable.h"
 #include <cstdint>
@@ -448,6 +450,7 @@ using SaturationVector = Double2;
 } // namespace
 const VectorTable& neonTable() noexcept {
     static constexpr VectorTable table{CpuBackend::neon,
+                                       {addRowsF32, tanhF32, rampF32},
                                        {multiplyF32,
                                         complexMacF32,
                                         butterflyF32,

@@ -4,7 +4,7 @@ title: InlineExp
 description: The portable exponential kernel used by header-only primitives.
 section: API reference
 kind: api
-order: 1122
+order: 1123
 revision: 1
 parent: api-math
 ---

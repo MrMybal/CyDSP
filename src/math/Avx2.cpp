@@ -1,6 +1,8 @@
 #define CYDSP_ISA_UNIT 1
+#define CYDSP_DENSE_X86 256
 #include "detail/AdaaAvx.h"
 #include "detail/CurveSimd.h"
+#include "detail/DenseKernels.h"
 #include "detail/FftAvx.h"
 #include "detail/FirAvx.h"
 #include "detail/SaturationSimd.h"
@@ -489,6 +491,7 @@ using SaturationVector = Double4;
 } // namespace
 const VectorTable& avx2Table() noexcept {
     static constexpr VectorTable table{CpuBackend::avx2,
+                                       {addRowsF32, tanhF32, rampF32},
                                        {multiplyF32,
                                         complexMacF32,
                                         butterflyF32,

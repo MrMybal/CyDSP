@@ -4,7 +4,7 @@ title: Resampler
 description: Conversion sinc à taux fixe/variable avec comptes de consommation/production obligatoires.
 section: Référence API
 kind: api
-order: 1165
+order: 1170
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::Resampler

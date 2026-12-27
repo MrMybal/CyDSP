@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CyDSP</strong><br><sub>C++20 DSP · x64 / ARM64</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>License</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.6.0</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.7.0</strong></a><br><strong><sub>In develop&shy;ment</sub></strong></p>
     </td>
   </tr>
 </table>
@@ -18,11 +18,11 @@
 
 **CyDSP is a C++20 library for audio digital signal processing.** It provides reusable algorithms for effects, equalizers, synthesizers, audio analysis and 3D sound, with a common float/double API and SIMD implementations for x64 and ARM64.
 
-> **IN DEVELOPMENT · 0.6.0**
+> **IN DEVELOPMENT · 0.7.0**
 >
-> **Upgrading from 0.5.0?** Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The [0.6.0 changes](VERSION.md) move some definitions into the headers. The CMake package accepts one minor version only: request `CyDSP 0.6.0` in `find_package`.
+> **Upgrading from 0.6.0?** Existing calls stay the same. Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The CMake package accepts one minor version only: request `CyDSP 0.7.0` in `find_package`.
 >
-> This version adds graphs that are rewired while they play, graphs spread over the threads of the host, and named channel layouts from mono to 7.1. Existing processors keep bit-identical output.
+> [0.7.0](VERSION.md) adds clip stretching, playback at any speed, tempo and key analysis of whole sounds, sound models, small neural networks, and delays for your own loops.
 >
 > The [sample-level primitives](docs/SamplePrimitives.fr.md) (guide in French) and their preparation now need the installed headers only, without linking the library.
 
@@ -42,15 +42,16 @@ Combine processors directly or build multibus DSP graphs with explicit sidechain
 | **Dynamics** | Compressor, expander, gate with hold/hysteresis/look-ahead, external sidechains, multiband compression, de-esser, transient shaping and oversampled true-peak limiting. |
 | **FFT and spectral processing** | Complex/real FFT, public STFT analysis/synthesis, spectral freeze, vocoder, morphing, spectral filtering, frequency shifting and harmonic/percussive separation with complementary reconstruction. |
 | **Convolution and IRs** | Direct, partitioned, nonuniform and shared MIMO convolution; prepared IR transitions; onset, early-reflection, clarity and band-decay/RT60 diagnostics, with nominal FDN matching. |
-| **Sample-rate processing** | Fixed/variable resampling, sinc and polynomial interpolation, fractional-delay/all-pass primitives, FIR/half-band FIR/IIR oversampling and window generation. |
+| **Sample-rate processing** | Fixed/variable resampling, sinc and polynomial interpolation, fractional-delay/all-pass primitives, per-sample delays on memory of the caller, FIR/half-band FIR/IIR oversampling and window generation. |
 | **Delays and modulation** | Fractional and multitap delays, ping-pong/filtered echoes, chorus, phaser, flanger, vibrato, tremolo, autopan and wow/flutter. |
 | **Nonlinear effects** | Waveshaping, clipping, rectification, ADAA saturation, wavefolding, asymmetry, multiband saturation and a bounded hysteresis model. |
 | **Reverberation** | Schroeder, FDN networks, Dattorro-style plate, spring and hybrid IR/FDN reverbs, with diffusion, damping, freeze and shimmer controls where supported. |
 | **Synthesis** | Bandlimited oscillators/wavetables, audio-rate FM/PM, hard sync with oversampling, wavetable morphing, unison, ADSR/multisegment envelopes, noise and seeded LFOs. |
-| **Sampling and granulation** | Prepared sample banks, antialiasing playback, loop crossfades, manual grains and seeded clouds, live-input history, freeze, forward/reverse grains and multichannel routing. |
+| **Sampling and granulation** | Prepared sample banks, antialiasing playback, loop crossfades, playback at any speed forwards or backwards with the pitch kept or not, manual grains and seeded clouds, live-input history, freeze, forward/reverse grains and multichannel routing. |
+| **Sound models and networks** | Recorded notes described by their partials, noise and attack, then played at any pitch, velocity and duration; dense neural networks loaded from memory, computed per sample or per block. |
 | **Physical sound** | Karplus–Strong, string/tube waveguides, modal resonators and membrane/plate mode banks; impact, sliding, rolling and bowed contact exciters with explicit physical units. |
-| **Pitch and time** | Harmony/doubling and monophonic pitch correction; spectral pitch with formant retention, linked channel phases and transient protection; optional time/pitch/formant stretching through `CyDSP::Stretch`. |
-| **Audio and musical analysis** | Peak/RMS/DC, stereo correlation, crest factor, true peak, LUFS/LRA, spectrum/features, Mel/log bands, constant-Q, YIN fundamental/confidence, onsets, tempo/beats, chroma, MFCC and key estimates. |
+| **Pitch and time** | Harmony/doubling and monophonic pitch correction; spectral pitch with formant retention, linked channel phases and transient protection; streaming stretch of drums and textures with speed and pitch curves; optional time/pitch/formant stretching through `CyDSP::Stretch`. |
+| **Audio and musical analysis** | Peak/RMS/DC, stereo correlation, crest factor, true peak, LUFS/LRA, spectrum/features, Mel/log bands, constant-Q, YIN fundamental/confidence, onsets, tempo/beats, chroma, MFCC and key estimates; tempo, first beat, attacks and key of a whole sound, in an analysis that can be interrupted. |
 | **Restoration and diagnostics** | Spectral denoising, hum/click treatment and persistent-resonance attenuation; frequency/phase/group-delay responses, transfer/coherence, THD/THD+N, measurement signals and sweep deconvolution. |
 | **Acoustic echo cancellation** | Mono far-end reference, independent microphone NLMS paths, linked double-talk gating, adaptation controls and diagnostic metrics. |
 | **3D and spatial audio** | Distance/directivity, atmosphere/media, Doppler, acoustic paths, rooms/portals, analytic binaural, shared HRTF onset alignment/resampling/interpolation, VBAP, ACN/SN3D Ambisonics through order 7, binaural HOA with optional MagLS/max-rE, analytic HRIR generation/Fibonacci grids, optional SOFA import/cache, diffuse-field EQ, quality profiles and a thin-screen diffraction approximation; experimental native neural HRTF prediction/rendering with separate model assets. |
@@ -62,7 +63,7 @@ CyDSP builds as a static library for the target architecture. Scalar, SSE2, AVX2
 
 SIMD is applied to suitable operations while recursive filters and envelopes preserve their ordered signal state. Quality and accuracy settings belong to individual processors; the portable library keeps precise floating-point compilation without global fast-math or native-CPU flags.
 
-The 0.6.0 changes have been tested on Windows x64 and x86. The graph and channel-layout tests also ran on Linux x64 under WSL. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
+The changes of versions 0.6.0 and 0.7.0 have been tested on Windows x64 and x86. Their tests also ran on Linux x64 under WSL. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
 
 ## Projects using CyDSP
 
@@ -79,7 +80,7 @@ Use CMake 3.24+ and a C++20 compiler to build static libraries for the target AB
 After installing the CMake package, link it from your application:
 
 ```cmake
-find_package(CyDSP 0.6.0 CONFIG REQUIRED)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 # Optional time/pitch processing:
@@ -90,7 +91,7 @@ Optional SOFA: CYDSP_BUILD_SOFA builds CyDSP::Sofa; CYDSP_BUILD_HRTF_ASSETS buil
 
 The optional measured bank contains three original 48 kHz profiles (KU100, KEMAR and H10), with a strict folder budget below 100 MB. Enable `CYDSP_INSTALL_HRTF_DATA=ON` to install the files separately from static libraries; `CyDSP_HRTF_DATA_DIR` identifies the installed folder. The host reads the selected file outside the audio callback. A larger training corpus can be fetched explicitly into ignored build storage; see the [bank guide](https://mrmybal.github.io/CyDSP/Documentation.html#/en/sofa/bundled).
 
-Public headers live under `cydsp/`; `cydsp/CyDSP.h` is the umbrella header. Start with the [processing example](examples/Processing.cpp), [granulation/analysis example](examples/GranulationAndAnalysis.cpp), [spatial/DAW example](examples/SpatialAndDaw.cpp) or [shared-HRTF/source-batch example](examples/AdvancedAudio.cpp).
+Public headers live under `cydsp/`; `cydsp/CyDSP.h` is the umbrella header. Start with the [processing example](examples/Processing.cpp), [granulation/analysis example](examples/GranulationAndAnalysis.cpp), [spatial/DAW example](examples/SpatialAndDaw.cpp), [sound-model/network example](examples/InstrumentModels.cpp) or [shared-HRTF/source-batch example](examples/AdvancedAudio.cpp).
 
 ## Source, build and required libraries
 

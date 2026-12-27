@@ -1,3 +1,51 @@
+# CyDSP 0.7.0 : lecture, modèles sonores, réseaux de neurones — 2026-12-27
+
+Besoins 5 à 10 de CYNAPHOR. Six fichiers de tests s’ajoutent : `DelayCellRegression`,
+`ClipStretchRegression`, `VariableSpeedRegression`, `SoundAnalyzerRegression`,
+`SoundModelRegression` et `DenseNetworkRegression`. Poste Windows 10 x64, Ryzen 9 7900X.
+
+| Configuration | Résultat |
+| --- | --- |
+| MSVC 19.40 x64, Release, jusqu’à AVX-512 | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x64, backend scalaire seul | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x86 (Win32) | Suite DSP complète et client sans bibliothèque réussis. |
+| MSVC x64, AddressSanitizer | Suite DSP complète et client sans bibliothèque réussis. |
+| clang-cl 19.1.5 x64 | Suite DSP complète et client sans bibliothèque réussis. |
+| Linux x64 (Ubuntu 24.04 sous WSL), GCC, AddressSanitizer et UndefinedBehaviorSanitizer | Les six nouveaux tests réussis. |
+| Paquet de production installé | Deux clients indépendants compilés et exécutés, et un programme compilé avec les seuls en-têtes installés, sans la bibliothèque. |
+| Traçage CyInsight, runtimes statique et partagé | Son identique avec et sans traçage, clients installés réussis. |
+| Isolation des instructions | x64 avec Visual Studio et avec Ninja (95 objets), Windows ARM64 (93), Android ARM64 (94) : aucune fonction AVX ou SVE partagée, aucune FMA flottante. |
+| Windows ARM64 (NEON) | Compilation statique seulement, en-têtes et tests compris, sans exécution. |
+| Android arm64-v8a (NEON, SVE) | Compilation et édition de liens seulement, sans exécution. |
+
+| Contrôle | Résultat |
+| --- | --- |
+| `DelayCell` et `CircularHistory`, à tous les âges | Identité au bit près |
+| `VariableSpeedPlayer` à la vitesse 1 et au taux de la source | Échantillons de la source, au bit près |
+| Clics de 60 à 200 BPM, bruit jusqu’à 0,2 | Tempo exact |
+| Bruit, accord tenu, coups irréguliers | Aucun tempo donné |
+| `SoundModelVoice` et valeurs de référence produites par CyDAW | Mêmes sons, sur les backends scalaire et automatique |
+| `DenseNetwork` et valeurs de référence de NumPy | Mêmes sorties ; frames et blocs identiques au bit près |
+| Fichiers de réseau tronqués, abîmés ou incohérents | Tous refusés |
+| Allocations pendant le traitement des nouveaux processeurs | Aucune |
+
+Les essais ont révélé trois défauts, corrigés avant ce passage :
+
+- un test de `VariableSpeedPlayer` annonçait deux canaux avec un seul pointeur ; AddressSanitizer
+  l’a trouvé sous Linux ;
+- le noyau SVE de `tanh` ne se compilait pas avec Clang ; la compilation Android l’a montré ;
+- avec MSVC et Ninja, `Avx2.cpp` et `Avx512.cpp` gardaient des copies inutilisées de fonctions standard
+  comme `std::clamp`, compilées pour AVX2 ou AVX-512. Le lien pouvait les donner à du code générique,
+  qui pouvait alors s’arrêter sur un processeur sans ces instructions. **La 0.6.0 compilée ainsi a ce
+  défaut**, et sans doute les versions plus anciennes. Les projets Visual Studio ne l’ont pas : ils
+  passent `/Zc:inline` d’eux-mêmes. CyDSP passe maintenant cette option.
+
+Non exécutés pour cette version : Quest 3, ARM sur matériel ou sous QEMU, macOS, Linux pour le
+reste de la suite. Les noyaux NEON et SVE des réseaux de neurones ont donc été compilés mais jamais
+exécutés. Aucun modèle sonore réel n’utilise de corde : seules des cordes fabriquées ont été essayées.
+Manuel CyDoc régénéré : 322 pages, 161 paires EN/FR, 103 en-têtes, 2566 déclarations.
+Voir les [mesures](Measurements.md) et le [document de livraison](CynaphorDelivery.fr.md).
+
 # CyDSP 0.6.0 : graphes modifiables et multicœurs, formats de canaux — 2026-12-27
 
 `LiveGraph`, exécuteur de l’hôte, formats de canaux nommés et préparations complètes dans les
@@ -16,9 +64,12 @@ bibliothèque. Poste Windows 10 x64, Ryzen 9 7900X.
 | Linux x64 (Ubuntu 24.04 sous WSL), GCC, AddressSanitizer et UndefinedBehaviorSanitizer | Tests des graphes et des formats réussis. |
 | Paquet de production installé | Deux clients indépendants compilés et exécutés, et un programme compilé avec les seuls en-têtes installés, sans la bibliothèque. |
 | Traçage CyInsight, runtimes statique et partagé | Son identique avec et sans traçage, clients installés réussis. |
-| Isolation des instructions, x64 et ARM64 | 90 objets désassemblés pour chaque cible, aucune fonction AVX ou SVE partagée, aucune FMA flottante. |
-| Windows ARM64 (NEON) | Compilation statique seulement, en-têtes et tests compris, sans exécution. |
+| Isolation des instructions, x64 | 90 objets désassemblés, aucune fonction AVX partagée, aucune FMA flottante. |
 | Android arm64-v8a (NEON, SVE) | Compilation et édition de liens seulement, sans exécution. |
+
+**Correction.** Cette section annonçait aussi une compilation et un contrôle Windows ARM64. Le nombre
+d’objets a montré ensuite que ce dossier avait été compilé pour x64. Le code de la 0.6.0 a été
+réellement compilé et contrôlé pour Windows ARM64 avec la 0.7.0.
 
 Comparaison avec la 0.5.0, sur les mêmes appels en `float` et en `double` : 400 graphes tirés au
 hasard, 200 000 filtres et 3 000 enveloppes donnent les mêmes bits. Les graphes renvoient aussi

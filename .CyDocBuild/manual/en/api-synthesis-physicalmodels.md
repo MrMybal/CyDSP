@@ -4,7 +4,7 @@ title: PhysicalModels
 description: Karplus–Strong/waveguide strings and tubes, modal banks and membrane/plate modes.
 section: API reference
 kind: api
-order: 1192
+order: 1198
 revision: 1
 parent: api-synthesis
 symbol: cydsp::ResonantMode

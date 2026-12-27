@@ -4,7 +4,7 @@ title: Biquad
 description: A prepared multichannel biquad and a cell for sample loops.
 section: API reference
 kind: api
-order: 1132
+order: 1135
 revision: 1
 parent: api-processors
 symbol: cydsp::Biquad

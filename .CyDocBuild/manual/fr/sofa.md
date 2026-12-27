@@ -4,8 +4,8 @@ title: Import SOFA et banques HRTF
 description: Importer les mesures en option ; préparer la qualité et les caches portables.
 section: Audio spatial
 kind: guide
-order: 43
-sourceRevision: 4
+order: 46
+sourceRevision: 5
 previous: hrtf
 next: ambisonics
 parent: hrtf
@@ -28,7 +28,7 @@ set(CYDSP_BUILD_SOFA ON CACHE BOOL "")
 add_subdirectory(CyDSP)
 target_link_libraries(editor PRIVATE CyDSP::Sofa)
 # Depuis un paquet installé :
-find_package(CyDSP 0.6.0 CONFIG REQUIRED COMPONENTS Sofa)
+find_package(CyDSP 0.7.0 CONFIG REQUIRED COMPONENTS Sofa)
 ~~~
 
 Une compilation distincte pour le jeu peut activer seulement HrtfAssets et charger les caches décodés sans aucun lecteur de format.

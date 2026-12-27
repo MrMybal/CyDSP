@@ -4,7 +4,7 @@ title: Graphes DSP et compensation de latence
 description: Connecter processeurs préparés, sidechains et transitions conservées.
 section: Intégration temps réel
 kind: guide
-order: 33
+order: 36
 sourceRevision: 4
 previous: integration
 next: troubleshooting

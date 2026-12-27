@@ -4,7 +4,7 @@ title: BiquadDesign
 description: Conceptions biquad, paramétrique et shelving complètes dans l’en-tête, utilisables sans la bibliothèque.
 section: Référence API
 kind: api
-order: 1135
+order: 1138
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::BiquadType
@@ -100,6 +100,25 @@ Utiliser les entrées et le type retourné selon le contrat du module lié ; les
 | `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
 | `frequency` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
 | `slope` | `double` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
+| `gain` | `double` | — | Multiplicateur d’amplitude linéaire ; respecter bornes et loi de mixage du processeur. |
+| `result` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
+
+Retour : `Status` — Vérifier Status ; ok indique le succès.
+
+## `designResonantShelfBiquad` {#symbol-designresonantshelfbiquad}
+
+```cpp
+CYDSP_ALWAYS_INLINE Status designResonantShelfBiquad(bool high, double sampleRate, double frequency, double q, double gain, BiquadCoefficients& result) noexcept;
+```
+
+Utiliser les entrées et le type retourné selon le contrat du module lié ; les getters ne synchronisent pas les accès.
+
+| Paramètre | Type | Défaut | Sens |
+| --- | --- | --- | --- |
+| `high` | `bool` | — | Option ou prédicat vrai/faux explicite. |
+| `sampleRate` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
+| `frequency` | `double` | — | Fréquence en Hz ; respecter la plage de taux/Nyquist autorisée. |
+| `q` | `double` | — | Facteur de qualité du filtre positif et fini. |
 | `gain` | `double` | — | Multiplicateur d’amplitude linéaire ; respecter bornes et loi de mixage du processeur. |
 | `result` | `BiquadCoefficients &` | — | Référence mutable ; la déclaration et le guide précisent la propriété de sortie/état. |
 

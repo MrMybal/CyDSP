@@ -17,5 +17,6 @@ parent: api
 | [LevelMeter.h](doc:api-analysis-levelmeter) | Sliding sample peak, RMS, DC, crest factor and stereo correlation. |
 | [LoudnessMeter.h](doc:api-analysis-loudnessmeter) | K-weighted momentary, short-term and integrated loudness with exact bounded history. |
 | [MusicalAnalyzer.h](doc:api-analysis-musicalanalyzer) | YIN pitch/confidence, onset, tempo/beat, chroma, MFCC and key estimates. |
+| [SoundAnalyzer.h](doc:api-analysis-soundanalyzer) | Tempo, first beat, attacks and key of a whole sound given in pieces. |
 | [SpectrumAnalyzer.h](doc:api-analysis-spectrumanalyzer) | Real-FFT amplitude and PSD spectra, spectral features and Mel/logarithmic bands. |
 | [TruePeakMeter.h](doc:api-analysis-truepeakmeter) | Oversampled intersample-peak estimation with explicit reconstruction delay. |

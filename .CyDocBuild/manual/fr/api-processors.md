@@ -24,8 +24,10 @@ parent: api
 | [BiquadDesign.h](doc:api-processors-biquaddesign) | Conceptions biquad, paramétrique et shelving complètes dans l’en-tête, utilisables sans la bibliothèque. |
 | [ChannelLayout.h](doc:api-processors-channellayout) | Formats d’enceintes nommés, matrices de conversion, directions des enceintes et poids de sonie. |
 | [ChannelMatrix.h](doc:api-processors-channelmatrix) | Matrices de routage indexées par sortie, rampes de gain et alias exacts entre canaux. |
+| [ClipStretch.h](doc:api-processors-clipstretch) | Étirement en flux de batteries et de textures suivant une courbe de vitesse et de hauteur. |
 | [ComplexFft.h](doc:api-processors-complexfft) | Transformations complexes avec sens direct/inverse explicite et sélection du backend. |
 | [Convolver.h](doc:api-processors-convolver) | Sélection d’une stratégie de convolution préparée et de sa configuration de partitions. |
+| [DelayCell.h](doc:api-processors-delaycell) | Retard par échantillon et passe-tout modulé sur la mémoire de l’appelant, complets dans l’en-tête. |
 | [DelayLine.h](doc:api-processors-delayline) | Délai fractionnaire préparé avec changements de retard contrôlés. |
 | [Diffusion.h](doc:api-processors-diffusion) | Diffusion par passe-tout de Schroeder et mixage orthogonal Hadamard/Householder. |
 | [Dynamics.h](doc:api-processors-dynamics) | Compresseur, expandeur et gate avec détection peak/RMS, sidechain et anticipation préparée. |
@@ -60,3 +62,4 @@ parent: api
 | [SmoothedConvolver.h](doc:api-processors-smoothedconvolver) | Préparation d’une nouvelle IR hors thread audio, préchauffage et fondu de plans conservés. |
 | [TimeStretch.h](doc:api-processors-timestretch) | Étirement de durée, hauteur et formants optionnel dans la cible CyDSP::Stretch. |
 | [TptFilter.h](doc:api-processors-tptfilter) | Filtres TPT à variables d’état et ladder, séparation Linkwitz–Riley et conceptions complémentaires. |
+| [VariableSpeedPlayer.h](doc:api-processors-variablespeedplayer) | Lit un son à toute vitesse, marche arrière comprise, avec ou sans maintien de la hauteur. |

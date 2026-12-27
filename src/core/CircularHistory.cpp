@@ -1,4 +1,5 @@
 #include "cydsp/core/CircularHistory.h"
+#include "cydsp/math/Interpolation.h"
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -102,12 +103,11 @@ T CircularHistory<T>::read(std::size_t ch, double age,
     if (interpolation == HistoryInterpolation::nearest)
         return T(integer(ch, j + (t >= .5 ? 1 : 0)));
     if (interpolation == HistoryInterpolation::linear)
-        return T(b + (c - b) * t);
+        return T(interpolateLinear(b, c, t));
     const double a = integer(ch, j - 1), d = integer(ch, j + 2);
     if (interpolation == HistoryInterpolation::lagrange3)
-        return T(-a * t * (t - 1) * (t - 2) / 6 + b * (t + 1) * (t - 1) * (t - 2) / 2 -
-                 c * (t + 1) * t * (t - 2) / 2 + d * (t + 1) * t * (t - 1) / 6);
-    return T(b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))));
+        return T(interpolateLagrange(a, b, c, d, t));
+    return T(interpolateCatmullRom(a, b, c, d, t));
 }
 template <Sample T>
 Status CircularHistory<T>::readWindow(std::size_t ch, std::ptrdiff_t first,

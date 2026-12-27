@@ -4,7 +4,7 @@ title: InlineExp
 description: Le noyau exponentiel portable utilisé par les primitives complètes dans les en-têtes.
 section: Référence API
 kind: api
-order: 1122
+order: 1123
 sourceRevision: 1
 parent: api-math
 ---

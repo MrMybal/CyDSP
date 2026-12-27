@@ -103,6 +103,23 @@ CYDSP_ALWAYS_INLINE Status publishEq(double a0, BiquadCoefficients next,
     return detail::publishEq(
         1 + alpha / a, {1 + alpha * a, -2 * cs, 1 - alpha * a, -2 * cs, 1 - alpha / a}, result);
 }
+namespace detail {
+// A shelf from its amplitude, cosine and 2 * sqrt(amplitude) * alpha.
+CYDSP_ALWAYS_INLINE Status designShelf(bool high, double a, double cs, double sq,
+                                       BiquadCoefficients& result) noexcept {
+    if (high)
+        return publishEq((a + 1) - (a - 1) * cs + sq,
+                         {a * ((a + 1) + (a - 1) * cs + sq), -2 * a * ((a - 1) + (a + 1) * cs),
+                          a * ((a + 1) + (a - 1) * cs - sq), 2 * ((a - 1) - (a + 1) * cs),
+                          (a + 1) - (a - 1) * cs - sq},
+                         result);
+    return publishEq((a + 1) + (a - 1) * cs + sq,
+                     {a * ((a + 1) - (a - 1) * cs + sq), 2 * a * ((a - 1) - (a + 1) * cs),
+                      a * ((a + 1) - (a - 1) * cs - sq), -2 * ((a - 1) + (a + 1) * cs),
+                      (a + 1) + (a - 1) * cs - sq},
+                     result);
+}
+} // namespace detail
 [[nodiscard]] CYDSP_ALWAYS_INLINE Status designShelfBiquad(bool high, double sampleRate,
                                                            double frequency, double slope,
                                                            double gain,
@@ -113,18 +130,19 @@ CYDSP_ALWAYS_INLINE Status publishEq(double a0, BiquadCoefficients next,
                angle = 2 * std::numbers::pi * (frequency / sampleRate), cs = std::cos(angle);
     const auto alpha = std::sin(angle) * 0.5 * std::sqrt((a + 1 / a) * (1 / slope - 1) + 2),
                sq = 2 * std::sqrt(a) * alpha;
-    if (high)
-        return detail::publishEq((a + 1) - (a - 1) * cs + sq,
-                                 {a * ((a + 1) + (a - 1) * cs + sq),
-                                  -2 * a * ((a - 1) + (a + 1) * cs),
-                                  a * ((a + 1) + (a - 1) * cs - sq), 2 * ((a - 1) - (a + 1) * cs),
-                                  (a + 1) - (a - 1) * cs - sq},
-                                 result);
-    return detail::publishEq((a + 1) + (a - 1) * cs + sq,
-                             {a * ((a + 1) - (a - 1) * cs + sq), 2 * a * ((a - 1) - (a + 1) * cs),
-                              a * ((a + 1) - (a - 1) * cs - sq), -2 * ((a - 1) + (a + 1) * cs),
-                              (a + 1) + (a - 1) * cs - sq},
-                             result);
+    return detail::designShelf(high, a, cs, sq, result);
+}
+// The same shelves set by Q: a slope of 1 is Q = 1 / sqrt(2). Above, the response rises beside the
+// frequency, where the shelf always has half its gain in decibels.
+[[nodiscard]] CYDSP_ALWAYS_INLINE Status
+designResonantShelfBiquad(bool high, double sampleRate, double frequency, double q, double gain,
+                          BiquadCoefficients& result) noexcept {
+    if (!detail::validEq(sampleRate, frequency, q, gain))
+        return Status::invalid_argument;
+    const auto a = detail::inlineExp(gain * (std::numbers::ln10 / 40)),
+               angle = 2 * std::numbers::pi * (frequency / sampleRate);
+    return detail::designShelf(high, a, std::cos(angle), std::sqrt(a) * std::sin(angle) / q,
+                               result);
 }
 // Cache the frequency/Q part of a bell for gain automation and shared channel designs.
 class PeakingBiquadDesigner {

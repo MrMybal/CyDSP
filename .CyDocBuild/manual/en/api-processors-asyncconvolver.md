@@ -4,7 +4,7 @@ title: AsyncConvolver
 description: One producer stages impulses while one audio consumer uses retained plans without waiting.
 section: API reference
 kind: api
-order: 1129
+order: 1132
 revision: 1
 parent: api-processors
 symbol: cydsp::AsyncConvolver

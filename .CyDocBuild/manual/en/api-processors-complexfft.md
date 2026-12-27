@@ -4,7 +4,7 @@ title: ComplexFft
 description: Complex transforms with explicit forward/inverse direction and backend selection.
 section: API reference
 kind: api
-order: 1138
+order: 1142
 revision: 1
 parent: api-processors
 symbol: cydsp::ComplexFft

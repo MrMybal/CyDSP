@@ -4,7 +4,7 @@ title: Restauration du bruit, ronflement et clics
 description: Utiliser atténuation spectrale, encoches, réparation et filtres adaptatifs.
 section: Analyse et restauration
 kind: guide
-order: 31
+order: 34
 sourceRevision: 1
 previous: diagnostics
 next: echo

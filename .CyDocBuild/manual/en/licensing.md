@@ -4,7 +4,7 @@ title: License and component notices
 description: Retain CyDSP MIT and the notices for adapted numerical components.
 section: Reference / Help and limits
 kind: guide
-order: 42
+order: 45
 revision: 2
 previous: limits
 next:

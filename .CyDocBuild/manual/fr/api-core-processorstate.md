@@ -4,7 +4,7 @@ title: ProcessorState
 description: Description d’un état de processeur sauvegardé : type, précision et version du format.
 section: Référence API
 kind: api
-order: 1116
+order: 1117
 sourceRevision: 1
 parent: api-core
 symbol: cydsp::StateKind
@@ -23,7 +23,7 @@ Description d’un état de processeur sauvegardé : type, précision et version
 ## `StateKind` {#symbol-statekind}
 
 ```cpp
-enum class StateKind { biquad = 1, exponentialAdsr = 2 };
+enum class StateKind { biquad = 1, exponentialAdsr = 2, delay = 3 };
 ```
 
 ## `StatePrecision` {#symbol-stateprecision}

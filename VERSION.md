@@ -1,9 +1,26 @@
-# CyDSP 0.6.0
+# CyDSP 0.7.0
 
 
 **IN DEVELOPMENT.** Source distribution; no binary release is published.
 
 ## Changes
+
+### 0.7.0
+
+Added:
+
+- `DelayCell` and `AllPassCell`: a mono delay on memory owned by the caller, for loops that compute one sample at a time. Whole, linear or cubic reads, an all-pass whose delay moves at every sample, a state that can be saved and restored. The values are those of `CircularHistory`. Headers only. `designResonantShelfBiquad` sets a shelf by its Q.
+- `ClipStretch`: streaming stretch with speed and pitch curves. `beats` keeps attacks sharp, `texture` stretches pads and noises. All channels stay aligned.
+- `VariableSpeedPlayer`: plays at any speed, forwards, backwards or stopped, with the pitch kept or not. Jumps, loops and changes are crossfaded. The host supplies the samples through a reading function.
+- `SoundAnalyzer`: tempo, first beat, attacks and key of a whole sound given in pieces. Answers "no tempo" when there is none. The analysis can be interrupted.
+- `SoundModel` and `SoundModelVoice`: a shared sound model (partials, noise, attack, loops, string) and the voice that plays it. This is the real-time part of CyASM.
+- `DenseNetwork` and `DenseNetworkRunner`: a network of dense layers loaded from memory, checked, shared between voices, computed per sample or per block. This is the real-time part of CyNAM.
+
+Fixed:
+
+- With MSVC and Ninja, standard functions compiled for AVX2 or AVX-512 could end up in generic code, which could then stop on a processor without these instructions. Visual Studio projects were not affected.
+
+No public function is removed or changed. `find_package` accepts the same minor version only: consumers request `CyDSP 0.7.0` and rebuild. [State of the ten CYNAPHOR needs (French)](docs/CynaphorDelivery.fr.md).
 
 ### 0.6.0
 

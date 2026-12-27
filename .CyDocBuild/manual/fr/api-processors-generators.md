@@ -4,7 +4,7 @@ title: Generators
 description: Oscillateurs, enveloppes ADSR linéaires et exponentielles, avec traitement par échantillon et par bloc.
 section: Référence API
 kind: api
-order: 1149
+order: 1154
 sourceRevision: 1
 parent: api-processors
 symbol: cydsp::AdsrParameters

@@ -4,7 +4,7 @@ title: SpectrumAnalyzer
 description: Real-FFT amplitude and PSD spectra, spectral features and Mel/logarithmic bands.
 section: API reference
 kind: api
-order: 1106
+order: 1107
 revision: 1
 parent: api-analysis
 symbol: cydsp::SpectrumAnalyzer

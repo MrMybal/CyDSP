@@ -4,7 +4,7 @@ title: Ambisonics and HOA binaural
 description: Encode, rotate and decode ACN/SN3D orders zero through seven.
 section: Spatial audio
 kind: guide
-order: 38
+order: 41
 revision: 2
 previous: sofa
 next:

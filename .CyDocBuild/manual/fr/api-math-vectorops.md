@@ -4,7 +4,7 @@ title: VectorOps
 description: Copie, gain, mixage, produits scalaires et calcul complexe par noyaux scalaires/SIMD préparés.
 section: Référence API
 kind: api
-order: 1123
+order: 1125
 sourceRevision: 1
 parent: api-math
 symbol: cydsp::VectorOps

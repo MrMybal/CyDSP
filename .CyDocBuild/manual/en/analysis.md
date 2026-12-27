@@ -4,8 +4,8 @@ title: Spectral and musical analysis
 description: Interpret FFT/PSD bands, constant-Q, pitch and musical estimates.
 section: Analysis and restoration
 kind: guide
-order: 29
-revision: 2
+order: 32
+revision: 3
 previous: metering
 next: diagnostics
 parent: metering
@@ -27,8 +27,32 @@ MusicalAnalyzer uses FFT-accelerated YIN for monophonic pitch/confidence, plus o
 
 Call `MusicalAnalyzer::setCallback` after each successful `prepare`. An unprepared analyzer ignores the call and a new preparation clears the previous callback.
 
+## Tempo and key of a whole sound {#whole-sound}
+
+`SoundAnalyzer` takes a sound in pieces of any size, on a worker thread, then answers for all of it. MusicalAnalyzer above follows a live signal instead.
+
+```cpp
+#include <algorithm>
+#include <atomic>
+#include <cydsp/CyDSP.h>
+cydsp::Status analyzeSound(cydsp::AudioBlock<const float> sound, double sampleRate,
+                           const std::atomic<bool>& cancel, cydsp::SoundAnalysis& result) {
+    cydsp::SoundAnalyzer<float> analyzer;
+    auto status = analyzer.prepare({sampleRate, 4096, sound.channels()}, sound.frames());
+    for (std::size_t at = 0; status == cydsp::Status::ok && at < sound.frames(); at += 4096) {
+        if (cancel) return cydsp::Status::would_block;
+        const auto count = std::min<std::size_t>(4096, sound.frames() - at);
+        status = analyzer.process(sound.subBlock(at, count));
+    }
+    return status == cydsp::Status::ok ? analyzer.analyze(result, &cancel) : status;
+}
+```
+
+`bpm` is 0 when the sound has no steady tempo: noise, a held chord, irregular hits. `firstBeat` is in frames. `halfConfidence` and `doubleConfidence` tell whether half or twice the tempo would fit too, so that you can offer them. `attacks()` lists the attacks in order, with their strength. The key comes with the tuning in cents. The tempo is looked for from 60 to 200 BPM unless you choose another range of at least an octave and a half.
+
 ## Public API {#api}
 
 - [cydsp/analysis/ConstantQAnalyzer.h](doc:api-analysis-constantqanalyzer)
 - [cydsp/analysis/MusicalAnalyzer.h](doc:api-analysis-musicalanalyzer)
+- [cydsp/analysis/SoundAnalyzer.h](doc:api-analysis-soundanalyzer)
 - [cydsp/analysis/SpectrumAnalyzer.h](doc:api-analysis-spectrumanalyzer)

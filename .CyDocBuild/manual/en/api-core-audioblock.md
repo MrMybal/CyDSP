@@ -4,7 +4,7 @@ title: AudioBlock
 description: Borrowed planar views, sub-blocks and shape/overlap validation.
 section: API reference
 kind: api
-order: 1110
+order: 1111
 revision: 1
 parent: api-core
 symbol: cydsp::AudioBlock

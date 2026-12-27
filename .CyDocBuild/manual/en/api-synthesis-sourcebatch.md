@@ -4,7 +4,7 @@ title: SourceBatch
 description: Fixed source slots, shared sample/wavetable banks, SIMD sine voices and multichannel gains.
 section: API reference
 kind: api
-order: 1194
+order: 1201
 revision: 1
 parent: api-synthesis
 symbol: cydsp::SourceBatch

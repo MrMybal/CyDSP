@@ -31,6 +31,13 @@ have no imported copyleft dependency. No FFTW, JUCE, KFR, Eigen, Intel IPP, PFFF
 LLVM runtime or complete external DSP framework is bundled. Future imports require
 a separate per-file and dependency review; a repository label alone is insufficient.
 
+## Code from CyDAW
+
+Parts of ChannelLayout, GraphPlan, ClipStretch, VariableSpeedPlayer, SoundAnalyzer and SoundModel
+come from CyDAW, a program by the author of CyDSP, who relicensed this code as MIT on
+2026-12-26. [The files concerned (French)](CynaphorDelivery.fr.md#fichiers-repris-de-cydaw).
+CyDAW itself keeps its own license.
+
 ## Project split
 
 Audio devices, file codecs, MIDI system declarations and plugin runtimes now belong

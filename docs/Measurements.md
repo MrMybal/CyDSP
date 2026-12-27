@@ -1,3 +1,60 @@
+# Clip players, sound models, dense networks and delay cells — 2026-12-27
+
+Ryzen 9 7900X, Windows 10 x64, MSVC 19.40.33821 with `/O2 /fp:strict`, automatic backend
+(AVX-512), 48 kHz, `float`. The process is kept on one die.
+**One stereo block of 512 frames unless stated: median of 1500 rounds, all cases in shuffled order.**
+Percentages are of the 10.67 ms that the block lasts, on one core.
+
+| Case | Microseconds | Median | 99th percentile |
+| --- | ---: | ---: | ---: |
+| Stretch beats, 2 channels, speed 0.8 | 7.0 | 0.07% | 0.52% |
+| Stretch beats, 2 channels, speed 1.3, +3 semitones | 108.6 | 1.02% | 1.52% |
+| Stretch beats, 8 channels, speed 0.8 | 24.4 | 0.23% | 1.43% |
+| Stretch texture, 2 channels, speed 0.5 | 4.9 | 0.05% | 0.95% |
+| Stretch texture, 8 channels, speed 0.5 | 15.3 | 0.14% | 2.88% |
+| Player, source as it is | 6.7 | 0.06% | 0.09% |
+| Player, speed 1.25 | 104.5 | 0.98% | 1.11% |
+| Player, speed -4 | 284.4 | 2.67% | 3.03% |
+| Player, speed 1.25, pitch kept | 22.9 | 0.21% | 0.35% |
+| Player, speed 1.25, pitch kept, source at 44100 Hz | 108.4 | 1.02% | 1.84% |
+| Sound model, 16 partials | 40.3 | 0.38% | 0.48% |
+| Sound model, 48 partials | 71.5 | 0.67% | 0.89% |
+| Sound model, 96 partials | 106.5 | 1.00% | 1.50% |
+| Sound model, 48 partials, noise | 71.6 | 0.67% | 0.88% |
+| Sound model, 48 partials, noise, stereo | 90.4 | 0.85% | 1.09% |
+| Sound model, string | 22.2 | 0.21% | 0.28% |
+
+The stretchers work at slice or window boundaries, hence their higher 99th percentile. Reading
+at a speed other than 1 evaluates a sinc for every sample and channel; reading at speed -4 needs
+a longer sinc.
+
+Whole-sound analysis of 180 s in stereo: 465 ms to take the sound and 1.7 ms to answer.
+
+| Dense network, tanh | Multiplications | Frame by frame | Blocks of 8 | Blocks of 512 |
+| --- | ---: | ---: | ---: | ---: |
+| 4-16-16-1 | 336 | 101 ns (0.49%) | 95 ns (0.46%) | 32 ns (0.15%) |
+| 8-32-32-1 | 1312 | 136 ns (0.65%) | 129 ns (0.62%) | 75 ns (0.36%) |
+| 16-64-64-64-2 | 9344 | 431 ns (2.07%) | 420 ns (2.02%) | 334 ns (1.60%) |
+
+Time per frame. The three ways give identical values. The first version of this code added one
+row per kernel call: frame by frame it needed 3 to 4.4 times as long, blocks of 8 5 to 22
+times, and blocks of 512 4 to 6 times.
+
+**Delay cells.** The load of a reverb: 44 cubic reads, 8 whole reads and 28 writes per frame,
+blocks of 64 frames, median of 101 rounds. Outputs are identical.
+
+| Type | Direct loop | `DelayCell` | `CircularHistory` |
+| --- | ---: | ---: | ---: |
+| `float` | 207 ns | 209 ns | 500 ns (2.4x) |
+| `double` | 190 ns | 189 ns | 487 ns (2.6x) |
+
+Data: [players, models and networks](measurements/instruments-2026-12-27.json),
+[sample primitives](measurements/sample-primitives-2026-12-27.json). Commands, after a build with
+`CYDSP_BUILD_MEASUREMENTS=ON`: `cydsp_instrument_measurements` and `cydsp_sample_measurements`.
+[Comparison with CyDAW (French)](CynaphorDelivery.fr.md#comparaison-avec-cydaw).
+
+---
+
 # A graph of 300 tracks on several threads — 2026-12-27
 
 `MultiBusGraph` with an executor, 48 kHz, `float`: 300 tracks of 3 processors, 16 groups of 2,

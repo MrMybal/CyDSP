@@ -4,7 +4,7 @@ title: Hauteur, durée et formants
 description: Choisir le traitement à têtes de délai, spectral ou Stretch optionnel.
 section: Traitement audio / Temps et fréquence
 kind: guide
-order: 27
+order: 30
 sourceRevision: 1
 previous: resampling
 next:

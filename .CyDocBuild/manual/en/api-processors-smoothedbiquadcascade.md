@@ -4,7 +4,7 @@ title: SmoothedBiquadCascade
 description: Prepared cascade transitions with a coalesced following target.
 section: API reference
 kind: api
-order: 1170
+order: 1175
 revision: 1
 parent: api-processors
 symbol: cydsp::SmoothedBiquadCascade

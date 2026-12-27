@@ -1,5 +1,7 @@
 #define CYDSP_ISA_UNIT 1
+#define CYDSP_DENSE_SVE 1
 #include "detail/CurveSimd.h"
+#include "detail/DenseKernels.h"
 #include "detail/Scalar.h"
 #include "detail/VectorTable.h"
 #include <arm_sve.h>
@@ -335,6 +337,7 @@ using SaturationVector = DoubleSve;
 } // namespace
 const VectorTable& sveTable() noexcept {
     static constexpr VectorTable table{CpuBackend::sve,
+                                       {addRowsF32, tanhF32, rampF32},
                                        {multiplyF32,
                                         complexMacF32,
                                         butterflyF32,
