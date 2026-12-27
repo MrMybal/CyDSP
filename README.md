@@ -20,11 +20,11 @@
 
 > **IN DEVELOPMENT · 0.7.0**
 >
-> **Upgrading from 0.6.0?** Existing calls stay the same. Rebuild CyDSP, then recompile every application or plugin that uses it against the matching headers. The CMake package accepts one minor version only: request `CyDSP 0.7.0` in `find_package`.
+> **Upgrading from 0.4.x, 0.5 or 0.6?** Request `CyDSP 0.7.0` in `find_package`, reinstall the static library and rebuild every application and plugin with the matching headers. The CMake package accepts only the same minor version. [Upgrade guide](https://mrmybal.github.io/CyDSP/Documentation.html#/en/installation/upgrade) · [Version notes](VERSION.md)
 >
-> [0.7.0](VERSION.md) adds clip stretching, playback at any speed, tempo and key analysis of whole sounds, sound models, small neural networks, and delays for your own loops.
+> In 0.7.0 you can [stretch a drum loop or play a clip backwards](https://mrmybal.github.io/CyDSP/Documentation.html#/en/playback), [estimate tempo and key](https://mrmybal.github.io/CyDSP/Documentation.html#/en/analysis/whole-sound), [play a modeled instrument](https://mrmybal.github.io/CyDSP/Documentation.html#/en/sound-models) or [run a dense network](https://mrmybal.github.io/CyDSP/Documentation.html#/en/neural-networks).
 >
-> The [sample-level primitives](docs/SamplePrimitives.fr.md) (guide in French) and their preparation now need the installed headers only, without linking the library.
+> Writing a feedback loop? The [filter cells](https://mrmybal.github.io/CyDSP/Documentation.html#/en/filters/sample) and [delay cells](https://mrmybal.github.io/CyDSP/Documentation.html#/en/delay/cells) work with the installed headers alone. See the [reference voice](examples/ReferenceVoice.h) and the [full guide in French](docs/SamplePrimitives.fr.md).
 
 ## About CyDSP
 
@@ -32,7 +32,7 @@ Use CyDSP to filter, transform, generate, analyze and spatialize audio in a DAW,
 
 Prepare processors and storage before entering the audio callback, then process blocks through `AudioBlock<float>` or `AudioBlock<double>`. `ProcessSpec` describes the sample rate, maximum block size and channel count; `AudioBuffer` supplies aligned owning storage. Processing and reset reuse prepared memory without allocation, locks or I/O. The [processing contracts](https://mrmybal.github.io/CyDSP/Documentation.html#/en/contracts) describe lifetimes, parameter updates and thread ownership.
 
-Combine processors directly or build multibus DSP graphs with explicit sidechains, latency compensation and transitions between prepared states. A `LiveGraph` changes its nodes and connections during playback, and an optional executor spreads independent nodes over the threads of the host. Prepared samples, wavetables and HRTFs can be shared across sources, while each processor retains its own mutable signal state.
+Combine processors directly or build multibus DSP graphs with explicit sidechains and latency compensation. Use [`LiveGraph`](https://mrmybal.github.io/CyDSP/Documentation.html#/en/graphs/live) to change routing during playback while preserving the state of retained nodes. An optional [`GraphExecutor`](https://mrmybal.github.io/CyDSP/Documentation.html#/en/graphs/threads) runs independent nodes on host threads. Prepared samples, wavetables and HRTFs can be shared across sources, while each processor retains its own mutable signal state.
 
 ## Features
 
@@ -63,7 +63,7 @@ CyDSP builds as a static library for the target architecture. Scalar, SSE2, AVX2
 
 SIMD is applied to suitable operations while recursive filters and envelopes preserve their ordered signal state. Quality and accuracy settings belong to individual processors; the portable library keeps precise floating-point compilation without global fast-math or native-CPU flags.
 
-The changes of versions 0.6.0 and 0.7.0 have been tested on Windows x64 and x86. Their tests also ran on Linux x64 under WSL. The library also compiles for Windows ARM64 and builds and links for Android ARM64. Earlier runs on Quest 3, Linux x64 under VirtualBox and Linux ARM64 under QEMU do not cover these changes. See [platform validation](docs/Validation.md) for details.
+The full DSP suite passed on Windows x64 and x86. Linux x64 under WSL covered the graph and channel layout tests from 0.6.0 and the six new processor tests from 0.7.0. Windows ARM64 coverage is limited to compilation, and Android ARM64 to compilation and linking. The new NEON and SVE network kernels still need runtime validation. See [platform validation](docs/Validation.md).
 
 ## Projects using CyDSP
 
@@ -75,7 +75,7 @@ The [CyDoc manual](https://mrmybal.github.io/CyDSP/Documentation.html#/en/overvi
 
 ## Installation
 
-Use CMake 3.24+ and a C++20 compiler to build static libraries for the target ABI. Link `CyDSP::CyDSP` for the core and add `CyDSP::Stretch` for optional time and pitch processing.
+Use CMake 3.24+ and a C++20 compiler to build static libraries for the target ABI. `CyDSP::CyDSP` includes `ClipStretch`, `VariableSpeedPlayer`, `SoundAnalyzer`, sound models and dense networks. Add `CyDSP::Stretch` only if you use `TimeStretch` for time, pitch and formant control.
 
 After installing the CMake package, link it from your application:
 
@@ -83,7 +83,7 @@ After installing the CMake package, link it from your application:
 find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
-# Optional time/pitch processing:
+# Optional TimeStretch
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 

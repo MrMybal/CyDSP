@@ -20,11 +20,11 @@
 
 > **EN DÉVELOPPEMENT · 0.7.0**
 >
-> **Vous utilisez déjà la 0.6.0 ?** Aucun appel existant ne change. Recompilez CyDSP, puis tous les logiciels et plugins qui l’utilisent avec les en-têtes correspondants. Le paquet CMake n’accepte qu’une même version mineure : demandez `CyDSP 0.7.0` dans `find_package`.
+> **Vous utilisez la 0.4.x, la 0.5 ou la 0.6 ?** Demandez `CyDSP 0.7.0` dans `find_package`, réinstallez la bibliothèque statique et recompilez chaque application et plugin avec les en-têtes correspondants. Le paquet CMake exige la même version mineure. [Guide de mise à jour](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/installation/upgrade) · [Notes de version](VERSION.fr.md)
 >
-> La [0.7.0](VERSION.fr.md) ajoute l’étirement de clips, la lecture à vitesse libre, l’analyse du tempo et de la tonalité d’un son entier, les modèles sonores, les petits réseaux de neurones et des retards à utiliser dans vos propres boucles.
+> Avec la 0.7.0, vous pouvez [étirer une boucle de batterie ou lire un clip à l’envers](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/playback), [estimer le tempo et la tonalité](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/analysis/whole-sound), [jouer un instrument modélisé](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/sound-models) ou [exécuter un réseau dense](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/neural-networks).
 >
-> Les [primitives par échantillon](docs/SamplePrimitives.fr.md) et leur préparation n’ont plus besoin que des en-têtes installés, sans lier la bibliothèque.
+> Vous écrivez une boucle de rétroaction ? Les [cellules de filtrage](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/filters/sample) et les [cellules de retard](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/delay/cells) fonctionnent avec les seuls en-têtes installés. Consultez la [voix de référence](examples/ReferenceVoice.h) et le [guide des primitives par échantillon](docs/SamplePrimitives.fr.md).
 
 ## À propos de CyDSP
 
@@ -32,7 +32,7 @@ CyDSP permet de filtrer, transformer, générer, analyser et spatialiser l’aud
 
 Les processeurs et leur stockage se préparent avant le callback audio, puis traitent les blocs au moyen de `AudioBlock<float>` ou `AudioBlock<double>`. `ProcessSpec` décrit la fréquence d’échantillonnage, la taille maximale des blocs et le nombre de canaux ; `AudioBuffer` fournit un stockage propriétaire aligné. Le traitement et la remise à zéro réutilisent la mémoire préparée, sans allocation, verrou ni entrée/sortie. Le [guide des contrats de traitement](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/contracts) précise les durées de vie, les changements de paramètres et la propriété entre threads.
 
-Les processeurs peuvent être assemblés directement ou dans des graphes DSP multibus avec sidechains explicites, compensation de latence et transitions entre états préparés. Un `LiveGraph` change ses nœuds et ses connexions pendant la lecture, et un exécuteur facultatif répartit les nœuds indépendants sur les fils de l’hôte. Les samples, tables d’ondes et HRTF préparés peuvent être partagés entre sources ; chaque processeur conserve son propre état de traitement mutable.
+Les processeurs peuvent être assemblés directement ou dans des graphes DSP multibus avec sidechains explicites et compensation de latence. [`LiveGraph`](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/graphs/live) permet de modifier le routage pendant la lecture en préservant l’état des nœuds conservés. Un [`GraphExecutor`](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/graphs/threads) facultatif répartit les nœuds indépendants sur les fils de l’hôte. Les sources peuvent partager les samples, tables d’ondes et HRTF préparés. Chaque processeur conserve son propre état de traitement mutable.
 
 ## Fonctionnalités
 
@@ -63,7 +63,7 @@ CyDSP se compile en bibliothèque statique pour l’architecture cible. Les noya
 
 Le SIMD s’applique aux opérations adaptées, tandis que les filtres récursifs et les enveloppes conservent l’ordre de leurs états de traitement. Les réglages de qualité et de précision appartiennent aux processeurs concernés ; la bibliothèque portable conserve une compilation flottante précise, sans fast-math ni option globale propre au CPU local.
 
-Les changements des versions 0.6.0 et 0.7.0 ont été testés sous Windows x64 et x86. Leurs tests ont aussi été exécutés sous Linux x64, dans WSL. Pour Windows ARM64, seule la compilation a été vérifiée. Pour Android ARM64, la compilation et l’édition de liens ont été vérifiées. Les essais sur Quest 3, Linux x64 sous VirtualBox et Linux ARM64 sous QEMU sont antérieurs à ces changements. Voir la [validation par plateforme](docs/Validation.md).
+La suite DSP complète a réussi sous Windows x64 et x86. Sous Linux x64 avec WSL, les essais ont couvert les graphes et formats de canaux de la 0.6.0 ainsi que les six nouveaux tests de processeurs de la 0.7.0. La vérification se limite à la compilation pour Windows ARM64 et à la compilation et à l’édition de liens pour Android ARM64. Les nouveaux noyaux NEON et SVE des réseaux restent à valider en exécution. Voir la [validation par plateforme](docs/Validation.md).
 
 ## Projets utilisant CyDSP
 
@@ -75,7 +75,7 @@ Le [manuel CyDoc](https://mrmybal.github.io/CyDSP/Documentation.html#/fr/overvie
 
 ## Installation
 
-Utilisez CMake 3.24 ou plus récent et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. Liez `CyDSP::CyDSP` pour le cœur et ajoutez `CyDSP::Stretch` pour le traitement optionnel de la durée et de la hauteur.
+Utilisez CMake 3.24 ou plus récent et un compilateur C++20 pour produire les bibliothèques statiques de l’ABI cible. `CyDSP::CyDSP` inclut `ClipStretch`, `VariableSpeedPlayer`, `SoundAnalyzer`, les modèles sonores et les réseaux denses. Ajoutez `CyDSP::Stretch` uniquement si vous utilisez `TimeStretch` pour régler la durée, la hauteur et les formants.
 
 Après installation du package CMake, le lier à l’application :
 
@@ -83,7 +83,7 @@ Après installation du package CMake, le lier à l’application :
 find_package(CyDSP 0.7.0 CONFIG REQUIRED)
 
 target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
-# Traitement durée/hauteur optionnel :
+# TimeStretch en option
 # target_link_libraries(MyApplication PRIVATE CyDSP::Stretch)
 ```
 

@@ -5,7 +5,7 @@ description: Lifetimes, status values, units, latency and tails.
 section: Realtime integration
 kind: guide
 order: 3
-revision: 1
+revision: 2
 previous: quickstart
 next: integration
 ---
@@ -14,7 +14,7 @@ next: integration
 
 `prepare` validates and may allocate; failure retains the previous usable configuration. `process` and `reset` retain prepared storage without allocation/free, locks or I/O. Repreparation, destruction, moves and explicit staging such as `stageImpulse` belong outside realtime processing.
 
-Serialize all access to a mutable instance, including setters and getters. Views do not own samples or pointer tables. Shared assets and callback contexts have their API's lifetime. A successful `AudioBuffer::resize` invalidates previous views.
+Serialize access to a mutable instance, including setters and getters. For concurrent publication in `LiveGraph` and `AsyncConvolver`, follow the [thread ownership rules](doc:threading#queues). Views borrow samples and pointer tables. A successful `AudioBuffer::resize` invalidates previous views.
 
 ## Units and errors {#status}
 

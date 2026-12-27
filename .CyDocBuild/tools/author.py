@@ -135,6 +135,27 @@ def render_symbol(s,i,anchors,level=2):
             out+=('Return: ','Retour : ')[i]+code(ret)+' — '+description+'\n\n'
     return out
 
+def biquad_design_links(i):
+    # Keep the 0.4.7 fragment IDs on Biquad while linking to the current declarations.
+    target=api_id('cydsp/processors/BiquadDesign.h')
+    title=('Choosing coefficients','Choisir les coefficients')[i]
+    body=f'## {title} {{#designs}}\n\n'
+    for symbol,en,fr in (
+        ('BiquadType','Choose a filter response','Choisir une réponse de filtre'),
+        ('BiquadCoefficients','Inspect the five coefficients','Consulter les cinq coefficients'),
+        ('BiquadCoefficients::isStable','Check pole stability','Vérifier la stabilité des pôles'),
+        ('designBiquad','Set the frequency and Q','Définir la fréquence et le facteur Q'),
+        ('designPeakingBiquad','Boost or cut a frequency band','Amplifier ou atténuer une bande de fréquences'),
+        ('designShelfBiquad','Set a low or high shelf by slope','Régler la pente d’un filtre en plateau grave ou aigu'),
+        ('PeakingBiquadDesigner','Prepare for repeated gain changes','Préparer des changements de gain successifs'),
+        ('PeakingBiquadDesigner::prepare','Fix the sample rate, frequency and Q','Fixer la fréquence d’échantillonnage, la fréquence centrale et le facteur Q'),
+        ('PeakingBiquadDesigner::design','Compute coefficients for a new gain','Calculer les coefficients pour un nouveau gain'),
+        ('PeakingBiquadDesigner::designFor','Check stability at the chosen precision','Vérifier la stabilité à la précision choisie'),
+    ):
+        anchor='symbol-'+slug(symbol)
+        body+=f'### {code(symbol)} {{#{anchor}}}\n\n'+link((en,fr)[i],target+'#'+anchor)+'\n\n'
+    return body
+
 def main():
     catalog=json.loads((WORK/'api/catalog.json').read_text(encoding='utf-8'))
     assert len(catalog['headers'])==len(list((ROOT/'include/cydsp').rglob('*.h')))
@@ -178,10 +199,13 @@ def main():
             if stem=='Biquad':body+=('Filter designs and coefficients: ','Conception des filtres et coefficients : ')[i]+link('BiquadDesign',api_id('cydsp/processors/BiquadDesign.h'))+'.\n\n'
             anchors={}
             for symbol in h['symbols']:body+=render_symbol(symbol,i,anchors)
+            if stem=='Biquad':body+=biquad_design_links(i)
             if h.get('macros'):
                 body+='\n## '+('Version macros','Macros de version')[i]+' {#macros}\n\n```cpp\n'+'\n'.join('#define '+k+' '+v for k,v in h['macros'])+'\n```\n'
             bodies.append(body)
-        write(api_id(h['header']),(stem,stem),(note[0],note[1]),bodies,parent,1100+order,symbol=(next((s['name'] for s in h['symbols'] if s['name']=='cydsp::'+stem),h['symbols'][0]['name']) if h['symbols'] else None))
+        write(api_id(h['header']),(stem,stem),(note[0],note[1]),bodies,parent,1100+order,
+              symbol=(next((s['name'] for s in h['symbols'] if s['name']=='cydsp::'+stem),h['symbols'][0]['name']) if h['symbols'] else None),
+              revision=2 if stem=='Biquad' else 1)
     assets=WORK/'assets/notices';assets.mkdir(parents=True,exist_ok=True)
     shutil.copy2(ROOT/'LICENSE',assets/'CyDSP-MIT.txt')
     for p in (ROOT/'third_party/licenses').glob('*.txt'):shutil.copy2(p,assets/p.name)

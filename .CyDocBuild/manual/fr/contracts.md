@@ -5,7 +5,7 @@ description: Durées de vie, états, unités, latence et queues.
 section: Intégration temps réel
 kind: guide
 order: 3
-sourceRevision: 1
+sourceRevision: 2
 previous: quickstart
 next: integration
 ---
@@ -14,7 +14,7 @@ next: integration
 
 `prepare` valide et peut allouer ; un échec conserve la configuration précédente utilisable. `process` et `reset` conservent le stockage préparé sans allocation/libération, verrou ni entrée/sortie. Nouvelle préparation, destruction, déplacements et staging explicite comme `stageImpulse` se font hors traitement temps réel.
 
-Sérialisez tous les accès à une instance mutable, setters et getters compris. Les vues ne possèdent ni échantillons ni tableaux de pointeurs. Données partagées et contextes ont la durée de vie précisée par leur API. Un `AudioBuffer::resize` réussi invalide les anciennes vues.
+Sérialisez les accès à une instance mutable, y compris la lecture et la modification des réglages. Pour publier en parallèle avec `LiveGraph` et `AsyncConvolver`, suivez les [règles de répartition entre fils](doc:threading#queues). Les vues empruntent les échantillons et les tableaux de pointeurs. Un `AudioBuffer::resize` réussi invalide les anciennes vues.
 
 ## Unités et erreurs {#status}
 

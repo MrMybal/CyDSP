@@ -5,7 +5,7 @@ description: Biquad multicanal préparé et cellule pour boucles par échantillo
 section: Référence API
 kind: api
 order: 1135
-sourceRevision: 1
+sourceRevision: 2
 parent: api-processors
 symbol: cydsp::Biquad
 ---
@@ -267,3 +267,45 @@ Utiliser les entrées et le type retourné selon le contrat du module lié ; les
 | `argument 2` | `const BiquadState &` | — | Valeur/configuration du type déclaré ; appliquer le contrat du module lié. |
 
 Retour : `Status` — Vérifier Status ; ok indique le succès.
+
+## Choisir les coefficients {#designs}
+
+### `BiquadType` {#symbol-biquadtype}
+
+[Choisir une réponse de filtre](doc:api-processors-biquaddesign#symbol-biquadtype)
+
+### `BiquadCoefficients` {#symbol-biquadcoefficients}
+
+[Consulter les cinq coefficients](doc:api-processors-biquaddesign#symbol-biquadcoefficients)
+
+### `BiquadCoefficients::isStable` {#symbol-biquadcoefficients-isstable}
+
+[Vérifier la stabilité des pôles](doc:api-processors-biquaddesign#symbol-biquadcoefficients-isstable)
+
+### `designBiquad` {#symbol-designbiquad}
+
+[Définir la fréquence et le facteur Q](doc:api-processors-biquaddesign#symbol-designbiquad)
+
+### `designPeakingBiquad` {#symbol-designpeakingbiquad}
+
+[Amplifier ou atténuer une bande de fréquences](doc:api-processors-biquaddesign#symbol-designpeakingbiquad)
+
+### `designShelfBiquad` {#symbol-designshelfbiquad}
+
+[Régler la pente d’un filtre en plateau grave ou aigu](doc:api-processors-biquaddesign#symbol-designshelfbiquad)
+
+### `PeakingBiquadDesigner` {#symbol-peakingbiquaddesigner}
+
+[Préparer des changements de gain successifs](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner)
+
+### `PeakingBiquadDesigner::prepare` {#symbol-peakingbiquaddesigner-prepare}
+
+[Fixer la fréquence d’échantillonnage, la fréquence centrale et le facteur Q](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-prepare)
+
+### `PeakingBiquadDesigner::design` {#symbol-peakingbiquaddesigner-design}
+
+[Calculer les coefficients pour un nouveau gain](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-design)
+
+### `PeakingBiquadDesigner::designFor` {#symbol-peakingbiquaddesigner-designfor}
+
+[Vérifier la stabilité à la précision choisie](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-designfor)

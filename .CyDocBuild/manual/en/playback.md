@@ -5,7 +5,7 @@ description: Stretch drums and textures, or play a sound at any speed.
 section: Sound generation
 kind: guide
 order: 24
-revision: 1
+revision: 2
 previous: sampling
 next: granular
 parent: sampling
@@ -45,7 +45,11 @@ struct DrumClip {
 };
 ```
 
-To start or to jump, call `prime` with the source frames that begin `inputLatency()` before the target. Then, for each block, give `process` the source frames up to `inputNeeded`. If they are not there yet, it returns `would_block` and nothing changes. Past the end of the source, give silence.
+At 100 BPM, eight beats last 4.8 seconds. At 120 BPM the same beats last 4 seconds. The second anchor maps output frame 192000 to source frame 230400 at 48 kHz. Zero semitones keeps the original pitch.
+
+1. Start or seek with `prime(history, anchors.timeline(), outputFirst)`. Begin the history at `floor(anchors.at(outputFirst).sourceFrame) - inputLatency()`. Supply at least `inputLatency()` frames, padding negative positions with silence. Size `input.maxBlockFrames` to fit that history.
+2. For each output block, compute `end = stretch.nextOutputFrame() + output.frames()`. The exclusive source boundary is `stretch.inputNeeded(anchors.timeline(), end)`. Supply the missing frames from `stretch.nextInputFrame()` up to that boundary, padding beyond the clip with silence.
+3. Call `stretch.process(input, output, anchors.timeline())` with separate buffers. On `would_block` both cursors stay in place. Keep the unconsumed input, add the missing frames and retry the same output block.
 
 All channels are cut or turned together, so a surround image stays in place. The output does not depend on the block sizes. `texture` is not transparent, even at normal speed.
 
@@ -69,9 +73,11 @@ cydsp::Status readWindow(void* context, std::int64_t first,
 }
 ```
 
-Give it with `setSource`, then call `process(speed, keepPitch, output)` for each block. The speed goes from one block's value to the next one's across the block. At speed 1 and at the rate of the source, the output is the source, sample for sample. `jump`, `setLoop` and any change of reading crossfade, 3 ms by default.
+Pass the reader and source sample rate to `setSource`, then call `process(speed, keepPitch, output)` for each block. Speed ramps across a block. At speed 1, starting on a whole frame with matching sample rates, the output copies the source exactly. Speed 0 gives silence. Jumps and loop boundaries crossfade over 3 ms by default. A loop must span at least 16 source frames.
 
-With `keepPitch`, the pitch is kept forwards between 0.3 and 3 times the speed; elsewhere it follows the speed, as on a turntable. An attack may then move by up to 10 ms at speeds near 1, and 25 ms at speed 1.5. Playing at another speed costs more than a four-point interpolation, because it filters what would alias: see the [measurements](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
+If the reader fails, the player substitutes silence for the missing samples and returns the error after completing the block. Resume from `position()` and check the host cache outside the callback.
+
+With `keepPitch` enabled, both ends of the speed ramp must be strictly above 0.3× and below 3×. If either endpoint falls outside this open interval, including reverse playback, the player selects direct reading for the block and pitch follows speed. Preserving pitch can shift an attack by up to 10 ms near 1× and 25 ms at 1.5×. See the [measurements](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
 
 ## Public API {#api}
 

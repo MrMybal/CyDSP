@@ -5,7 +5,7 @@ description: Build the static libraries and use their CMake targets.
 section: Start here
 kind: guide
 order: 1
-revision: 8
+revision: 9
 previous: overview
 next: quickstart
 parent: overview
@@ -15,7 +15,11 @@ parent: overview
 
 Use CMake 3.24 or later and a C++20 compiler. Clone the [source repository](https://github.com/MrMybal/CyDSP). Python is needed only for repository helper scripts. Five pinned numerical adaptations and their notices are included; configuration does not download them.
 
-The main target is `CyDSP::CyDSP`. `CyDSP::Stretch` adds optional time/pitch/formant processing and is built by default. Set `CYDSP_BUILD_STRETCH=OFF` when unnecessary.
+| What you use | What to link |
+| --- | --- |
+| [Sample-level filters](doc:filters#sample), [phase waveforms](doc:synthesis#phase), exponential envelopes and [delay cells](doc:delay#cells) | The installed C++20 headers suffice for these primitives and their preparation. |
+| Block processors, [clip playback](doc:playback), [whole-sound analysis](doc:analysis#whole-sound), [sound models](doc:sound-models) and [dense networks](doc:neural-networks) | Link `CyDSP::CyDSP`. |
+| [TimeStretch](doc:pitch#engines) with formant control | Add `CyDSP::Stretch`. It builds by default. Set `CYDSP_BUILD_STRETCH=OFF` to omit it and keep `ClipStretch` and `VariableSpeedPlayer`. |
 
 ## Build Windows x64 {#build}
 
@@ -47,9 +51,14 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.6.0.** Version 0.7.0 only adds processors; existing calls stay the same. Request `CyDSP 0.7.0` in `find_package`: a request for 0.6 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
-
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
+
+## Upgrade to 0.7.0 {#upgrade}
+
+1. Rebuild and reinstall CyDSP. This also picks up the MSVC/Ninja fix that keeps AVX2 and AVX-512 instructions out of generic code.
+2. Update the version in `find_package` to `0.7.0`. If CMake still selects an older installation, check the cached `CyDSP_DIR` and reconfigure against the new prefix.
+3. If your project compiled `src/processors/BiquadDesign.cpp` directly, remove it from the source list and include `<cydsp/processors/BiquadDesign.h>`. The implementation moved into the header in 0.6.0.
+4. Recompile all consumers with the matching headers. Some class layouts changed after 0.4.7. Calls written for the 0.6.0 public API still work.
 
 ## Public API {#api}
 

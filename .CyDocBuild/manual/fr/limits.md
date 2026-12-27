@@ -5,7 +5,7 @@ description: Distinguer algorithmes disponibles, cibles et hypothèses des modè
 section: Référence / Aide et limites
 kind: guide
 order: 44
-sourceRevision: 6
+sourceRevision: 7
 previous:
 next: licensing
 ---
@@ -35,7 +35,7 @@ Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour l
 | Chemins / pièces | 64 chemins et 10 s de retard préparé ; jusqu’à 32 réponses de pièces. |
 | Ambisonics | Ordres 0–7, 1–64 canaux ACN/SN3D. |
 | HRTF | Défaut 2048 directions/32768 frames d’entrée/2048 taps ; bornes de référence explicites 100000/65536/65536. Voir [SOFA](doc:sofa). |
-| Graphes | MultiBusGraph : 256 nœuds, 4096 connexions et 32 bus/disposition. |
+| [Graphes](doc:graphs#topology) | Par défaut, `MultiBusGraph` et `LiveGraph` acceptent 256 nœuds, 4096 connexions et 32 bus par disposition. Réglez `GraphLimits` à la préparation. Chaque bus accepte jusqu’à 64 canaux. |
 
 ## Interpréter les modèles {#models}
 

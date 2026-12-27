@@ -54,7 +54,8 @@ try {
   pass('English overview, complete locale selector, domain tree and isolated assistant sidecar');
 
   // Test all authored guides in both locales, including kinds, headings and path links.
-  for(const p of manifest.pages.filter(p=>p.kind==='guide')) {
+  const guides=manifest.pages.filter(p=>p.kind==='guide');
+  for(const p of guides) {
     await hash(p.locale,p.id);
     assert.equal(await page.locator('main .prose').count(),1);
     for(const direction of ['previous','next']) {
@@ -64,7 +65,18 @@ try {
     }
     await noPageOverflow();
   }
-  pass('All 90 guide pages render with matching previous/next routes and no desktop page overflow');
+  pass(`All ${guides.length} guide pages render with matching previous/next routes and no desktop page overflow`);
+
+  for(const locale of ['en','fr']) {
+    const anchor='symbol-peakingbiquaddesigner-designfor';
+    await go(locale,'api-processors-biquad',anchor);
+    const destination=`#/${locale}/api-processors-biquaddesign/${anchor}`;
+    await page.locator(`main #${anchor} + p a[href="${destination}"]`).click();
+    await ready(locale,'api-processors-biquaddesign');
+    assert(page.url().endsWith(destination));
+    assert(await page.locator(`main #${anchor}`).isVisible());
+  }
+  pass('Legacy Biquad links lead to the corresponding BiquadDesign declaration in both languages');
 
   await go('en','quickstart','run');
   assert(await page.locator('main #run').isVisible());

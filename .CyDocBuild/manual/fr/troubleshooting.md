@@ -5,7 +5,7 @@ description: Diagnostiquer formes, silence, latence, flux et spatialisation.
 section: Référence / Aide et limites
 kind: guide
 order: 43
-sourceRevision: 2
+sourceRevision: 3
 previous: graphs
 next:
 ---
@@ -23,6 +23,9 @@ Commencez par le `Status` retourné, puis comparez une petite entrée connue et 
 | Clics lors des changements | Utilisez les [rampes ou transitions autorisées](doc:parameters#smoothing) ; gardez les deux contextes vivants pendant le fondu. | La modification se termine sans discontinuité brutale. |
 | Flanging dry/wet | Alignez la [latence fixe](doc:graphs#timing) ; examinez séparément la phase IIR dépendante de la fréquence. | Les décalages fixes sont compensés ; la coloration de phase restante est comprise. |
 | Entrée rééchantillonnée perdue | Conservez le suffixe après `inputConsumed` ; publiez seulement `outputProduced`. | Le compte d’entrée reste correct quand la capacité de sortie change. |
+| `ClipStretch` renvoie `would_block` | Vérifiez la [limite à atteindre dans la source](doc:playback#stretch) pour le prochain bloc de sortie. Gardez toute l’entrée en attente et complétez par des zéros après la fin du clip. | Le nouvel appel consomme l’entrée une seule fois. |
+| La hauteur change malgré `keepPitch` | Vérifiez les [deux extrémités de la rampe de vitesse](doc:playback#speed). | La hauteur suit la vitesse si une extrémité atteint ou franchit la borne de 0,3× ou de 3×. |
+| `SoundAnalyzer` indique zéro BPM | Après une analyse réussie, vérifiez la [plage de tempos et les indices de confiance](doc:analysis#whole-sound). | Un son sans pulsation régulière peut donner un résultat valide avec `bpm == 0`. |
 | Queue de convolution absente | Continuez les zéros ou utilisez la vidange autorisée par le processeur ; ne faites pas reset avant. | La queue attendue se termine avant reset. |
 | Déclenchement de grain refusé | Vérifiez réserve, offset d’événement et durée de vie de source/position. Réessayez selon la politique documentée. | Un déclenchement valide est accepté dès qu’une place est disponible. |
 | Analyse initiale absente | Accumulez une fenêtre complète ; vérifiez hop et indicateurs de disponibilité. | Un résultat devient disponible après assez d’entrée. |

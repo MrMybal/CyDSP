@@ -5,7 +5,7 @@ description: Connect prepared processors, explicit sidechains and retained trans
 section: Realtime integration
 kind: guide
 order: 36
-revision: 4
+revision: 5
 previous: integration
 next: troubleshooting
 parent: contracts
@@ -38,13 +38,15 @@ status = graph.process(inputBlocks, outputBlocks);           // Audio thread
 
 Each publication describes the whole graph. A node with the same id, context and buses goes on without a reset, with one call per block. Removed connections fade out, new ones fade in, and changed alignment delays crossfade. A new node first runs unheard until its signal has arrived. If the old and new wirings together would form a loop, the old one closes before the new one opens. External buses may change too; `process` receives them by id.
 
-You can publish again at any time: the newest version waits for the change in progress to end. `publish` allocates and belongs to one control thread. `process`, `setGain` and `setBypassed` belong to the audio thread and never allocate.
+During a change, pass both the old and new external buses to `process` until the new revision settles. A missing input supplies silence. An unknown output is cleared. All blocks must have the same frame count, with at least one output and no overlap between outputs.
+
+One control thread calls `publish` outside the callback. A new publication replaces any waiting version. A failed publication leaves previous versions intact. Each publication carries its own gains and bypass settings. Apply later edits on the audio thread with `setGain` and `setBypassed` once the connection or node is active.
 
 **Destroying a removed processor.** Note `publishedRevision()` after the publication that removes it. Destroy it once `settledRevision()` has reached that number. This number advances only while blocks are processed, or on `reset`.
 
 ## Use several cores {#threads}
 
-Supply your own threads through `GraphOptions::executor`. Its `run` function starts the given number of tasks, on the calling thread and on others, and returns when all have ended. CyDSP creates no thread.
+Use `GraphOptions::executor` for `MultiBusGraph` or `LiveGraphConfig::graph.executor` for `LiveGraph`. The example below prepares a `MultiBusGraph`. The host's `run` must invoke every task index once and return only after all tasks finish. It may use the calling thread. CyDSP creates no thread.
 
 ```cpp
 cydsp::GraphOptions options;

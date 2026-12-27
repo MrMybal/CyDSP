@@ -5,7 +5,7 @@ description: Diagnose shape, silence, latency, streaming and spatial issues.
 section: Reference / Help and limits
 kind: guide
 order: 43
-revision: 2
+revision: 3
 previous: graphs
 next:
 ---
@@ -23,6 +23,9 @@ Start with the returned `Status`, then compare a small known input and output. R
 | Clicks on changes | Use [gain ramps or supported transitions](doc:parameters#smoothing); keep both contexts alive through a fade. | The update completes without an abrupt discontinuity. |
 | Dry/wet flanging | Align [fixed latency](doc:graphs#timing); examine frequency-dependent IIR phase separately. | Fixed sample offsets are compensated; any remaining phase coloration is understood. |
 | Dropped resampled input | Retain the suffix after `inputConsumed`; publish only `outputProduced`. | Input accounting survives changes in output capacity. |
+| `ClipStretch` returns `would_block` | Check the [source boundary](doc:playback#stretch) for the next output block. Keep all pending input and pad past the clip end with zeros. | The retry consumes the input once. |
+| Pitch changes with `keepPitch` enabled | Check [both ends of the speed ramp](doc:playback#speed). | Pitch follows speed if either endpoint is at or below 0.3× or at or above 3×. |
+| `SoundAnalyzer` reports zero BPM | Check the [tempo range and confidence](doc:analysis#whole-sound) after a successful analysis. | A sound without a steady beat can have a valid result with `bpm == 0`. |
 | Missing convolution tail | Continue zero input or use the processor’s supported drain operation; do not reset first. | The expected tail finishes before reset. |
 | Grain trigger rejected | Check pool capacity, event offset and source/position lifetime. Retry under the documented policy. | A valid trigger is accepted when capacity is available. |
 | No early analysis result | Accumulate a complete window; check hop and readiness flags. | A result becomes ready after sufficient input. |

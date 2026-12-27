@@ -83,9 +83,11 @@
   change the library's own copy.
 - DelayCell and AllPassCell borrow their memory: its size is a power of two, and it outlives the
   cell and its copies. Pushes and reads check nothing. Age 0 is the last sample pushed.
-- ClipStretch and VariableSpeedPlayer give the same samples whatever the block sizes. Positions
-  are frames of the source. A WindowReader runs on the audio thread: it must not block or
-  allocate, and fills with silence what lies outside the sound.
+- ClipStretch gives the same samples for the same source and timeline across block sizes.
+  VariableSpeedPlayer ramps speed across each block. With keepPitch enabled, both ends
+  of that ramp must lie strictly between 0.3 and 3 for pitch preservation. Its WindowReader
+  receives source frame positions and runs on the audio thread. It must fill out-of-range
+  frames with silence and must never block or allocate.
 - SoundAnalyzer is for a worker thread. No call after prepare allocates; analyze returns
   would_block when it is cancelled and can be called again.
 - SoundModel and DenseNetwork are immutable after their creation and shared by any number of

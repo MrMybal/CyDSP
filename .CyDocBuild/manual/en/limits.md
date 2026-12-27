@@ -5,7 +5,7 @@ description: Separate algorithm availability from target and model assumptions.
 section: Reference / Help and limits
 kind: guide
 order: 44
-revision: 6
+revision: 7
 previous:
 next: licensing
 ---
@@ -35,7 +35,7 @@ The Linux results above predate version 0.6.0, except for the tests of graphs, c
 | Spatial paths / rooms | 64 paths and 10 s prepared path delay; up to 32 room responses. |
 | Ambisonics | Orders 0–7, 1–64 ACN/SN3D channels. |
 | HRTF | Default 2048 directions/32768 input frames/2048 output taps; explicit reference caps 100000/65536/65536. See [SOFA](doc:sofa). |
-| Graphs | MultiBusGraph: 256 nodes, 4096 connections and 32 buses/layout. |
+| [Graphs](doc:graphs#topology) | `MultiBusGraph` and `LiveGraph` default to 256 nodes, 4096 connections and 32 buses per layout. Set `GraphLimits` at preparation. Each bus supports up to 64 channels. |
 
 ## Interpret models correctly {#models}
 

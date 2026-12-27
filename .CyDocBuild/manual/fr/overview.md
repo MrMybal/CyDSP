@@ -5,7 +5,7 @@ description: Choisir et assembler les traitements audio numériques.
 section: Bien démarrer
 kind: guide
 order: 0
-sourceRevision: 6
+sourceRevision: 7
 previous:
 next: installation
 ---
@@ -29,6 +29,9 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 | Filtrer, égaliser et contrôler les niveaux | [Filtres](doc:filters), [dynamique](doc:dynamics), [traitements non linéaires](doc:advanced-dynamics) |
 | Réverbérer ou traiter des impulsions | [Convolution](doc:convolution), [choix des partitions](doc:convolution-options), [réverbération](doc:reverb) |
 | Générer ou transformer un son | [Synthèse](doc:synthesis), [samples](doc:sampling), [granulation](doc:granular), [hauteur/durée](doc:pitch) |
+| Adapter un clip à une session | [Tempo et tonalité](doc:analysis#whole-sound), [étirement de clips](doc:playback#stretch), [vitesse variable](doc:playback#speed) |
+| Créer un instrument | [Cellules de filtrage](doc:filters#sample), [cellules de retard](doc:delay#cells), [modèles sonores](doc:sound-models), [réseaux denses](doc:neural-networks) |
+| Modifier le routage pendant la lecture | [Formats de canaux](doc:mixing#layouts), [graphes modifiables](doc:graphs#live), [fils de l’hôte](doc:graphs#threads) |
 | Examiner ou réparer l’audio | [Mesureurs](doc:metering), [analyse](doc:analysis), [diagnostic](doc:diagnostics), [restauration](doc:restoration) |
 | Rendre l’audio d’un jeu dans l’espace | [Coordonnées](doc:spatial), [acoustique](doc:acoustics), [binaural](doc:binaural), [Ambisonics](doc:ambisonics) |
 

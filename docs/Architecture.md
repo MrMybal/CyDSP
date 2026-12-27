@@ -88,12 +88,17 @@ Preparation validates first and commits the new configuration only on success;
 it may allocate and free memory. Explicit IR staging in SmoothedConvolver is also
 non-real-time preparation and may replace/free an inactive plan. Processing and reset allocate no memory, perform
 no I/O, acquire no locks and do not free prepared buffers. Re-preparation, moves,
-destruction and parameter changes must be serialized with processing by the owner,
-except AsyncConvolver's explicit single-producer publication API.
+destruction and parameter changes must be serialized with processing by the owner.
 Moves leave owning signal processors unprepared and owning buffers empty.
 
-Separate mutable instances can process independently. Sharing one mutable instance
-concurrently is unsupported except AsyncConvolver's one producer/one consumer. ComplexFft has immutable tables and a const process
+Separate mutable instances can process independently. Two publication APIs split
+ownership during playback. AsyncConvolver accepts IRs from one producer while one
+audio consumer processes blocks. [LiveGraph](#multibus-graphs-one-engine-versions-and-threads)
+lets one control thread publish and query revisions while the audio thread owns
+process, setGain, setBypassed and reset. Stop both sides before preparing, moving
+or destroying either processor.
+
+ComplexFft has immutable tables and a const process
 method; distinct caller buffers can share a prepared plan if preparation/moves
 are externally serialized. RealFft and convolution own mutable scratch and cannot
 share one instance across simultaneous calls.

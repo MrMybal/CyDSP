@@ -5,7 +5,7 @@ description: Connecter processeurs préparés, sidechains et transitions conserv
 section: Intégration temps réel
 kind: guide
 order: 36
-sourceRevision: 4
+sourceRevision: 5
 previous: integration
 next: troubleshooting
 parent: contracts
@@ -38,13 +38,15 @@ status = graph.process(inputBlocks, outputBlocks);           // Fil audio
 
 Chaque publication décrit le graphe entier. Un nœud de même identifiant, de même contexte et de mêmes bus continue sans remise à zéro, avec un appel par bloc. Les connexions retirées se ferment en fondu, les nouvelles s’ouvrent en fondu, et les retards d’alignement qui changent passent aussi par un fondu. Un nouveau nœud tourne d’abord sans être entendu, jusqu’à l’arrivée de son signal. Si l’ancien et le nouveau câblage forment ensemble une boucle, l’ancien se ferme avant que le nouveau s’ouvre. Les bus externes peuvent changer aussi ; `process` les reçoit par identifiant.
 
-Vous pouvez publier de nouveau à tout moment : la version la plus récente attend la fin du changement en cours. `publish` alloue et appartient à un seul fil de contrôle. `process`, `setGain` et `setBypassed` appartiennent au fil audio et n’allouent jamais.
+Pendant une transition, fournissez à `process` les anciens et les nouveaux bus externes jusqu’à la stabilisation de la nouvelle version. Une entrée absente fournit du silence. Le graphe met à zéro toute sortie inconnue. Tous les blocs doivent avoir le même nombre de frames. Fournissez au moins une sortie et évitez tout recouvrement entre sorties.
+
+Un seul fil de contrôle appelle `publish` hors du callback. Une publication remplace toute version en attente. En cas d’échec, les versions précédentes restent intactes. Chaque publication fixe ses propres gains et états de bypass. Pour les modifier ensuite, appelez `setGain` et `setBypassed` sur le fil audio dès que la connexion ou le nœud est actif.
 
 **Détruire un processeur retiré.** Notez `publishedRevision()` après la publication qui le retire. Détruisez-le une fois que `settledRevision()` a atteint ce nombre. Il n’avance que si des blocs sont traités, ou avec `reset`.
 
 ## Utiliser plusieurs cœurs {#threads}
 
-Fournissez vos propres fils avec `GraphOptions::executor`. Sa fonction `run` lance le nombre de tâches demandé, sur le fil appelant et sur d’autres, et revient quand toutes sont finies. CyDSP ne crée aucun fil.
+Utilisez `GraphOptions::executor` pour `MultiBusGraph` ou `LiveGraphConfig::graph.executor` pour `LiveGraph`. L’exemple ci-dessous prépare un `MultiBusGraph`. La fonction `run` de l’hôte doit appeler chaque indice de tâche une fois et attendre la fin de toutes les tâches avant de rendre la main. Elle peut utiliser le fil appelant. CyDSP ne crée aucun fil.
 
 ```cpp
 cydsp::GraphOptions options;

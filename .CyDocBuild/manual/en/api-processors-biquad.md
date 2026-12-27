@@ -5,7 +5,7 @@ description: A prepared multichannel biquad and a cell for sample loops.
 section: API reference
 kind: api
 order: 1135
-revision: 1
+revision: 2
 parent: api-processors
 symbol: cydsp::Biquad
 ---
@@ -267,3 +267,45 @@ Use the declared inputs and returned type with the module contract below; getter
 | `argument 2` | `const BiquadState &` | — | Value/configuration in the declared type; apply the linked module contract. |
 
 Return: `Status` — Check Status; ok reports success.
+
+## Choosing coefficients {#designs}
+
+### `BiquadType` {#symbol-biquadtype}
+
+[Choose a filter response](doc:api-processors-biquaddesign#symbol-biquadtype)
+
+### `BiquadCoefficients` {#symbol-biquadcoefficients}
+
+[Inspect the five coefficients](doc:api-processors-biquaddesign#symbol-biquadcoefficients)
+
+### `BiquadCoefficients::isStable` {#symbol-biquadcoefficients-isstable}
+
+[Check pole stability](doc:api-processors-biquaddesign#symbol-biquadcoefficients-isstable)
+
+### `designBiquad` {#symbol-designbiquad}
+
+[Set the frequency and Q](doc:api-processors-biquaddesign#symbol-designbiquad)
+
+### `designPeakingBiquad` {#symbol-designpeakingbiquad}
+
+[Boost or cut a frequency band](doc:api-processors-biquaddesign#symbol-designpeakingbiquad)
+
+### `designShelfBiquad` {#symbol-designshelfbiquad}
+
+[Set a low or high shelf by slope](doc:api-processors-biquaddesign#symbol-designshelfbiquad)
+
+### `PeakingBiquadDesigner` {#symbol-peakingbiquaddesigner}
+
+[Prepare for repeated gain changes](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner)
+
+### `PeakingBiquadDesigner::prepare` {#symbol-peakingbiquaddesigner-prepare}
+
+[Fix the sample rate, frequency and Q](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-prepare)
+
+### `PeakingBiquadDesigner::design` {#symbol-peakingbiquaddesigner-design}
+
+[Compute coefficients for a new gain](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-design)
+
+### `PeakingBiquadDesigner::designFor` {#symbol-peakingbiquaddesigner-designfor}
+
+[Check stability at the chosen precision](doc:api-processors-biquaddesign#symbol-peakingbiquaddesigner-designfor)

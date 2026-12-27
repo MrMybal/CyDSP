@@ -23,6 +23,9 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 | Filter, equalize and control levels | [Filters](doc:filters), [dynamics](doc:dynamics), [nonlinear processing](doc:advanced-dynamics) |
 | Reverb or impulse processing | [Convolution](doc:convolution), [partition choices](doc:convolution-options), [reverb](doc:reverb) |
 | Generate or transform a sound | [Synthesis](doc:synthesis), [samples](doc:sampling), [granulation](doc:granular), [pitch/time](doc:pitch) |
+| Match a clip to a session | [Tempo and key](doc:analysis#whole-sound), [clip stretching](doc:playback#stretch), [variable speed](doc:playback#speed) |
+| Build an instrument | [Filter cells](doc:filters#sample), [delay cells](doc:delay#cells), [sound models](doc:sound-models), [dense networks](doc:neural-networks) |
+| Route a session during playback | [Channel layouts](doc:mixing#layouts), [live graphs](doc:graphs#live), [host threads](doc:graphs#threads) |
 | Inspect or repair audio | [Meters](doc:metering), [analysis](doc:analysis), [diagnostics](doc:diagnostics), [restoration](doc:restoration) |
 | Render game audio in space | [Coordinates](doc:spatial), [acoustics](doc:acoustics), [binaural](doc:binaural), [Ambisonics](doc:ambisonics) |
 
@@ -51,6 +54,9 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 | Filtrer, égaliser et contrôler les niveaux | [Filtres](doc:filters), [dynamique](doc:dynamics), [traitements non linéaires](doc:advanced-dynamics) |
 | Réverbérer ou traiter des impulsions | [Convolution](doc:convolution), [choix des partitions](doc:convolution-options), [réverbération](doc:reverb) |
 | Générer ou transformer un son | [Synthèse](doc:synthesis), [samples](doc:sampling), [granulation](doc:granular), [hauteur/durée](doc:pitch) |
+| Adapter un clip à une session | [Tempo et tonalité](doc:analysis#whole-sound), [étirement de clips](doc:playback#stretch), [vitesse variable](doc:playback#speed) |
+| Créer un instrument | [Cellules de filtrage](doc:filters#sample), [cellules de retard](doc:delay#cells), [modèles sonores](doc:sound-models), [réseaux denses](doc:neural-networks) |
+| Modifier le routage pendant la lecture | [Formats de canaux](doc:mixing#layouts), [graphes modifiables](doc:graphs#live), [fils de l’hôte](doc:graphs#threads) |
 | Examiner ou réparer l’audio | [Mesureurs](doc:metering), [analyse](doc:analysis), [diagnostic](doc:diagnostics), [restauration](doc:restoration) |
 | Rendre l’audio d’un jeu dans l’espace | [Coordonnées](doc:spatial), [acoustique](doc:acoustics), [binaural](doc:binaural), [Ambisonics](doc:ambisonics) |
 
@@ -59,14 +65,18 @@ Vous intégrez déjà de l’audio ? Consultez les [buffers et dispositions](doc
 CyDSP traite l’audio en mémoire. L’application fournit le callback audio, possède les flux et gère les services qui les entourent. CyAudioCore est un projet utilisant son API publique. CyDSP peut être lié directement à une autre application.
 
 La version 0.7.0 est en développement. Les [limites des plateformes et modèles](doc:limits) distinguent les algorithmes disponibles des cibles restant à valider en exécution. Conservez les [notices MIT et tierces](doc:licensing) avec les logiciels redistribués.
-''',revision=6)
+''',revision=7)
 
 add('installation','Build and link CyDSP','Compiler et lier CyDSP','Build the static libraries and use their CMake targets.','Compiler les bibliothèques statiques et utiliser leurs cibles CMake.','overview',r'''
 ## Requirements {#requirements}
 
 Use CMake 3.24 or later and a C++20 compiler. Clone the [source repository](https://github.com/MrMybal/CyDSP). Python is needed only for repository helper scripts. Five pinned numerical adaptations and their notices are included; configuration does not download them.
 
-The main target is `CyDSP::CyDSP`. `CyDSP::Stretch` adds optional time/pitch/formant processing and is built by default. Set `CYDSP_BUILD_STRETCH=OFF` when unnecessary.
+| What you use | What to link |
+| --- | --- |
+| [Sample-level filters](doc:filters#sample), [phase waveforms](doc:synthesis#phase), exponential envelopes and [delay cells](doc:delay#cells) | The installed C++20 headers suffice for these primitives and their preparation. |
+| Block processors, [clip playback](doc:playback), [whole-sound analysis](doc:analysis#whole-sound), [sound models](doc:sound-models) and [dense networks](doc:neural-networks) | Link `CyDSP::CyDSP`. |
+| [TimeStretch](doc:pitch#engines) with formant control | Add `CyDSP::Stretch`. It builds by default. Set `CYDSP_BUILD_STRETCH=OFF` to omit it and keep `ClipStretch` and `VariableSpeedPlayer`. |
 
 ## Build Windows x64 {#build}
 
@@ -98,16 +108,25 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Include an individual `cydsp/...` header or `cydsp/CyDSP.h`. Package compatibility is limited to one minor version. Compile-time constants are in `cydsp/core/Version.h`. See [CPU selection](doc:simd) and [target limits](doc:limits).
 
-**Upgrading from 0.6.0.** Version 0.7.0 only adds processors; existing calls stay the same. Request `CyDSP 0.7.0` in `find_package`: a request for 0.6 rejects this package. Rebuild and reinstall the static library, then recompile all applications and plugins against the matching headers.
-
 Once your application links, continue with the [stereo gain tutorial](doc:quickstart). If `find_package` fails, set `CMAKE_PREFIX_PATH` to the install prefix, not to its `include` directory.
+
+## Upgrade to 0.7.0 {#upgrade}
+
+1. Rebuild and reinstall CyDSP. This also picks up the MSVC/Ninja fix that keeps AVX2 and AVX-512 instructions out of generic code.
+2. Update the version in `find_package` to `0.7.0`. If CMake still selects an older installation, check the cached `CyDSP_DIR` and reconfigure against the new prefix.
+3. If your project compiled `src/processors/BiquadDesign.cpp` directly, remove it from the source list and include `<cydsp/processors/BiquadDesign.h>`. The implementation moved into the header in 0.6.0.
+4. Recompile all consumers with the matching headers. Some class layouts changed after 0.4.7. Calls written for the 0.6.0 public API still work.
 
 ''',r'''
 ## Prérequis {#requirements}
 
 Utilisez CMake 3.24 ou ultérieur et un compilateur C++20. Clonez le [dépôt source](https://github.com/MrMybal/CyDSP). Python sert uniquement aux scripts utilitaires du dépôt. Cinq adaptations numériques figées et leurs notices sont incluses ; la configuration ne les télécharge pas.
 
-La cible principale est `CyDSP::CyDSP`. `CyDSP::Stretch` ajoute le traitement optionnel de durée/hauteur/formants et se compile par défaut. Définissez `CYDSP_BUILD_STRETCH=OFF` s’il est inutile.
+| Fonctionnalités utilisées | Dépendances |
+| --- | --- |
+| [Filtres par échantillon](doc:filters#sample), [formes d’onde pilotées en phase](doc:synthesis#phase), enveloppes exponentielles et [cellules de retard](doc:delay#cells) | Les en-têtes C++20 installés suffisent pour ces primitives et leur préparation. |
+| Processeurs par blocs, [lecture de clips](doc:playback), [analyse d’un son entier](doc:analysis#whole-sound), [modèles sonores](doc:sound-models) et [réseaux denses](doc:neural-networks) | Liez `CyDSP::CyDSP`. |
+| [TimeStretch](doc:pitch#engines) avec réglage des formants | Ajoutez `CyDSP::Stretch`. Cette cible se compile par défaut. Avec `CYDSP_BUILD_STRETCH=OFF`, vous pouvez l’omettre tout en gardant `ClipStretch` et `VariableSpeedPlayer`. |
 
 ## Compiler Windows x64 {#build}
 
@@ -139,11 +158,16 @@ target_link_libraries(MyApplication PRIVATE CyDSP::CyDSP)
 
 Incluez un en-tête individuel `cydsp/...` ou `cydsp/CyDSP.h`. La compatibilité du paquet se limite à une version mineure. Les constantes de compilation figurent dans `cydsp/core/Version.h`. Consultez la [sélection CPU](doc:simd) et les [limites des cibles](doc:limits).
 
-**Mise à jour depuis la 0.6.0.** La version 0.7.0 ajoute seulement des processeurs ; les appels existants ne changent pas. Demandez `CyDSP 0.7.0` dans `find_package` : une demande en 0.6 refuse ce paquet. Recompilez et réinstallez la bibliothèque statique, puis recompilez toutes les applications et tous les plugins avec les en-têtes correspondants.
-
 Une fois l’application liée, continuez avec le [tutoriel de gain stéréo](doc:quickstart). Si `find_package` échoue, faites pointer `CMAKE_PREFIX_PATH` vers le préfixe d’installation, pas vers son dossier `include`.
 
-''',revision=8)
+## Passer à la version 0.7.0 {#upgrade}
+
+1. Recompilez et réinstallez CyDSP. Vous bénéficiez ainsi du correctif qui empêche MSVC avec Ninja de placer des instructions AVX2 ou AVX-512 dans le code générique.
+2. Demandez la version `0.7.0` dans `find_package`. Si CMake sélectionne encore une ancienne installation, vérifiez la valeur de `CyDSP_DIR` dans le cache et reconfigurez le projet avec le nouveau préfixe.
+3. Si votre projet compilait directement `src/processors/BiquadDesign.cpp`, retirez-le de la liste des sources et incluez `<cydsp/processors/BiquadDesign.h>`. Depuis la 0.6.0, l’implémentation se trouve dans cet en-tête.
+4. Recompilez les applications et les plugins avec les en-têtes correspondants. La disposition en mémoire de certaines classes a changé depuis la 0.4.7. Les appels à l’API publique de la 0.6.0 restent valides.
+
+''',revision=9)
 
 add('quickstart','Your first processing chain','Votre première chaîne de traitement','Prepare a stereo gain and process borrowed blocks.','Préparer un gain stéréo et traiter des blocs empruntés.','overview',r'''
 **Goal:** apply a constant gain of 0.5 to two planar channels, in place. **Prerequisites:** [link CyDSP](doc:installation#link), use a C++20 target and supply audio storage owned by your application. This processor wrapper does not open an audio device.
@@ -236,7 +260,7 @@ add('contracts','Processing contracts','Contrats de traitement','Lifetimes, stat
 
 `prepare` validates and may allocate; failure retains the previous usable configuration. `process` and `reset` retain prepared storage without allocation/free, locks or I/O. Repreparation, destruction, moves and explicit staging such as `stageImpulse` belong outside realtime processing.
 
-Serialize all access to a mutable instance, including setters and getters. Views do not own samples or pointer tables. Shared assets and callback contexts have their API's lifetime. A successful `AudioBuffer::resize` invalidates previous views.
+Serialize access to a mutable instance, including setters and getters. For concurrent publication in `LiveGraph` and `AsyncConvolver`, follow the [thread ownership rules](doc:threading#queues). Views borrow samples and pointer tables. A successful `AudioBuffer::resize` invalidates previous views.
 
 ## Units and errors {#status}
 
@@ -263,7 +287,7 @@ Latency delays output; a tail continues after input ends. Read `latencyFrames()`
 
 `prepare` valide et peut allouer ; un échec conserve la configuration précédente utilisable. `process` et `reset` conservent le stockage préparé sans allocation/libération, verrou ni entrée/sortie. Nouvelle préparation, destruction, déplacements et staging explicite comme `stageImpulse` se font hors traitement temps réel.
 
-Sérialisez tous les accès à une instance mutable, setters et getters compris. Les vues ne possèdent ni échantillons ni tableaux de pointeurs. Données partagées et contextes ont la durée de vie précisée par leur API. Un `AudioBuffer::resize` réussi invalide les anciennes vues.
+Sérialisez les accès à une instance mutable, y compris la lecture et la modification des réglages. Pour publier en parallèle avec `LiveGraph` et `AsyncConvolver`, suivez les [règles de répartition entre fils](doc:threading#queues). Les vues empruntent les échantillons et les tableaux de pointeurs. Un `AudioBuffer::resize` réussi invalide les anciennes vues.
 
 ## Unités et erreurs {#status}
 
@@ -285,7 +309,7 @@ Les erreurs ordinaires de validation préservent sortie et état. Une erreur de 
 ## Latence et queues {#timing}
 
 La latence retarde la sortie ; une queue continue après la fin d’entrée. Consultez `latencyFrames()`/`tailFrames()` et conservez les fractions retournées en double. Un convolver sans latence de bloc ajoutée peut utiliser une IR contenant un prédélai acoustique. Fournissez des zéros ou appelez `flush`/`finish` jusqu’à vidange. Un freeze peut créer une queue infinie. Reset efface l’historique au lieu de le rendre.
-''')
+''',revision=2)
 
 add('buffers','Buffers and channel layouts','Buffers et dispositions de canaux','Own storage, borrow views and interleave channels.','Posséder le stockage, emprunter des vues et entrelacer les canaux.','contracts',r'''
 ## Views and storage {#views}
@@ -316,9 +340,9 @@ Les processeurs usuels à taux fixe acceptent les vues exactement en place par c
 add('threading','Realtime ownership','Propriété temps réel','Serialize access and publish bounded control data.','Sérialiser les accès et publier des contrôles bornés.','contracts',r'''
 ## One owner per mutable processor {#owner}
 
-CyDSP creates no processing thread. Give each mutable instance one audio owner and serialize setters, reset, getters, moves and destruction. Copy display metrics to application-owned snapshots instead of reading analyzer state concurrently.
+CyDSP creates no processing thread. By default, give each mutable instance one owner and serialize all calls. Copy display metrics to application-owned snapshots. Run [whole-sound analysis](doc:analysis#whole-sound) on a worker thread, even though it allocates no memory after preparation.
 
-Borrowed samples, contexts and pointer tables must remain at stable addresses until users stop. Shared HRTF prepared states have the distinct lifetime described in [HRTF preparation](doc:hrtf).
+Keep borrowed samples, pointer tables and callback contexts alive at stable addresses. A [SoundModelVoice](doc:sound-models#voice) borrows its model until the note ends, including release. A prepared [DenseNetworkRunner](doc:neural-networks#run) holds a shared reference to its network. Share immutable models and weights across voices, with a separate voice or runner for each simultaneous call. See also [HRTF preparation](doc:hrtf).
 
 ## Bounded communication {#queues}
 
@@ -326,13 +350,15 @@ Borrowed samples, contexts and pointer tables must remain at stable addresses un
 
 `AsyncConvolver` explicitly supports one producer staging an IR concurrently with one audio consumer. Three retained slots prevent callback waits and destruction of retired plans. Preparation, reset and destruction require both sides quiescent. Treat queue pressure as a normal result.
 
+For [LiveGraph](doc:graphs#live), one control thread calls `publish`, `publishedRevision`, `settledRevision` and `timing`. The audio thread owns `process`, `setGain`, `setBypassed` and `reset`. Stop both sides before preparing, moving or destroying the graph.
+
 Allocation-free does not mean cheap: long loudness queries, HRTF interpolation, HOA rotations and coefficient design still require scheduling. `noexcept` is not a CPU-time bound.
 ''',r'''
 ## Un propriétaire par processeur mutable {#owner}
 
-CyDSP ne crée pas de thread de traitement. Confiez chaque instance mutable à un propriétaire audio et sérialisez setters, reset, getters, déplacements et destruction. Copiez les métriques d’affichage dans des instantanés possédés par l’application au lieu de lire simultanément l’état d’un analyseur.
+CyDSP ne crée pas de fil de traitement. Par défaut, confiez chaque instance mutable à un seul propriétaire et sérialisez les appels. Copiez les mesures à afficher dans des instantanés que l’application conserve. Confiez l’[analyse d’un son entier](doc:analysis#whole-sound) à un fil de travail, même si elle n’alloue aucune mémoire après la préparation.
 
-Samples, contextes et tableaux empruntés restent à des adresses stables jusqu’à l’arrêt des utilisateurs. Les états HRTF préparés partagés ont la durée de vie particulière décrite dans la [préparation HRTF](doc:hrtf).
+Gardez les échantillons, les tableaux de pointeurs et les contextes de rappel à des adresses stables pendant leur utilisation. Une [SoundModelVoice](doc:sound-models#voice) emprunte son modèle jusqu’à la fin de la note, relâchement compris. Un [DenseNetworkRunner](doc:neural-networks#run) préparé conserve une référence partagée au réseau. Partagez les modèles et les poids immuables entre les voix et utilisez une voix ou un exécuteur distinct pour chaque appel simultané. Voir aussi la [préparation HRTF](doc:hrtf).
 
 ## Communication bornée {#queues}
 
@@ -340,8 +366,10 @@ Samples, contextes et tableaux empruntés restent à des adresses stables jusqu�
 
 `AsyncConvolver` accepte explicitement un producteur préparant une IR en parallèle d’un consommateur audio. Trois emplacements conservés évitent attente et destruction de plans retirés dans le callback. Préparation, reset et destruction exigent l’arrêt des deux côtés. Traitez la pression de file comme un résultat normal.
 
+Pour [LiveGraph](doc:graphs#live), un seul fil de contrôle appelle `publish`, `publishedRevision`, `settledRevision` et `timing`. Le fil audio gère `process`, `setGain`, `setBypassed` et `reset`. Arrêtez les deux avant de préparer, déplacer ou détruire le graphe.
+
 Sans allocation ne signifie pas peu coûteux : grandes requêtes de sonie, interpolation HRTF, rotations HOA et conception de coefficients se planifient. `noexcept` ne constitue pas une borne de temps CPU.
-''')
+''',revision=2)
 
 add('parameters','Parameters and automation','Paramètres et automation','Render stable-ID events and sample-offset ramps.','Rendre les événements à ID stables et les rampes à l’échantillon.','contracts',r'''
 ## Descriptors and events {#events}
@@ -1162,7 +1190,11 @@ struct DrumClip {
 };
 ```
 
-To start or to jump, call `prime` with the source frames that begin `inputLatency()` before the target. Then, for each block, give `process` the source frames up to `inputNeeded`. If they are not there yet, it returns `would_block` and nothing changes. Past the end of the source, give silence.
+At 100 BPM, eight beats last 4.8 seconds. At 120 BPM the same beats last 4 seconds. The second anchor maps output frame 192000 to source frame 230400 at 48 kHz. Zero semitones keeps the original pitch.
+
+1. Start or seek with `prime(history, anchors.timeline(), outputFirst)`. Begin the history at `floor(anchors.at(outputFirst).sourceFrame) - inputLatency()`. Supply at least `inputLatency()` frames, padding negative positions with silence. Size `input.maxBlockFrames` to fit that history.
+2. For each output block, compute `end = stretch.nextOutputFrame() + output.frames()`. The exclusive source boundary is `stretch.inputNeeded(anchors.timeline(), end)`. Supply the missing frames from `stretch.nextInputFrame()` up to that boundary, padding beyond the clip with silence.
+3. Call `stretch.process(input, output, anchors.timeline())` with separate buffers. On `would_block` both cursors stay in place. Keep the unconsumed input, add the missing frames and retry the same output block.
 
 All channels are cut or turned together, so a surround image stays in place. The output does not depend on the block sizes. `texture` is not transparent, even at normal speed.
 
@@ -1186,9 +1218,11 @@ cydsp::Status readWindow(void* context, std::int64_t first,
 }
 ```
 
-Give it with `setSource`, then call `process(speed, keepPitch, output)` for each block. The speed goes from one block's value to the next one's across the block. At speed 1 and at the rate of the source, the output is the source, sample for sample. `jump`, `setLoop` and any change of reading crossfade, 3 ms by default.
+Pass the reader and source sample rate to `setSource`, then call `process(speed, keepPitch, output)` for each block. Speed ramps across a block. At speed 1, starting on a whole frame with matching sample rates, the output copies the source exactly. Speed 0 gives silence. Jumps and loop boundaries crossfade over 3 ms by default. A loop must span at least 16 source frames.
 
-With `keepPitch`, the pitch is kept forwards between 0.3 and 3 times the speed; elsewhere it follows the speed, as on a turntable. An attack may then move by up to 10 ms at speeds near 1, and 25 ms at speed 1.5. Playing at another speed costs more than a four-point interpolation, because it filters what would alias: see the [measurements](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
+If the reader fails, the player substitutes silence for the missing samples and returns the error after completing the block. Resume from `position()` and check the host cache outside the callback.
+
+With `keepPitch` enabled, both ends of the speed ramp must be strictly above 0.3× and below 3×. If either endpoint falls outside this open interval, including reverse playback, the player selects direct reading for the block and pitch follows speed. Preserving pitch can shift an attack by up to 10 ms near 1× and 25 ms at 1.5×. See the [measurements](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
 ''',r'''
 ## Lequel choisir {#which}
 
@@ -1224,7 +1258,11 @@ struct DrumClip {
 };
 ```
 
-Pour démarrer ou sauter, appelez `prime` avec les frames de la source qui commencent `inputLatency()` avant la cible. Donnez ensuite à `process`, pour chaque bloc, les frames de la source jusqu’à `inputNeeded`. Si elles manquent, il renvoie `would_block` et rien ne change. Après la fin de la source, donnez du silence.
+À 100 BPM, huit temps durent 4,8 secondes. À 120 BPM, ils durent 4 secondes. À 48 kHz, le second point associe donc la frame de sortie 192000 à la frame source 230400. Une transposition de zéro demi-ton conserve la hauteur d’origine.
+
+1. Pour démarrer ou changer de position, appelez `prime(history, anchors.timeline(), outputFirst)`. Faites commencer l’historique à `floor(anchors.at(outputFirst).sourceFrame) - inputLatency()`. Fournissez au moins `inputLatency()` frames et complétez les positions négatives par du silence. Prévoyez un `input.maxBlockFrames` suffisant pour cet historique.
+2. Pour chaque bloc de sortie, calculez `end = stretch.nextOutputFrame() + output.frames()`. La limite exclusive dans la source est `stretch.inputNeeded(anchors.timeline(), end)`. Fournissez les frames manquantes de `stretch.nextInputFrame()` jusqu’à cette limite exclue. Complétez par du silence au-delà du clip.
+3. Appelez `stretch.process(input, output, anchors.timeline())` avec des buffers distincts. Si le résultat est `would_block`, les deux curseurs restent en place. Conservez l’entrée non consommée, ajoutez les frames manquantes et réessayez le même bloc de sortie.
 
 Tous les canaux sont coupés ou tournés ensemble : une image surround reste en place. La sortie ne dépend pas de la taille des blocs. `texture` n’est pas transparent, même à vitesse normale.
 
@@ -1248,10 +1286,12 @@ cydsp::Status readWindow(void* context, std::int64_t first,
 }
 ```
 
-Donnez-la avec `setSource`, puis appelez `process(vitesse, hauteurGardée, sortie)` à chaque bloc. La vitesse passe de la valeur d’un bloc à celle du suivant au cours du bloc. À la vitesse 1 et au taux de la source, la sortie est la source, échantillon pour échantillon. `jump`, `setLoop` et tout changement de lecture passent par un fondu, de 3 ms par défaut.
+Passez le lecteur et la fréquence d’échantillonnage de la source à `setSource`, puis appelez `process(speed, keepPitch, output)` à chaque bloc. La vitesse évolue progressivement sur le bloc. À vitesse 1, en partant d’une frame entière avec des fréquences d’échantillonnage identiques, la sortie reproduit exactement la source. À vitesse nulle, la sortie est silencieuse. Les sauts et les passages en boucle utilisent un fondu de 3 ms par défaut. Une boucle doit couvrir au moins 16 frames de la source.
 
-Avec `keepPitch`, la hauteur est gardée en avant entre 0,3 et 3 fois la vitesse ; ailleurs, elle suit la vitesse, comme sur une platine. Une attaque peut alors bouger de 10 ms au plus près de la vitesse 1, et de 25 ms à la vitesse 1,5. Lire à une autre vitesse coûte plus qu’une interpolation à quatre points, car le lecteur filtre ce qui se replierait : voir les [mesures](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
-''')
+Si la lecture échoue, le lecteur remplace les échantillons manquants par du silence et renvoie l’erreur après avoir terminé le bloc. Reprenez à partir de `position()` et vérifiez le cache de l’hôte hors du callback.
+
+Avec `keepPitch`, les vitesses de début et de fin de rampe doivent être strictement comprises entre 0,3× et 3×. Si l’une des deux atteint ou franchit une borne, y compris en marche arrière, le lecteur choisit la lecture directe pour le bloc et la hauteur suit la vitesse. Le maintien de hauteur peut décaler une attaque de 10 ms près de 1× et de 25 ms à 1,5×. Voir les [mesures](https://github.com/MrMybal/CyDSP/blob/main/docs/Measurements.md).
+''',revision=2)
 
 add('granular','Sample and live granulation','Granulation de samples et du direct','Schedule bounded grains and reproducible clouds.','Planifier des grains bornés et des nuages reproductibles.','synthesis',r'''
 ## Sample grains {#sample}
@@ -1737,13 +1777,15 @@ status = graph.process(inputBlocks, outputBlocks);           // Audio thread
 
 Each publication describes the whole graph. A node with the same id, context and buses goes on without a reset, with one call per block. Removed connections fade out, new ones fade in, and changed alignment delays crossfade. A new node first runs unheard until its signal has arrived. If the old and new wirings together would form a loop, the old one closes before the new one opens. External buses may change too; `process` receives them by id.
 
-You can publish again at any time: the newest version waits for the change in progress to end. `publish` allocates and belongs to one control thread. `process`, `setGain` and `setBypassed` belong to the audio thread and never allocate.
+During a change, pass both the old and new external buses to `process` until the new revision settles. A missing input supplies silence. An unknown output is cleared. All blocks must have the same frame count, with at least one output and no overlap between outputs.
+
+One control thread calls `publish` outside the callback. A new publication replaces any waiting version. A failed publication leaves previous versions intact. Each publication carries its own gains and bypass settings. Apply later edits on the audio thread with `setGain` and `setBypassed` once the connection or node is active.
 
 **Destroying a removed processor.** Note `publishedRevision()` after the publication that removes it. Destroy it once `settledRevision()` has reached that number. This number advances only while blocks are processed, or on `reset`.
 
 ## Use several cores {#threads}
 
-Supply your own threads through `GraphOptions::executor`. Its `run` function starts the given number of tasks, on the calling thread and on others, and returns when all have ended. CyDSP creates no thread.
+Use `GraphOptions::executor` for `MultiBusGraph` or `LiveGraphConfig::graph.executor` for `LiveGraph`. The example below prepares a `MultiBusGraph`. The host's `run` must invoke every task index once and return only after all tasks finish. It may use the calling thread. CyDSP creates no thread.
 
 ```cpp
 cydsp::GraphOptions options;
@@ -1792,13 +1834,15 @@ status = graph.process(inputBlocks, outputBlocks);           // Fil audio
 
 Chaque publication décrit le graphe entier. Un nœud de même identifiant, de même contexte et de mêmes bus continue sans remise à zéro, avec un appel par bloc. Les connexions retirées se ferment en fondu, les nouvelles s’ouvrent en fondu, et les retards d’alignement qui changent passent aussi par un fondu. Un nouveau nœud tourne d’abord sans être entendu, jusqu’à l’arrivée de son signal. Si l’ancien et le nouveau câblage forment ensemble une boucle, l’ancien se ferme avant que le nouveau s’ouvre. Les bus externes peuvent changer aussi ; `process` les reçoit par identifiant.
 
-Vous pouvez publier de nouveau à tout moment : la version la plus récente attend la fin du changement en cours. `publish` alloue et appartient à un seul fil de contrôle. `process`, `setGain` et `setBypassed` appartiennent au fil audio et n’allouent jamais.
+Pendant une transition, fournissez à `process` les anciens et les nouveaux bus externes jusqu’à la stabilisation de la nouvelle version. Une entrée absente fournit du silence. Le graphe met à zéro toute sortie inconnue. Tous les blocs doivent avoir le même nombre de frames. Fournissez au moins une sortie et évitez tout recouvrement entre sorties.
+
+Un seul fil de contrôle appelle `publish` hors du callback. Une publication remplace toute version en attente. En cas d’échec, les versions précédentes restent intactes. Chaque publication fixe ses propres gains et états de bypass. Pour les modifier ensuite, appelez `setGain` et `setBypassed` sur le fil audio dès que la connexion ou le nœud est actif.
 
 **Détruire un processeur retiré.** Notez `publishedRevision()` après la publication qui le retire. Détruisez-le une fois que `settledRevision()` a atteint ce nombre. Il n’avance que si des blocs sont traités, ou avec `reset`.
 
 ## Utiliser plusieurs cœurs {#threads}
 
-Fournissez vos propres fils avec `GraphOptions::executor`. Sa fonction `run` lance le nombre de tâches demandé, sur le fil appelant et sur d’autres, et revient quand toutes sont finies. CyDSP ne crée aucun fil.
+Utilisez `GraphOptions::executor` pour `MultiBusGraph` ou `LiveGraphConfig::graph.executor` pour `LiveGraph`. L’exemple ci-dessous prépare un `MultiBusGraph`. La fonction `run` de l’hôte doit appeler chaque indice de tâche une fois et attendre la fin de toutes les tâches avant de rendre la main. Elle peut utiliser le fil appelant. CyDSP ne crée aucun fil.
 
 ```cpp
 cydsp::GraphOptions options;
@@ -1819,7 +1863,7 @@ Sélectionnez un nœud pour lire son rôle et son guide. **Explorer le graphe** 
 {"id":"dry-wet-routing","title":"Explorer un routage dry/wet","controls":"minimal","nodes":[{"id":"input","title":"Entrée du graphe","x":0,"y":80,"description":"Le même programme stéréo alimente les branches sèche et traitée.","outputs":[{"id":"audio","label":"Stéréo","type":"float"}],"href":"doc:buffers#views"},{"id":"wet","title":"Effet : 128 frames","x":300,"y":0,"description":"Effet illustratif déclarant 128 frames de latence. L’hôte fournit son callback et son contexte.","inputs":[{"id":"main","label":"Principal","type":"float"}],"outputs":[{"id":"audio","label":"Traité","type":"float"}],"href":"doc:contracts#timing"},{"id":"mix","title":"Mixer les branches alignées","x":600,"y":80,"description":"MultiBusGraph retarde la branche sèche de 128 frames avant ce nœud. Le callback de mixage de l’hôte combine les entrées alignées avec les gains choisis.","inputs":[{"id":"dry","label":"Bus sec","type":"float"},{"id":"wet","label":"Bus traité","type":"float"}],"outputs":[{"id":"audio","label":"Mixage","type":"float"}],"href":"doc:mixing"},{"id":"output","title":"Sortie du graphe","x":900,"y":80,"description":"Cet exemple a 128 frames de latence déclarée totale si le mixeur n’en ajoute pas. Signalez-la à l’hôte.","inputs":[{"id":"main","label":"Stéréo","type":"float"}],"href":"doc:integration#callback"}],"links":[{"from":["input","audio"],"to":["wet","main"]},{"from":["input","audio"],"to":["mix","dry"]},{"from":["wet","audio"],"to":["mix","wet"]},{"from":["mix","audio"],"to":["output","main"]}]}
 ```
 
-''',revision=4)
+''',revision=5)
 
 add('spatial','3D coordinates and propagation','Coordonnées 3D et propagation','Use metres, radians, source/listener poses and acoustic media.','Utiliser mètres, radians, poses source/auditeur et milieux acoustiques.','overview',r'''
 ## One coordinate convention {#coordinates}
@@ -2091,6 +2135,9 @@ Start with the returned `Status`, then compare a small known input and output. R
 | Clicks on changes | Use [gain ramps or supported transitions](doc:parameters#smoothing); keep both contexts alive through a fade. | The update completes without an abrupt discontinuity. |
 | Dry/wet flanging | Align [fixed latency](doc:graphs#timing); examine frequency-dependent IIR phase separately. | Fixed sample offsets are compensated; any remaining phase coloration is understood. |
 | Dropped resampled input | Retain the suffix after `inputConsumed`; publish only `outputProduced`. | Input accounting survives changes in output capacity. |
+| `ClipStretch` returns `would_block` | Check the [source boundary](doc:playback#stretch) for the next output block. Keep all pending input and pad past the clip end with zeros. | The retry consumes the input once. |
+| Pitch changes with `keepPitch` enabled | Check [both ends of the speed ramp](doc:playback#speed). | Pitch follows speed if either endpoint is at or below 0.3× or at or above 3×. |
+| `SoundAnalyzer` reports zero BPM | Check the [tempo range and confidence](doc:analysis#whole-sound) after a successful analysis. | A sound without a steady beat can have a valid result with `bpm == 0`. |
 | Missing convolution tail | Continue zero input or use the processor’s supported drain operation; do not reset first. | The expected tail finishes before reset. |
 | Grain trigger rejected | Check pool capacity, event offset and source/position lifetime. Retry under the documented policy. | A valid trigger is accepted when capacity is available. |
 | No early analysis result | Accumulate a complete window; check hop and readiness flags. | A result becomes ready after sufficient input. |
@@ -2127,6 +2174,9 @@ Commencez par le `Status` retourné, puis comparez une petite entrée connue et 
 | Clics lors des changements | Utilisez les [rampes ou transitions autorisées](doc:parameters#smoothing) ; gardez les deux contextes vivants pendant le fondu. | La modification se termine sans discontinuité brutale. |
 | Flanging dry/wet | Alignez la [latence fixe](doc:graphs#timing) ; examinez séparément la phase IIR dépendante de la fréquence. | Les décalages fixes sont compensés ; la coloration de phase restante est comprise. |
 | Entrée rééchantillonnée perdue | Conservez le suffixe après `inputConsumed` ; publiez seulement `outputProduced`. | Le compte d’entrée reste correct quand la capacité de sortie change. |
+| `ClipStretch` renvoie `would_block` | Vérifiez la [limite à atteindre dans la source](doc:playback#stretch) pour le prochain bloc de sortie. Gardez toute l’entrée en attente et complétez par des zéros après la fin du clip. | Le nouvel appel consomme l’entrée une seule fois. |
+| La hauteur change malgré `keepPitch` | Vérifiez les [deux extrémités de la rampe de vitesse](doc:playback#speed). | La hauteur suit la vitesse si une extrémité atteint ou franchit la borne de 0,3× ou de 3×. |
+| `SoundAnalyzer` indique zéro BPM | Après une analyse réussie, vérifiez la [plage de tempos et les indices de confiance](doc:analysis#whole-sound). | Un son sans pulsation régulière peut donner un résultat valide avec `bpm == 0`. |
 | Queue de convolution absente | Continuez les zéros ou utilisez la vidange autorisée par le processeur ; ne faites pas reset avant. | La queue attendue se termine avant reset. |
 | Déclenchement de grain refusé | Vérifiez réserve, offset d’événement et durée de vie de source/position. Réessayez selon la politique documentée. | Un déclenchement valide est accepté dès qu’une place est disponible. |
 | Analyse initiale absente | Accumulez une fenêtre complète ; vérifiez hop et indicateurs de disponibilité. | Un résultat devient disponible après assez d’entrée. |
@@ -2149,7 +2199,7 @@ Appuyez sur **Ctrl+K** pour chercher du texte, du code ou un nom d’API. Filtre
 
 Hors ligne, ouvrez `Documentation.html` en conservant tout le dossier `Documentation/`. Si la navigation reste vide ou des ressources manquent, extrayez/copiez à nouveau le dossier complet avec son sous-dossier `DocData/`.
 
-''',revision=2)
+''',revision=3)
 
 add('limits','Platforms, capacities and model limits','Plateformes, capacités et limites des modèles','Separate algorithm availability from target and model assumptions.','Distinguer algorithmes disponibles, cibles et hypothèses des modèles.','overview',r'''
 ## Targets {#platforms}
@@ -2177,7 +2227,7 @@ The Linux results above predate version 0.6.0, except for the tests of graphs, c
 | Spatial paths / rooms | 64 paths and 10 s prepared path delay; up to 32 room responses. |
 | Ambisonics | Orders 0–7, 1–64 ACN/SN3D channels. |
 | HRTF | Default 2048 directions/32768 input frames/2048 output taps; explicit reference caps 100000/65536/65536. See [SOFA](doc:sofa). |
-| Graphs | MultiBusGraph: 256 nodes, 4096 connections and 32 buses/layout. |
+| [Graphs](doc:graphs#topology) | `MultiBusGraph` and `LiveGraph` default to 256 nodes, 4096 connections and 32 buses per layout. Set `GraphLimits` at preparation. Each bus supports up to 64 channels. |
 
 ## Interpret models correctly {#models}
 
@@ -2208,12 +2258,12 @@ Les résultats Linux ci-dessus sont antérieurs à la version 0.6.0, sauf pour l
 | Chemins / pièces | 64 chemins et 10 s de retard préparé ; jusqu’à 32 réponses de pièces. |
 | Ambisonics | Ordres 0–7, 1–64 canaux ACN/SN3D. |
 | HRTF | Défaut 2048 directions/32768 frames d’entrée/2048 taps ; bornes de référence explicites 100000/65536/65536. Voir [SOFA](doc:sofa). |
-| Graphes | MultiBusGraph : 256 nœuds, 4096 connexions et 32 bus/disposition. |
+| [Graphes](doc:graphs#topology) | Par défaut, `MultiBusGraph` et `LiveGraph` acceptent 256 nœuds, 4096 connexions et 32 bus par disposition. Réglez `GraphLimits` à la préparation. Chaque bus accepte jusqu’à 64 canaux. |
 
 ## Interpréter les modèles {#models}
 
 La [sélection SADIE II optionnelle](doc:sofa#bundled) possède sa propre licence de données Apache-2.0. L’adaptation à l’auditeur et les droits des autres banques relèvent de l’application. Binaural analytique, diffraction sur écran mince, transferts de pièces, physique des contacts et estimations musicales sont des modèles réduits/heuristiques. True peak et sonie ne sont pas présentés comme des produits broadcast certifiés. L’annulation d’écho est linéaire et exige horloges/référence alignées. Choisissez les limites de chaque configuration et évaluez des contenus réalistes sans extrapoler depuis un signal synthétique unique.
-''',revision=6)
+''',revision=7)
 
 add('licensing','License and component notices','Licence et notices des composants','Retain CyDSP MIT and the notices for adapted numerical components.','Conserver la MIT CyDSP et les notices des composants numériques adaptés.','overview',r'''
 ## CyDSP {#license}

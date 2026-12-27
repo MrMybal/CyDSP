@@ -5,7 +5,7 @@ description: Choose and combine numerical audio processors.
 section: Start here
 kind: guide
 order: 0
-revision: 6
+revision: 7
 previous:
 next: installation
 ---
@@ -29,6 +29,9 @@ Already integrating audio? Start from [buffers and layouts](doc:buffers), [autom
 | Filter, equalize and control levels | [Filters](doc:filters), [dynamics](doc:dynamics), [nonlinear processing](doc:advanced-dynamics) |
 | Reverb or impulse processing | [Convolution](doc:convolution), [partition choices](doc:convolution-options), [reverb](doc:reverb) |
 | Generate or transform a sound | [Synthesis](doc:synthesis), [samples](doc:sampling), [granulation](doc:granular), [pitch/time](doc:pitch) |
+| Match a clip to a session | [Tempo and key](doc:analysis#whole-sound), [clip stretching](doc:playback#stretch), [variable speed](doc:playback#speed) |
+| Build an instrument | [Filter cells](doc:filters#sample), [delay cells](doc:delay#cells), [sound models](doc:sound-models), [dense networks](doc:neural-networks) |
+| Route a session during playback | [Channel layouts](doc:mixing#layouts), [live graphs](doc:graphs#live), [host threads](doc:graphs#threads) |
 | Inspect or repair audio | [Meters](doc:metering), [analysis](doc:analysis), [diagnostics](doc:diagnostics), [restoration](doc:restoration) |
 | Render game audio in space | [Coordinates](doc:spatial), [acoustics](doc:acoustics), [binaural](doc:binaural), [Ambisonics](doc:ambisonics) |
 
